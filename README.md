@@ -118,17 +118,18 @@ Menu **Guide d'utilisation** (sous Cours) : un seul fichier, en **Word ou PDF**,
 
 Base : `supabase/guide.sql` (colonnes ajoutées aux réglages, inclus dans `schema.sql`). Le fichier est rangé dans le stockage de la Data Room, sous `guide/`.
 
-## Alertes par e-mail
+## Récapitulatif hebdomadaire par e-mail
 
-Chaque jour ouvré à 8 h (heure de Paris), chaque membre concerné reçoit un seul e-mail récapitulatif, **uniquement pour les missions en retard ou sans mise à jour** : retard sur le rythme attendu, échéance dépassée, ou aucune mise à jour depuis le délai fixé dans les réglages (7 jours par défaut). Les missions dans les temps, même proches de leur échéance, et les missions à valider ne déclenchent pas d'e-mail ; elles restent visibles dans l'onglet Alertes. Destinataires : les membres assignés à la mission, et les responsables de son pôle (les administrateurs pour toute l'association).
+Chaque vendredi à 17 h (heure de Paris), chaque membre qui a des missions en cours reçoit un e-mail « Récap' de la semaine » : ses missions en cours, avec leur statut (En retard / Dans les temps), le pôle, l'échéance, et l'avancement réalisé face à l'avancement attendu. Le ton est au tutoiement, avec la signature « La bise AF ».
 
-- Envoi depuis le compte Gmail de l'association (mot de passe d'application), par la fonction Edge `alertes-email`. Les identifiants sont deux secrets Supabase, **Edge Functions > Secrets** : `GMAIL_USER` et `GMAIL_APP_PASSWORD`. Gmail limite l'envoi à 500 destinataires par jour.
-- Onglet **Alertes** (administrateurs) : aperçu des destinataires du jour, e-mail d'essai, activation de l'envoi automatique, envoi immédiat. Personne ne reçoit deux récapitulatifs le même jour.
+- Envoi depuis le compte Gmail de l'association (mot de passe d'application), par la fonction Edge `alertes-email`. Identifiants : deux secrets Supabase, **Edge Functions > Secrets** : `GMAIL_USER` et `GMAIL_APP_PASSWORD`. Gmail limite l'envoi à 500 destinataires par jour.
+- Mise en page : pré-header, bandeau photo (`email-fond.jpg`) avec l'emblème AF en blanc (`logo-af-blanc.png`), le titre « Bonjour {Prénom} ! » et le bouton « Ouvrir le Desk », corps blanc avec les missions, pied de page avec le lien de désinscription. Images chargées depuis le site en ligne ; sans photo, le bandeau reste bleu marine.
+- Onglet **Alertes** (administrateurs) : aperçu des destinataires, e-mail de test, activation de l'envoi automatique, envoi immédiat. Personne ne reçoit deux récapitulatifs le même jour.
 - **Mon profil** : chaque membre peut se désabonner.
-- Tâche programmée `alertes-email-quotidien` (pg_cron, 6 h et 7 h UTC du lundi au vendredi ; la fonction n'envoie qu'à 8 h, heure de Paris).
-- Passation : en cas de changement de compte Gmail, remplacer les deux secrets. Rien d'autre à modifier.
+- Tâche programmée `recap-email-hebdo` (pg_cron, le vendredi à 15 h et 16 h UTC ; la fonction n'envoie qu'à 17 h, heure de Paris).
+- Passation : en cas de changement de compte Gmail, remplacer les deux secrets.
 
-Base : `supabase/alertes.sql` (inclus dans `schema.sql`).
+Base : `supabase/alertes.sql` puis `supabase/recap-hebdo.sql` (inclus dans `schema.sql`).
 
 ## Cours
 
@@ -142,6 +143,6 @@ Base : `supabase/cours.sql` (inclus dans `schema.sql`). Les fichiers sont rangé
 
 ## Limites connues
 
-- **Alertes** : elles s'affichent dans l'application (onglet Alertes et pastille rouge) et, si l'envoi automatique est activé, partent chaque matin par e-mail (voir « Alertes par e-mail »). Pas de SMS.
+- **Alertes** : elles s'affichent dans l'application (onglet Alertes et pastille rouge) ; chaque vendredi, un récapitulatif de leurs missions en cours part par e-mail si l'envoi automatique est activé (voir « Récapitulatif hebdomadaire par e-mail »). Pas de SMS.
 - **Mot de passe oublié** : pas d'e-mail automatique (pas de SMTP configuré). Le membre demande un lien à un administrateur (voir 2 bis).
 - **Projet gratuit Supabase** : il peut être mis en pause après une période sans activité. Il se réactive depuis le tableau de bord Supabase.
