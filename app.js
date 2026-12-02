@@ -77,6 +77,7 @@
     documents: [], docsDispo: true,
     cours: [], coursDispo: true, filiere: 'corporate',
     orgaNiveau: 1, // niveau sélectionné dans la pyramide de l'équipe
+    polesOuverts: new Set(), // tableaux de l'équipe dépliés (tous réduits par défaut)
     photosUrl: {}, // chemin -> { url, fin }
     vue: 'tableau-de-bord',
     f: { q: '', pole: '', etat: '', qui: 'toutes' },
@@ -595,7 +596,12 @@
     let h = `<header class="entete"><h1>Équipe</h1><span class="discret">${pluriel(etatApp.profils.filter((p) => p.actif).length, 'compte actif', 'comptes actifs')}</span></header>`;
     h += organigramme();
     for (const [pole, gens] of Object.entries(groupes).sort()) {
-      h += `<section class="bloc"><h2>${esc(pole)}</h2><div class="table-defile"><table class="table-equipe">
+      const ouvert = etatApp.polesOuverts.has(pole), nbActifs = gens.filter((p) => p.actif).length;
+      h += `<section class="bloc bloc-repli${ouvert ? ' ouvert' : ''}"><h2><button type="button" class="repli-titre" data-action="pole-repli" data-pole="${esc(pole)}" aria-expanded="${ouvert}">
+        <span>${esc(pole)}</span><span class="discret repli-nb">${pluriel(nbActifs, 'membre', 'membres')}</span><span class="repli-btn">${ouvert ? 'Réduire' : 'Afficher'}<svg class="repli-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button></h2>
+        ${ouvert ? '' : '</section>'}`;
+      if (!ouvert) continue;
+      h += `<div class="table-defile"><table class="table-equipe">
         <thead><tr><th>Membre</th><th>Poste</th><th>Rôle dans le suivi</th><th class="num">Missions en cours</th><th>Situation</th>${admin ? '<th></th>' : ''}</tr></thead><tbody>
         ${gens.sort((a, b) => a.nom.localeCompare(b.nom)).map((p) => {
           const s = synthese(etatApp.missions.filter((m) => estAssigne(m, p.id)));
@@ -1447,6 +1453,7 @@
       toast(`${pluriel(data.envoyes, 'e-mail envoyé', 'e-mails envoyés')}${data.erreurs ? `, ${data.erreurs} en erreur` : ''}.`, data.erreurs ? 'erreur' : 'ok');
       apercuEmail = null; charger();
     }),
+    'pole-repli': (el) => { const p = el.dataset.pole, o = etatApp.polesOuverts; o.has(p) ? o.delete(p) : o.add(p); rendre(); document.querySelector(`.repli-titre[data-pole="${CSS.escape(p)}"]`)?.focus(); },
     'orga-niveau': (el) => { etatApp.orgaNiveau = Number(el.dataset.niveau) || 1; rendre(); },
     'cours-filiere': (el) => { etatApp.filiere = el.dataset.filiere; rendre(); },
     'cours-ajout': () => formCours(null),
