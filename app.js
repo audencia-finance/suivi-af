@@ -204,6 +204,11 @@
     if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Connexion impossible. Vérifiez votre accès à Internet puis réessayez.';
     if (/row-level security|permission denied/i.test(m)) return "Action non autorisée avec votre rôle.";
     if (/JWT expired/i.test(m)) return 'Session expirée : reconnectez-vous.';
+    if (/Error sending (recovery|confirmation|magic link)? ?e?mail|SMTP/i.test(m)) return "L'e-mail n'a pas pu partir : le service d'envoi d'e-mails n'est pas encore configuré. Contactez un administrateur.";
+    if (/rate limit|only request this after|security purposes/i.test(m)) return 'Trop de demandes rapprochées. Patientez quelques minutes avant de réessayer.';
+    if (/should be different from the old/i.test(m)) return "Le nouveau mot de passe doit être différent de l'ancien.";
+    if (/Password should be at least/i.test(m)) return 'Le mot de passe doit contenir au moins 8 caractères.';
+    if (/Auth session missing/i.test(m)) return 'Le lien de réinitialisation a expiré. Redemandez « Mot de passe oublié ».';
     return m;
   }
   async function exec(promesse, succes) {
@@ -654,6 +659,7 @@
   }
   function fermerDlg() { etatApp.dlg = null; if (dlg.open) dlg.close(); }
   dlg.addEventListener('close', () => { etatApp.dlg = null; });
+  dlg.addEventListener('cancel', (ev) => { if (etatApp.recuperation) ev.preventDefault(); });
   dlg.addEventListener('input', () => { dlg.dataset.saisie = '1'; });
   function rafraichirDialogue() {
     const d = etatApp.dlg;
@@ -874,12 +880,15 @@
     return { chemin, nom_fichier: fichier.name, taille: fichier.size };
   }
   function formMotDePasse(recuperation) {
+    etatApp.recuperation = !!recuperation;
     ouvrirDlg(`<h2 id="dlg-titre">${recuperation ? 'Choisissez un nouveau mot de passe' : 'Changer de mot de passe'}</h2>
       <form id="form-mdp">
         <label>Nouveau mot de passe (8 caractères minimum)<input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
         <p class="msg-erreur" id="err-mdp" role="alert" hidden></p>
         <div class="actions"><button class="btn btn-principal" type="submit">Enregistrer le mot de passe</button></div>
       </form>`, { type: 'form-mdp' });
+    // Arrivée par le lien de l'e-mail : le dialogue reste ouvert tant que le mot de passe n'est pas enregistré
+    if (recuperation) $('.dlg-fermer', dlg)?.remove();
   }
   function confirmer(titre, texte, libelle, action) {
     ouvrirDlg(`<h2 id="dlg-titre">${esc(titre)}</h2><p>${esc(texte)}</p>
@@ -913,8 +922,10 @@
     'mdp-oublie': async () => {
       const email = $('#form-connexion').email.value.trim();
       if (!email) return montrerErreur('err-connexion', 'Saisissez votre adresse e-mail, puis cliquez à nouveau sur « Mot de passe oublié ».');
-      const r = await exec(sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }));
-      if (r) { montrerErreur('err-connexion', ''); toast('Si un compte existe pour cette adresse, un e-mail de réinitialisation vient de partir.', 'ok'); }
+      const r = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }).catch((e) => ({ error: e }));
+      if (r.error) return montrerErreur('err-connexion', msgErreur(r.error));
+      montrerErreur('err-connexion', '');
+      toast('Si un compte existe pour cette adresse, un e-mail de réinitialisation vient de partir. Pensez à regarder les indésirables.', 'ok');
     },
     'mdp-changer': () => formMotDePasse(false),
     deconnexion: async () => { await sb.auth.signOut(); },
@@ -1032,6 +1043,7 @@
       else if (f.id === 'form-mdp') {
         const r = await sb.auth.updateUser({ password: v.password });
         if (r.error) return montrerErreur('err-mdp', msgErreur(r.error));
+        etatApp.recuperation = false;
         fermerDlg(); toast('Mot de passe enregistré.', 'ok');
       }
       else if (f.id === 'form-avancement') {
@@ -1148,6 +1160,15 @@
       afficherEcran('ecran-config');
       return;
     }
+    // Lien d'e-mail expiré ou déjà utilisé : Supabase renvoie l'erreur dans l'adresse (#error=…)
+    const retour = new URLSearchParams(location.hash.slice(1) || location.search.slice(1));
+    const erreurLien = retour.get('error_code') || retour.get('error');
+    if (erreurLien) {
+      history.replaceState(null, '', location.pathname);
+      setTimeout(() => montrerErreur('err-connexion', /expired/i.test(erreurLien + retour.get('error_description'))
+        ? 'Ce lien de réinitialisation a expiré ou a déjà servi. Saisissez votre e-mail et cliquez à nouveau sur « Mot de passe oublié ».'
+        : 'Lien invalide : ' + (retour.get('error_description') || erreurLien)), 0);
+    }
     sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey);
     etatApp.vue = VUES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'tableau-de-bord';
     sb.auth.onAuthStateChange((evenement, session) => {
@@ -1156,7 +1177,7 @@
         const avant = etatApp.session?.user?.id;
         etatApp.session = session;
         if (!session) {
-          arreter(); etatApp.pret = false; etatApp.moi = null; fermerDlg();
+          arreter(); etatApp.pret = false; etatApp.moi = null; etatApp.recuperation = false; fermerDlg();
           afficherEcran('ecran-auth');
           return;
         }
