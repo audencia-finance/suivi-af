@@ -581,6 +581,7 @@
     const moi = a.filter((x) => x.pour === 'moi'), per = a.filter((x) => x.pour === 'perimetre');
     const responsable = etatApp.moi.role !== 'membre';
     return `<header class="entete"><h1>Alertes</h1></header>
+      ${estAdmin() ? carteAlertesEmail() : ''}
       ${bloc('Vos missions', moi, 'Rien à signaler sur vos missions.')}
       ${responsable ? bloc(`Votre périmètre (${esc(perimetre(etatApp.moi))})`, per, 'Rien à signaler dans votre périmètre.') : ''}
       <p class="discret">Une alerte apparaît quand une échéance approche (${P().jours_alerte} jours), quand l'avancement passe sous le rythme attendu de plus de ${P().tolerance} points, ou sans mise à jour depuis ${P().jours_inactif} jours.</p>`;
@@ -797,6 +798,12 @@
       </section>
 
       <section class="carte">
+        <div class="carte-tete"><h2>Alertes par e-mail</h2></div>
+        <label class="case"><input type="checkbox" data-change="alertes-email"${m.alertes_email !== false ? ' checked' : ''}> Recevoir chaque matin (8 h, du lundi au vendredi) le récapitulatif de mes alertes</label>
+        <p class="discret">Un seul e-mail par jour, seulement s'il y a quelque chose à signaler : échéance proche, retard, mission à valider…${P().alertes_email_actif ? '' : " L'envoi automatique n'est pas encore activé par le bureau."}</p>
+      </section>
+
+      <section class="carte">
         <div class="carte-tete"><h2>Mot de passe</h2></div>
         <p class="discret">8 caractères minimum.</p>
         <button class="btn" type="button" data-action="mdp-changer">Changer de mot de passe</button>
@@ -860,6 +867,51 @@
         </div>
       </section>
       ${admin ? `<section class="carte">${depot}</section>` : ''}`;
+  }
+
+  // ------------------------------------------------------------------ alertes par e-mail (administrateurs)
+  let apercuEmail = null; // résultat du mode « apercu » de la fonction alertes-email
+  async function chargerApercuEmail() {
+    const r = await sb.functions.invoke('alertes-email', { body: { mode: 'apercu' } });
+    apercuEmail = r.error ? { erreur: true } : r.data;
+    if (etatApp.vue === 'alertes') rendre();
+  }
+  function carteAlertesEmail() {
+    if (etatApp.envois === null || P().alertes_email_actif === undefined) return '';
+    const actif = !!P().alertes_email_actif, a = apercuEmail;
+    if (!a) chargerApercuEmail();
+    const parJour = {};
+    for (const e of (etatApp.envois || []).filter((x) => x.mode !== 'essai')) {
+      const j = (parJour[e.jour] ||= { ok: 0, err: 0 });
+      if (e.statut === 'envoye') j.ok++; else j.err++;
+    }
+    const dernier = Object.entries(parJour)[0];
+    const essai = (etatApp.envois || []).find((x) => x.mode === 'essai');
+    return `<section class="carte carte-email">
+      <div class="carte-tete">
+        <div><h2>Alertes par e-mail</h2><p class="discret">Récapitulatif envoyé à 8 h, du lundi au vendredi, à chaque membre concerné, depuis la boîte Gmail de l'association.</p></div>
+        <span class="badge ${actif ? 'etat-avance' : 'etat-a_venir'}"><span class="badge-sym" aria-hidden="true">${actif ? '●' : '○'}</span>${actif ? 'Envoi automatique activé' : 'Envoi automatique désactivé'}</span>
+      </div>
+      <p>${!a ? 'Calcul des destinataires…' : a.erreur ? 'Aperçu indisponible pour le moment.'
+        : a.destinataires ? `Aujourd'hui, <strong>${pluriel(a.destinataires, 'membre recevrait', 'membres recevraient')}</strong> un récapitulatif (${pluriel(a.alertes, 'alerte', 'alertes')} au total)${a.desabonnes ? `, ${a.desabonnes} désabonné${a.desabonnes > 1 ? 's' : ''}` : ''}.`
+        : "Aujourd'hui, personne n'a d'alerte : aucun e-mail ne partirait."}
+        ${a && !a.erreur && !a.configure ? '<br><span class="texte-alerte">Les secrets GMAIL_USER et GMAIL_APP_PASSWORD ne sont pas configurés dans Supabase.</span>' : ''}</p>
+      <p class="discret">${dernier ? `Dernier envoi : ${fmtDate(dernier[0])}, ${pluriel(dernier[1].ok, 'e-mail envoyé', 'e-mails envoyés')}${dernier[1].err ? `, <span class="texte-alerte">${dernier[1].err} en erreur</span>` : ''}.` : 'Aucun récapitulatif envoyé pour le moment.'}
+        ${essai ? ` Dernier essai : ${ilYA(essai.created_at)}, ${essai.statut === 'envoye' ? 'reçu par vous' : `<span class="texte-alerte">en erreur</span>`}.` : ''}</p>
+      <div class="actions">
+        <button class="btn btn-principal" type="button" data-action="email-essai">M'envoyer un e-mail d'essai</button>
+        <button class="btn" type="button" data-action="email-actif">${actif ? "Désactiver l'envoi automatique" : "Activer l'envoi automatique"}</button>
+        <button class="btn" type="button" data-action="email-maintenant">Envoyer le récapitulatif maintenant</button>
+      </div>
+    </section>`;
+  }
+  async function appelEmail(el, mode) {
+    el.disabled = true;
+    const r = await sb.functions.invoke('alertes-email', { body: { mode } });
+    el.disabled = false;
+    let erreur = r.error ? msgErreur(r.error) : null;
+    if (r.error?.context?.json) { try { erreur = (await r.error.context.json()).erreur || erreur; } catch { /* réponse illisible */ } }
+    return { erreur, data: r.data };
   }
 
   // ------------------------------------------------------------------ rendu
@@ -936,6 +988,8 @@
       if (etatApp.moi?.role === 'admin') {
         const inv = await sb.from('invitations').select('*').order('nom');
         if (!inv.error) etatApp.invitations = inv.data;
+        const env = await sb.from('alertes_envois').select('*').order('created_at', { ascending: false }).limit(60);
+        etatApp.envois = env.error ? null : env.data;
       }
       etatApp.majLe = new Date();
       const actif = !!(etatApp.moi && etatApp.moi.actif && etatApp.params);
@@ -1320,6 +1374,22 @@
       if (ancien) await sb.storage.from(BUCKET).remove([ancien]);
       fermerDlg(); charger();
     }),
+    'email-essai': async (el) => {
+      const { erreur, data } = await appelEmail(el, 'essai');
+      if (erreur) { toast(erreur, 'erreur'); return charger(); }
+      toast(`E-mail d'essai envoyé à ${data.a}. Pensez à regarder les indésirables.`, 'ok'); charger();
+    },
+    'email-actif': async () => {
+      const actif = !P().alertes_email_actif;
+      if (await exec(sb.from('parametres').update({ alertes_email_actif: actif }).eq('id', 1), actif ? 'Envoi automatique activé : prochain récapitulatif à 8 h (jours ouvrés).' : 'Envoi automatique désactivé.')) charger();
+    },
+    'email-maintenant': (el) => confirmer('Envoyer le récapitulatif maintenant ?', `Chaque membre concerné reçoit tout de suite ses alertes du jour${apercuEmail?.destinataires ? ` (${apercuEmail.destinataires} personnes)` : ''}. Personne ne le recevra une deuxième fois aujourd'hui.`, 'Envoyer', async () => {
+      fermerDlg();
+      const { erreur, data } = await appelEmail(el, 'manuel');
+      if (erreur) return toast(erreur, 'erreur');
+      toast(`${pluriel(data.envoyes, 'e-mail envoyé', 'e-mails envoyés')}${data.erreurs ? `, ${data.erreurs} en erreur` : ''}.`, data.erreurs ? 'erreur' : 'ok');
+      apercuEmail = null; charger();
+    }),
     'cours-filiere': (el) => { etatApp.filiere = el.dataset.filiere; rendre(); },
     'cours-ajout': () => formCours(null),
     'cours-modifier': (el) => formCours(etatApp.cours.find((x) => x.id === el.dataset.id)),
@@ -1417,6 +1487,7 @@
     const el = ev.target;
     if (el.dataset.change === 'tdb-pole') { etatApp.tdbPole = el.value; rendre(); }
     if (el.dataset.change === 'photo-profil') changerPhoto(el.files[0]);
+    if (el.dataset.change === 'alertes-email') exec(sb.rpc('regler_mes_alertes', { p_email: el.checked }), el.checked ? 'Récapitulatif par e-mail activé.' : 'Vous ne recevrez plus le récapitulatif par e-mail.').then(charger);
     if (el.dataset.change === 'filtre') { etatApp.f[el.dataset.cle] = el.value; rendre(); }
     if (el.dataset.change === 'doc-genre') {
       const lien = el.value === 'lien';

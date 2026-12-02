@@ -364,6 +364,9 @@ tr.inactif { opacity: 0.55; }
 .guide-depot { display: grid; gap: 10px; }
 .lien-danger { color: #8e1f1f; }
 
+.carte-email { border-left: 3px solid var(--marine-2); }
+.carte-email .carte-tete .discret { margin: 4px 0 0; }
+
 /* ---------- cours ---------- */
 .cours-filieres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
 .cours-filieres button {
