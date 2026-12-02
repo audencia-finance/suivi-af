@@ -353,6 +353,17 @@ tr.inactif { opacity: 0.55; }
 .profil-photo { display: grid; justify-items: center; gap: 12px; text-align: center; }
 .profil-photo .btn { cursor: pointer; }
 
+/* ---------- guide d'utilisation ---------- */
+.guide-vide .ico { width: 40px; height: 40px; color: var(--marine-2); }
+.guide-carte { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 22px; align-items: start; }
+.guide-ico { width: 88px; height: 108px; border-radius: 12px; display: grid; place-items: end center; padding-bottom: 14px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: #fff; position: relative; overflow: hidden; }
+.guide-ico::before { content: ""; position: absolute; top: 0; right: 0; width: 26px; height: 26px; background: rgba(255, 255, 255, 0.3); border-bottom-left-radius: 8px; }
+.guide-ico.pdf { background: linear-gradient(160deg, #d0453d, #a3271f); }
+.guide-ico.word { background: linear-gradient(160deg, var(--marine-2), var(--marine)); }
+.guide-corps h2 { font-size: 20px; margin-bottom: 4px; }
+.guide-depot { display: grid; gap: 10px; }
+.lien-danger { color: #8e1f1f; }
+
 /* ---------- cours ---------- */
 .cours-filieres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
 .cours-filieres button {
@@ -485,7 +496,7 @@ dialog textarea.large { width: 100%; }
   .compte-actions { justify-content: flex-end; }
   .compte .lien { font-size: 13px; }
   #nav { position: fixed; left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 20; flex-direction: row; background: var(--marine); padding: 6px; gap: 2px; border-radius: 22px; box-shadow: 0 8px 24px rgba(15, 35, 70, 0.3); }
-  .nav-lien { flex: 1; min-width: 0; flex-direction: column; gap: 2px; padding: 6px 1px; font-size: 11px; position: relative; text-align: center; border: 0; border-radius: 16px; }
+  .nav-lien { flex: 1; min-width: 0; flex-direction: column; gap: 2px; padding: 6px 0; font-size: 10px; letter-spacing: -0.01em; position: relative; text-align: center; border: 0; border-radius: 16px; }
   .nav-long { display: none; }
   .nav-court { display: inline; }
   .nav-nb { position: absolute; top: 2px; left: 54%; margin: 0; min-width: 17px; height: 17px; font-size: 10.5px; padding: 0 4px; }
@@ -497,6 +508,8 @@ dialog textarea.large { width: 100%; }
   .profil-grille { grid-template-columns: minmax(0, 1fr); }
   .profil-identite { grid-template-columns: minmax(0, 1fr); }
   .compte-nom .avatar-compte { display: none; }
+  .guide-carte { grid-template-columns: 64px minmax(0, 1fr); gap: 14px; }
+  .guide-ico { width: 64px; height: 80px; font-size: 11px; }
   .cours-filieres { gap: 8px; }
   .cours-filieres button { padding: 12px 14px; }
   .cours-fil-nom { font-size: 12.5px; }
