@@ -47,6 +47,7 @@
     equipe: '<path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5M16 11a2.5 2.5 0 1 0 0-5M17.5 14.8c1.7.5 2.7 1.9 3 4.2"/>',
   };
   ICONES.dataroom = '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM8 13h8"/>';
+  ICONES.cours = '<path d="M2.5 8.5 12 4l9.5 4.5L12 13zM6.5 10.5V16c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3v-5.5M21.5 8.5V14"/>';
   const icone = (n) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[n]}</svg>`;
 
   // États d'une mission : libellé + symbole (jamais la couleur seule)
@@ -73,6 +74,7 @@
     session: null, moi: null, pret: false,
     profils: [], missions: [], journal: [], params: null, invitations: [],
     documents: [], docsDispo: true,
+    cours: [], coursDispo: true, filiere: 'corporate',
     vue: 'tableau-de-bord',
     f: { q: '', pole: '', etat: '', qui: 'toutes' },
     tdbPole: '',
@@ -80,7 +82,7 @@
     majLe: null, direct: false,
     dlg: null, // { type, id, ... }
   };
-  const VUES = ['tableau-de-bord', 'missions', 'agenda', 'alertes', 'equipe', 'data-room'];
+  const VUES = ['tableau-de-bord', 'missions', 'agenda', 'alertes', 'equipe', 'data-room', 'cours'];
   const BUCKET = 'data-room';
   const TAILLE_MAX = 50 * 1024 * 1024;
   let sb = null;
@@ -661,8 +663,120 @@
       <p class="discret">Un fichier déposé ici est une copie conservée : pour le modifier, téléchargez-le, puis remplacez-le par la nouvelle version. Pour travailler à plusieurs en même temps, ajoutez le lien d'un document en ligne (Excel Online, Google Sheets).</p>`;
   }
 
+  // ------------------------------------------------------------------ cours (PDF, filières Corporate et Market)
+  const FILIERES = { corporate: 'Corporate', market: 'Market' };
+  const FILIERES_DESC = {
+    corporate: "Finance d'entreprise : comptabilité, analyse financière, valorisation, financement et métiers du deal.",
+    market: 'Finance de marché : produits, marchés, gestion de portefeuille et métiers de la salle des marchés.',
+  };
+  const vignettesUrl = {}; // chemin -> { url, fin }
+  async function afficherVignettes() {
+    const imgs = [...document.querySelectorAll('img[data-vignette]')];
+    const manquants = [...new Set(imgs.map((i) => i.dataset.vignette).filter((c) => !vignettesUrl[c] || vignettesUrl[c].fin < Date.now()))];
+    if (manquants.length) {
+      const r = await sb.storage.from(BUCKET).createSignedUrls(manquants, 3600);
+      for (const x of r.data || []) if (x.signedUrl) vignettesUrl[x.path] = { url: x.signedUrl, fin: Date.now() + 3500e3 };
+    }
+    for (const i of document.querySelectorAll('img[data-vignette]')) {
+      const v = vignettesUrl[i.dataset.vignette];
+      if (v && i.getAttribute('src') !== v.url) { i.src = v.url; i.onload = () => i.closest('.cours-visuel')?.classList.add('charge'); }
+    }
+  }
+  function carteCours(c) {
+    const depot = peutDeposer();
+    return `<article class="cours-carte">
+      <button class="cours-visuel" type="button" data-action="cours-ouvrir" data-id="${c.id}" aria-label="Ouvrir le cours ${c.numero} : ${esc(c.titre)}">
+        <span class="cours-couverture" aria-hidden="true"><span class="cours-couv-num">${c.numero}</span><span class="cours-couv-fil">${FILIERES[c.filiere]}</span></span>
+        ${c.vignette ? `<img data-vignette="${esc(c.vignette)}" alt="" loading="lazy">` : ''}
+        <span class="cours-pdf" aria-hidden="true">PDF</span>
+      </button>
+      <div class="cours-corps">
+        <span class="cours-num">Cours ${c.numero}</span>
+        <h2 class="cours-titre">${esc(c.titre)}</h2>
+        ${c.description ? `<p class="cours-desc">${esc(c.description)}</p>` : ''}
+        <p class="cours-meta">${fmtTaille(c.taille)} · ajouté le ${fmtDate(isoJour(new Date(c.created_at)))}${new Date(c.updated_at) - new Date(c.created_at) > 60000 ? `, mis à jour ${ilYA(c.updated_at)}` : ''}</p>
+        <div class="cours-actions">
+          <button class="btn btn-principal btn-petit" type="button" data-action="cours-ouvrir" data-id="${c.id}">Ouvrir le cours</button>
+          ${depot ? `<span class="cours-gestion"><button class="lien" type="button" data-action="cours-modifier" data-id="${c.id}">Modifier</button>
+          <button class="lien lien-danger" type="button" data-action="cours-retirer" data-id="${c.id}">Retirer</button></span>` : ''}
+        </div>
+      </div>
+    </article>`;
+  }
+  function vueCours() {
+    const fil = etatApp.filiere, depot = peutDeposer();
+    const liste = etatApp.cours.filter((c) => c.filiere === fil).sort((a, b) => a.numero - b.numero);
+    const nb = (f) => etatApp.cours.filter((c) => c.filiere === f).length;
+    const bouton = `<button class="btn btn-principal" type="button" data-action="cours-ajout">Ajouter un cours</button>`;
+    let h = `<header class="entete"><div><p class="surtitre">Formation</p><h1>Cours</h1></div>${depot && etatApp.coursDispo ? bouton : ''}</header>`;
+    if (!etatApp.coursDispo) return h + '<div class="vide"><p>Les cours ne sont pas encore activés dans la base de données.</p><p class="discret">Un administrateur doit lancer le script supabase/cours.sql.</p></div>';
+    h += `<div class="cours-filieres" role="tablist" aria-label="Filière">${Object.entries(FILIERES).map(([k, n]) => `<button type="button" role="tab" aria-selected="${k === fil}" data-action="cours-filiere" data-filiere="${k}"><span class="cours-fil-nom">Cours ${n}</span><span class="cours-fil-nb">${pluriel(nb(k), 'cours', 'cours')}</span></button>`).join('')}</div>
+      <p class="cours-intro">${esc(FILIERES_DESC[fil])}</p>`;
+    if (!liste.length) {
+      return h + `<div class="vide"><p>Aucun cours ${FILIERES[fil]} pour le moment.</p><p class="discret">${depot ? 'Ajoutez le premier support de cours, en PDF.' : 'Les responsables y déposeront les supports de cours en PDF.'}</p>${depot ? bouton : ''}</div>`;
+    }
+    return h + `<div class="cours-grille">${liste.map(carteCours).join('')}</div>`;
+  }
+
+  // Aperçu de la première page d'un PDF, généré dans le navigateur au moment du dépôt (pdf.js)
+  const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  let pdfjsPret = null;
+  function chargerPdfJs() {
+    pdfjsPret = pdfjsPret || new Promise((ok, ko) => {
+      const s = document.createElement('script');
+      s.src = PDFJS + 'pdf.min.js';
+      s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(window.pdfjsLib); };
+      s.onerror = () => { pdfjsPret = null; ko(new Error('pdf.js indisponible')); };
+      document.head.append(s);
+    });
+    return pdfjsPret;
+  }
+  async function vignettePdf(fichier) {
+    const lib = await chargerPdfJs();
+    const doc = await lib.getDocument({ data: await fichier.arrayBuffer() }).promise;
+    const page = await doc.getPage(1);
+    const base = page.getViewport({ scale: 1 });
+    const vp = page.getViewport({ scale: 800 / base.width });
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    doc.destroy();
+    return new Promise((ok) => cv.toBlob(ok, 'image/jpeg', 0.82));
+  }
+  const estPdf = (f) => !!f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+  function formCours(c) {
+    const neuf = !c, fil = c ? c.filiere : etatApp.filiere;
+    const suivant = Math.max(0, ...etatApp.cours.filter((x) => x.filiere === fil).map((x) => x.numero)) + 1;
+    ouvrirDlg(`<h2 id="dlg-titre">${neuf ? 'Ajouter un cours' : `Modifier le cours ${c.numero}`}</h2>
+      <form id="form-cours" class="form-grille" data-id="${neuf ? '' : c.id}" novalidate>
+        <label>Filière<select name="filiere">${Object.entries(FILIERES).map(([k, n]) => `<option value="${k}"${k === fil ? ' selected' : ''}>Cours ${n}</option>`).join('')}</select></label>
+        <label>Numéro du cours<input type="number" name="numero" min="0" max="99" required value="${neuf ? suivant : c.numero}"></label>
+        <label class="large">Titre<input name="titre" required maxlength="120" value="${neuf ? '' : esc(c.titre)}" placeholder="ex. Le bilan"></label>
+        <label class="large">Description (facultatif)<textarea name="description" rows="3" maxlength="400" placeholder="Ce que l'on apprend dans ce cours">${neuf ? '' : esc(c.description || '')}</textarea></label>
+        <label class="large">${neuf ? 'Support du cours, en PDF (50 Mo maximum)' : 'Remplacer le PDF (facultatif)'}<input type="file" name="fichier" accept="application/pdf,.pdf"></label>
+        ${neuf ? '' : `<p class="discret large">Fichier actuel : ${esc(c.nom_fichier)}, ${fmtTaille(c.taille)}.</p>`}
+        <p class="msg-erreur large" id="err-cours" role="alert" hidden></p>
+        <div class="actions large"><button class="btn btn-principal" type="submit">${neuf ? 'Ajouter le cours' : 'Enregistrer'}</button><button class="btn" type="button" data-action="fermer">Annuler</button></div>
+      </form>`, { type: 'form-cours' });
+  }
+  async function deposerCours(fichier, filiere) {
+    if (!estPdf(fichier)) return { erreur: 'Seuls les fichiers PDF sont acceptés pour les cours.' };
+    if (fichier.size > TAILLE_MAX) return { erreur: `Ce fichier pèse ${fmtTaille(fichier.size)} : la limite est de 50 Mo.` };
+    const base = `cours/${filiere}/${crypto.randomUUID()}`;
+    const r = await sb.storage.from(BUCKET).upload(base + '.pdf', fichier, { contentType: 'application/pdf', upsert: false });
+    if (r.error) return { erreur: "L'envoi du PDF a échoué : " + msgErreur(r.error) };
+    let vignette = null;
+    try {
+      const img = await vignettePdf(fichier);
+      if (img) { const v = await sb.storage.from(BUCKET).upload(base + '.jpg', img, { contentType: 'image/jpeg', upsert: false }); if (!v.error) vignette = base + '.jpg'; }
+    } catch { /* sans aperçu : la carte affiche la couverture aux couleurs AF */ }
+    return { chemin: base + '.pdf', vignette, nom_fichier: fichier.name, taille: fichier.size };
+  }
+
   // ------------------------------------------------------------------ rendu
-  const RENDUS = { 'tableau-de-bord': vueTableauDeBord, missions: vueMissions, agenda: vueAgenda, alertes: vueAlertes, equipe: vueEquipe, 'data-room': vueDataRoom };
+  const RENDUS = { 'tableau-de-bord': vueTableauDeBord, missions: vueMissions, agenda: vueAgenda, alertes: vueAlertes, equipe: vueEquipe, 'data-room': vueDataRoom, cours: vueCours };
   function rendre() {
     if (!etatApp.pret) return;
     const main = $('#main');
@@ -674,6 +788,7 @@
     if (main.dataset.saisie === '1' && main.dataset.vue === etatApp.vue && actif && actif.closest && actif.closest('#form-reglages')) return;
     main.innerHTML = RENDUS[etatApp.vue]();
     if (window.DeskGlobe) window.DeskGlobe.monter(main.querySelector('.hero'));
+    if (etatApp.vue === 'cours') afficherVignettes();
     main.dataset.vue = etatApp.vue;
     if (idActif) {
       const n = document.getElementById(idActif);
@@ -683,7 +798,7 @@
   }
   function rendreNav() {
     const nb = alertes().length;
-    const items = [['tableau-de-bord', 'Tableau de bord', 'tdb', 'Synthèse'], ['missions', 'Missions', 'missions'], ['agenda', 'Agenda', 'agenda'], ['alertes', 'Alertes', 'alertes'], ['equipe', 'Équipe', 'equipe'], ['data-room', 'Data Room', 'dataroom', 'Data']];
+    const items = [['tableau-de-bord', 'Tableau de bord', 'tdb', 'Synthèse'], ['missions', 'Missions', 'missions'], ['agenda', 'Agenda', 'agenda'], ['alertes', 'Alertes', 'alertes'], ['equipe', 'Équipe', 'equipe'], ['data-room', 'Data Room', 'dataroom', 'Data'], ['cours', 'Cours', 'cours']];
     const groupe = { 'tableau-de-bord': 'Pilotage', equipe: 'Association' };
     $('#nav').innerHTML = items.map(([v, n, i, court]) => `${groupe[v] ? `<span class="nav-groupe">${groupe[v]}</span>` : ''}<a href="#${v}" class="nav-lien"${etatApp.vue === v ? ' aria-current="page"' : ''}>${icone(i)}<span${court ? ` class="nav-long"` : ''}>${n}</span>${court ? `<span class="nav-court" aria-hidden="true">${court}</span>` : ''}${v === 'alertes' && nb ? `<span class="nav-nb" aria-label="${nb} alertes">${nb}</span>` : ''}</a>`).join('');
     const moi = etatApp.moi;
@@ -709,7 +824,7 @@
     enCharge = true;
     try {
       const uid = etatApp.session.user.id;
-      const [p, m, j, par, docs, tps, tpsM, tpsJ] = await Promise.all([
+      const [p, m, j, par, docs, tps, tpsM, tpsJ, crs] = await Promise.all([
         sb.from('profils').select('*').order('nom'),
         sb.from('missions').select('*, mission_membres(profil_id)').order('fin'),
         sb.from('journal').select('*').order('created_at', { ascending: false }).limit(1000),
@@ -718,6 +833,7 @@
         sb.from('temps').select('*').order('created_at', { ascending: false }).limit(3000),
         sb.rpc('temps_missions'),
         sb.rpc('temps_par_jour', { p_jours: 56 }),
+        sb.from('cours').select('*').order('numero'),
       ]);
       const err = p.error || m.error || j.error || par.error;
       if (err) throw err;
@@ -728,6 +844,7 @@
       etatApp.temps = tps.error ? [] : tps.data;
       etatApp.tempsMissions = Object.fromEntries((tpsM.error ? [] : tpsM.data).map((t) => [t.mission_id, { minutes: Number(t.minutes), personnes: t.personnes }]));
       etatApp.tempsJours = tpsJ.error ? [] : tpsJ.data;
+      etatApp.coursDispo = !crs.error; etatApp.cours = crs.data || [];
       etatApp.moi = p.data.find((x) => x.id === uid) || null;
       if (etatApp.moi?.role === 'admin') {
         const inv = await sb.from('invitations').select('*').order('nom');
@@ -1096,6 +1213,24 @@
     },
     copier: (el) => copier($('#' + el.dataset.cible).value, 'Lien copié.'),
     ics: telechargerIcs,
+    'cours-filiere': (el) => { etatApp.filiere = el.dataset.filiere; rendre(); },
+    'cours-ajout': () => formCours(null),
+    'cours-modifier': (el) => formCours(etatApp.cours.find((x) => x.id === el.dataset.id)),
+    'cours-ouvrir': async (el) => {
+      const c = etatApp.cours.find((x) => x.id === el.dataset.id);
+      const onglet = window.open('', '_blank');
+      const r = await sb.storage.from(BUCKET).createSignedUrl(c.chemin, 600);
+      if (r.error) { if (onglet) onglet.close(); return toast('Ouverture impossible : ' + msgErreur(r.error), 'erreur'); }
+      if (onglet) onglet.location.href = r.data.signedUrl; else location.href = r.data.signedUrl;
+    },
+    'cours-retirer': (el) => {
+      const c = etatApp.cours.find((x) => x.id === el.dataset.id);
+      confirmer('Retirer ce cours ?', `Le cours ${c.numero} « ${c.titre} » (${FILIERES[c.filiere]}) et son PDF seront supprimés définitivement.`, 'Retirer le cours', async () => {
+        if (!(await exec(sb.from('cours').delete().eq('id', c.id).select().single(), 'Cours retiré.'))) return;
+        await sb.storage.from(BUCKET).remove([c.chemin, c.vignette].filter(Boolean));
+        fermerDlg(); charger();
+      });
+    },
     'doc-ajout': formDocument,
     'doc-remplacer': (el) => formRemplacement(el.dataset.id),
     'doc-telecharger': async (el) => {
@@ -1278,6 +1413,31 @@
         dlg.dataset.saisie = '0';
         await charger();
         ouvrirMission(id);
+      }
+      else if (f.id === 'form-cours') {
+        montrerErreur('err-cours', '');
+        const id = f.dataset.id, ancien = id ? etatApp.cours.find((x) => x.id === id) : null;
+        const numero = Number(v.numero), fichier = f.fichier.files[0];
+        const donnees = { filiere: v.filiere, numero, titre: v.titre.trim(), description: v.description.trim() || null };
+        if (!donnees.titre) return montrerErreur('err-cours', 'Donnez un titre au cours.');
+        if (!Number.isInteger(numero) || numero < 0 || numero > 99) return montrerErreur('err-cours', 'Le numéro doit être un nombre entre 0 et 99.');
+        if (etatApp.cours.some((x) => x.id !== id && x.filiere === donnees.filiere && x.numero === numero)) return montrerErreur('err-cours', `Le cours ${numero} existe déjà en ${FILIERES[donnees.filiere]}.`);
+        if (!ancien && !fichier) return montrerErreur('err-cours', 'Choisissez le PDF du cours.');
+        let d = null;
+        if (fichier) {
+          if (bouton) bouton.textContent = 'Envoi en cours…';
+          d = await deposerCours(fichier, donnees.filiere);
+          if (bouton) bouton.textContent = ancien ? 'Enregistrer' : 'Ajouter le cours';
+          if (d.erreur) return montrerErreur('err-cours', d.erreur);
+        }
+        const r = ancien ? await sb.from('cours').update({ ...donnees, ...(d || {}) }).eq('id', id) : await sb.from('cours').insert({ ...donnees, ...d });
+        if (r.error) {
+          if (d) await sb.storage.from(BUCKET).remove([d.chemin, d.vignette].filter(Boolean));
+          return montrerErreur('err-cours', /duplicate|unique/i.test(r.error.message) ? `Le cours ${numero} existe déjà en ${FILIERES[donnees.filiere]}.` : msgErreur(r.error));
+        }
+        if (ancien && d) await sb.storage.from(BUCKET).remove([ancien.chemin, ancien.vignette].filter(Boolean));
+        etatApp.filiere = donnees.filiere;
+        fermerDlg(); toast(ancien ? 'Cours mis à jour.' : `Cours ${numero} ajouté.`, 'ok'); charger();
       }
       else if (f.id === 'form-document') {
         montrerErreur('err-document', '');
