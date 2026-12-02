@@ -120,7 +120,7 @@ Base : `supabase/guide.sql` (colonnes ajoutées aux réglages, inclus dans `sche
 
 ## Alertes par e-mail
 
-Chaque jour ouvré à 8 h (heure de Paris), chaque membre qui a au moins une alerte reçoit un seul e-mail récapitulatif, avec les mêmes règles que l'onglet Alertes : ses missions (échéance proche, retard, échéance dépassée, sans mise à jour) et, pour un responsable ou un administrateur, son périmètre (missions à valider, retards).
+Chaque jour ouvré à 8 h (heure de Paris), chaque membre concerné reçoit un seul e-mail récapitulatif, **uniquement pour les missions en retard ou sans mise à jour** : retard sur le rythme attendu, échéance dépassée, ou aucune mise à jour depuis le délai fixé dans les réglages (7 jours par défaut). Les missions dans les temps, même proches de leur échéance, et les missions à valider ne déclenchent pas d'e-mail ; elles restent visibles dans l'onglet Alertes. Destinataires : les membres assignés à la mission, et les responsables de son pôle (les administrateurs pour toute l'association).
 
 - Envoi depuis le compte Gmail de l'association (mot de passe d'application), par la fonction Edge `alertes-email`. Les identifiants sont deux secrets Supabase, **Edge Functions > Secrets** : `GMAIL_USER` et `GMAIL_APP_PASSWORD`. Gmail limite l'envoi à 500 destinataires par jour.
 - Onglet **Alertes** (administrateurs) : aperçu des destinataires du jour, e-mail d'essai, activation de l'envoi automatique, envoi immédiat. Personne ne reçoit deux récapitulatifs le même jour.

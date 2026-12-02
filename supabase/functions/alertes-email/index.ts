@@ -5,7 +5,8 @@
 //   apercu    : administrateur ; compte les destinataires sans rien envoyer
 //   essai     : administrateur ; envoie à l'appelant son propre récapitulatif
 //   manuel    : administrateur ; envoie tout de suite le récapitulatif du jour (sans doublon)
-// Les règles reprennent celles de l'onglet Alertes de l'application (app.js, fonction alertes).
+// Seuls les retards sont signalés : retard sur le rythme, échéance dépassée, mission sans mise à jour.
+// Les missions dans les temps (même à l'approche de l'échéance) et les validations n'envoient rien.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6.9.16";
 
@@ -70,23 +71,18 @@ function calculerAlertes(p: Profil, missions: Mission[], par: Params, nomDe: (id
   for (const m of missions) {
     const equipe = (m.mission_membres || []).map((x) => x.profil_id);
     const e = etatDe(m), mien = equipe.includes(p.id), ctrl = controle(m.pole, m.sous_pole);
-    const valide = ctrl && (p.role === "admin" || !mien);
-    const j = ecartJours(m.fin, auj);
     const enCours = ["avance", "rythme", "retard", "depassee"].includes(e);
     const inactif = enCours ? Math.floor((Date.now() - new Date(m.updated_at).getTime()) / JOUR) : 0;
     const att = Math.round(attendu(m));
     if (mien) {
       if (e === "depassee") out.push({ pour: "moi", niv: "depassee", m, texte: `Échéance dépassée ${dansJ(m.fin)} : ${m.progression} % réalisé.` });
       else if (e === "retard") out.push({ pour: "moi", niv: "retard", m, texte: `En retard sur le rythme : ${m.progression} % réalisé pour ${att} % attendu.` });
-      else if (enCours && j <= par.jours_alerte) out.push({ pour: "moi", niv: "rythme", m, texte: `Échéance ${dansJ(m.fin)} : il reste ${100 - m.progression} % à réaliser.` });
       if (enCours && inactif >= par.jours_inactif) out.push({ pour: "moi", niv: "a_venir", m, texte: `Aucune mise à jour depuis ${inactif} jours. Indiquez où vous en êtes.` });
     }
     if (ctrl) {
-      if (e === "a_valider" && valide) out.push({ pour: "perimetre", niv: "a_valider", m, texte: `Déclarée terminée par ${equipe.map(nomDe).join(", ") || "son équipe"} : à vérifier et valider.` });
       if (!mien && e === "depassee") out.push({ pour: "perimetre", niv: "depassee", m, texte: `Échéance dépassée ${dansJ(m.fin)} : ${m.progression} % réalisé.` });
       else if (!mien && e === "retard") out.push({ pour: "perimetre", niv: "retard", m, texte: `En retard sur le rythme : ${m.progression} % réalisé pour ${att} % attendu.` });
       if (!mien && enCours && inactif >= par.jours_inactif) out.push({ pour: "perimetre", niv: "a_venir", m, texte: `Aucune mise à jour depuis ${inactif} jours.` });
-      if (e !== "validee" && !equipe.length) out.push({ pour: "perimetre", niv: "a_venir", m, texte: "Personne n'est assigné à cette mission." });
     }
   }
   const ordre: Record<string, number> = { depassee: 0, retard: 1, a_valider: 2, rythme: 3, a_venir: 4 };
@@ -99,11 +95,11 @@ const NIVEAUX: Record<string, { nom: string; c: string; fond: string }> = {
   retard: { nom: "En retard", c: "#b8730f", fond: "#faead0" },
   a_valider: { nom: "À valider", c: "#7850d4", fond: "#e8e0f9" },
   rythme: { nom: "Échéance proche", c: "#2c6be0", fond: "#dae6fb" },
-  a_venir: { nom: "À surveiller", c: "#5b6478", fond: "#e4e8ef" },
+  a_venir: { nom: "Sans mise à jour", c: "#5b6478", fond: "#e4e8ef" },
 };
 function construireEmail(p: Profil, alertes: Alerte[], par: Params, essai: boolean) {
   const n = alertes.length;
-  const sujet = n ? `Le Desk · ${n} point${n > 1 ? "s" : ""} d'attention aujourd'hui` : "Le Desk · aucune alerte aujourd'hui";
+  const sujet = n ? `Le Desk · ${n} alerte${n > 1 ? "s" : ""} : retard ou mise à jour manquante` : "Le Desk · aucune alerte aujourd'hui";
   const bloc = (titre: string, liste: Alerte[]) => !liste.length ? "" : `
     <tr><td style="padding:18px 28px 6px;font:600 15px Arial,sans-serif;color:#14264a">${titre}</td></tr>
     ${liste.map((a) => { const v = NIVEAUX[a.niv]; return `
@@ -121,7 +117,7 @@ function construireEmail(p: Profil, alertes: Alerte[], par: Params, essai: boole
       <span style="display:block;font:12px Georgia,serif;letter-spacing:3px;color:#b9c6e0;margin-top:4px">${esc(par.nom_asso || "AUDENCIA FINANCE").toUpperCase()}</span></td></tr>
     ${essai ? `<tr><td style="padding:12px 28px;background:#dae6fb;font:13px Arial,sans-serif;color:#1a3f8f">E-mail d'essai : voici le récapitulatif que vous recevriez aujourd'hui.</td></tr>` : ""}
     <tr><td style="padding:24px 28px 4px;font:15px/1.6 Arial,sans-serif;color:#14264a">Bonjour ${esc(p.prenom)},<br>
-      ${n ? `voici ${n > 1 ? `les ${n} points` : "le point"} d'attention du jour sur le Desk.` : "aucune alerte ne vous concerne aujourd'hui. Bonne journée !"}</td></tr>
+      ${n ? `${n > 1 ? `${n} missions demandent` : "une mission demande"} votre attention : retard ou absence de mise à jour.` : "aucune mission en retard ni sans mise à jour ne vous concerne aujourd'hui. Bonne journée !"}</td></tr>
     ${bloc("Vos missions", alertes.filter((a) => a.pour === "moi"))}
     ${bloc(p.role === "admin" ? "L'association" : "Votre périmètre", alertes.filter((a) => a.pour === "perimetre"))}
     <tr><td style="padding:22px 28px 26px"><a href="${SITE}#alertes" style="display:inline-block;background:#152f5a;color:#ffffff;text-decoration:none;font:600 14px Arial,sans-serif;padding:11px 20px;border-radius:10px">Ouvrir le Desk</a></td></tr>
