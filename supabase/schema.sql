@@ -1,5 +1,5 @@
 -- =====================================================================
--- Suivi AF — base de données Supabase
+-- Le Desk (Audencia Finance) — base de données Supabase
 -- À exécuter une seule fois dans Supabase : SQL Editor > New query > Run
 -- (le script peut être relancé sans risque : il ne supprime aucune donnée)
 -- =====================================================================
