@@ -76,6 +76,7 @@
     profils: [], missions: [], journal: [], params: null, invitations: [],
     documents: [], docsDispo: true,
     cours: [], coursDispo: true, filiere: 'corporate',
+    orgaNiveau: 1, // niveau sélectionné dans la pyramide de l'équipe
     photosUrl: {}, // chemin -> { url, fin }
     vue: 'tableau-de-bord',
     f: { q: '', pole: '', etat: '', qui: 'toutes' },
@@ -592,6 +593,7 @@
     const groupes = {};
     for (const p of etatApp.profils) (groupes[p.pole || 'Bureau / tous les pôles'] = groupes[p.pole || 'Bureau / tous les pôles'] || []).push(p);
     let h = `<header class="entete"><h1>Équipe</h1><span class="discret">${pluriel(etatApp.profils.filter((p) => p.actif).length, 'compte actif', 'comptes actifs')}</span></header>`;
+    h += organigramme();
     for (const [pole, gens] of Object.entries(groupes).sort()) {
       h += `<section class="bloc"><h2>${esc(pole)}</h2><div class="table-defile"><table class="table-equipe">
         <thead><tr><th>Membre</th><th>Poste</th><th>Rôle dans le suivi</th><th class="num">Missions en cours</th><th>Situation</th>${admin ? '<th></th>' : ''}</tr></thead><tbody>
@@ -914,6 +916,58 @@
     return { erreur, data: r.data };
   }
 
+  // ------------------------------------------------------------------ organigramme en pyramide (onglet Équipe)
+  // Le niveau de chacun se déduit de son profil : poste (Président, VP, Secrétaire, Trésorier), rôle, pôle.
+  const NIVEAUX_ORGA = [
+    { n: 1, nom: 'Présidence', c: ['#d4b060', '#b8963e'] },
+    { n: 2, nom: 'Bureau', c: ['#3f66b4', '#2c4f97'] },
+    { n: 3, nom: 'Responsables de pôle', c: ['#25457f', '#1a3566'] },
+    { n: 4, nom: 'Membres', c: ['#173158', '#0f2647'] },
+  ];
+  function niveauOrga(p) {
+    const poste = p.poste || '';
+    if (/ancien/i.test(poste)) return 4;
+    if (/pr[ée]siden/i.test(poste)) return 1;
+    if (/^\s*vp\b|vice[- ]pr/i.test(poste) || /secr[ée]taire|tr[ée]sori/i.test(poste)) return 2;
+    if (p.role === 'responsable' || /^\s*responsable/i.test(poste)) return 3;
+    return 4;
+  }
+  const filiereDe = (p) => (/corporate/i.test(p.pole || '') ? 'Corpo' : /march/i.test(p.pole || '') ? 'Market' : '');
+  function organigramme() {
+    const actifs = etatApp.profils.filter((p) => p.actif);
+    const parNiveau = { 1: [], 2: [], 3: [], 4: [] };
+    for (const p of actifs) parNiveau[niveauOrga(p)].push(p);
+    for (const k in parNiveau) parNiveau[k].sort((a, b) => `${a.nom}${a.prenom}`.localeCompare(`${b.nom}${b.prenom}`));
+    const sel = etatApp.orgaNiveau;
+    // Légende des niveaux (boutons) ; la pyramide 3D elle-même est dessinée par pyramide.js
+    const legende = NIVEAUX_ORGA.map((niv) => `<button type="button" class="orga-niv${sel === niv.n ? ' actif' : ''}${niv.n === 1 ? ' or' : ''}" data-action="orga-niveau" data-niveau="${niv.n}" aria-pressed="${sel === niv.n}">
+        <span class="orga-niv-num">0${niv.n}</span><span class="orga-niv-nom">${esc(niv.nom)}</span><span class="orga-niv-nb">${parNiveau[niv.n].length}</span></button>`).join('');
+    const niv = NIVEAUX_ORGA[sel - 1], gens = parNiveau[sel];
+    const carte = (p) => `<li><button class="orga-pers" type="button" data-action="${estAdmin() ? 'membre' : 'orga-niveau'}" data-id="${p.id}" data-niveau="${sel}">${avatar(p.id, 'avatar-moyen')}<span><strong>${esc(p.prenom)} ${esc(p.nom)}</strong><span class="sous-nom">${esc(p.poste || ROLES[p.role])}${p.sous_pole ? ` · ${esc(p.sous_pole)}` : ''}${filiereDe(p) ? ` · ${filiereDe(p)}` : ''}</span></span></button></li>`;
+    let detail;
+    if (sel === 4) {
+      const poles = {};
+      for (const p of gens) (poles[p.sous_pole || 'Sans pôle'] ||= []).push(p);
+      detail = Object.entries(poles).sort(([a], [b]) => (a === 'Sans pôle') - (b === 'Sans pôle') || a.localeCompare(b)).map(([pole, liste]) => {
+        const nb = (f) => liste.filter((p) => filiereDe(p) === f).length;
+        return `<div class="orga-pole"><p class="orga-pole-nom">${pole === 'Sans pôle' ? 'Sans pôle' : `Pôle ${esc(pole)}`}<span>${nb('Market') ? `Market · ${nb('Market')}` : ''}${nb('Market') && nb('Corpo') ? ' &nbsp; ' : ''}${nb('Corpo') ? `Corpo · ${nb('Corpo')}` : ''}</span></p><ul class="orga-liste">${liste.map(carte).join('')}</ul></div>`;
+      }).join('');
+    } else detail = `<ul class="orga-liste">${gens.map(carte).join('')}</ul>`;
+    return `<section class="orga-scene" aria-label="Organigramme">
+        <div class="orga-legende">
+          <p class="hero-label">Organigramme · ${esc(P().nom_asso)}</p>
+          <div class="orga-nivs" role="group" aria-label="Niveaux de la pyramide">${legende}</div>
+          <p class="orga-aide">Faites tourner la pyramide, cliquez sur un niveau.</p>
+        </div>
+        <div class="orga-3d"></div>
+      </section>
+      <section class="carte orga-detail" aria-live="polite">
+        <h2>${esc(niv.nom)} <span class="discret">· ${pluriel(gens.length, 'personne', 'personnes')}</span></h2>
+        ${gens.length ? detail : '<p class="discret">Personne à ce niveau pour le moment.</p>'}
+        ${estAdmin() ? '<p class="discret orga-note">Le niveau de chacun vient de son profil : poste (Président, VP, Secrétaire, Trésorier), rôle et pôle. Pour le corriger : Modifier, dans la liste ci-dessous.</p>' : ''}
+      </section>`;
+  }
+
   // ------------------------------------------------------------------ rendu
   const RENDUS = { 'tableau-de-bord': vueTableauDeBord, missions: vueMissions, agenda: vueAgenda, alertes: vueAlertes, equipe: vueEquipe, 'data-room': vueDataRoom, cours: vueCours, guide: vueGuide, profil: vueProfil };
   function rendre() {
@@ -927,6 +981,9 @@
     if (main.dataset.saisie === '1' && main.dataset.vue === etatApp.vue && actif && actif.closest && actif.closest('#form-reglages')) return;
     main.innerHTML = RENDUS[etatApp.vue]();
     if (window.DeskGlobe) window.DeskGlobe.monter(main.querySelector('.hero'));
+    if (window.DeskPyramide && main.querySelector('.orga-3d')) {
+      window.DeskPyramide.monter(main.querySelector('.orga-3d'), { actif: etatApp.orgaNiveau, choisir: (n) => { etatApp.orgaNiveau = n; rendre(); } });
+    }
     main.dataset.vue = etatApp.vue;
     if (idActif) {
       const n = document.getElementById(idActif);
@@ -1390,6 +1447,7 @@
       toast(`${pluriel(data.envoyes, 'e-mail envoyé', 'e-mails envoyés')}${data.erreurs ? `, ${data.erreurs} en erreur` : ''}.`, data.erreurs ? 'erreur' : 'ok');
       apercuEmail = null; charger();
     }),
+    'orga-niveau': (el) => { etatApp.orgaNiveau = Number(el.dataset.niveau) || 1; rendre(); },
     'cours-filiere': (el) => { etatApp.filiere = el.dataset.filiere; rendre(); },
     'cours-ajout': () => formCours(null),
     'cours-modifier': (el) => formCours(etatApp.cours.find((x) => x.id === el.dataset.id)),
