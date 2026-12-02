@@ -1,4 +1,4 @@
-/* Suivi AF — application de suivi des missions (navigateur, sans étape de build) */
+/* Le Desk (Audencia Finance) — application de suivi des missions (navigateur, sans étape de build) */
 (() => {
   'use strict';
 
@@ -845,8 +845,8 @@
     });
     return { rangs, erreurs };
   }
-  const messageInvitation = (i) => `Bonjour ${i.prenom},\n\nTon accès au suivi des missions de ${P().nom_asso} est prêt.\n1. Ouvre ${location.origin}${location.pathname}\n2. Onglet « Première connexion »\n3. E-mail : ${i.email}\n4. Code d'invitation : ${i.code}\n5. Choisis ton mot de passe.\n\nTu pourras ensuite mettre à jour l'avancement de tes missions dès qu'il change.`;
-  const messageLienMdp = (p, lien) => `Bonjour ${p.prenom},\n\nVoici ton lien pour choisir un nouveau mot de passe sur le suivi des missions de ${P().nom_asso} :\n${lien}\n\nIl est valable 1 heure et ne sert qu'une fois. Ouvre-le, choisis ton mot de passe, et tu seras connecté. Ton e-mail de connexion : ${p.email}`;
+  const messageInvitation = (i) => `Bonjour ${i.prenom},\n\nTon accès au Desk, l'outil de suivi des missions de ${P().nom_asso}, est prêt.\n1. Ouvre ${location.origin}${location.pathname}\n2. Onglet « Première connexion »\n3. E-mail : ${i.email}\n4. Code d'invitation : ${i.code}\n5. Choisis ton mot de passe.\n\nTu pourras ensuite mettre à jour l'avancement de tes missions dès qu'il change.`;
+  const messageLienMdp = (p, lien) => `Bonjour ${p.prenom},\n\nVoici ton lien pour choisir un nouveau mot de passe sur le Desk de ${P().nom_asso} :\n${lien}\n\nIl est valable 1 heure et ne sert qu'une fois. Ouvre-le, choisis ton mot de passe, et tu seras connecté. Ton e-mail de connexion : ${p.email}`;
   async function copier(texte, succes) {
     try { await navigator.clipboard.writeText(texte); toast(succes || 'Copié.', 'ok'); }
     catch { ouvrirDlg(`<h2 id="dlg-titre">Copiez ce texte</h2><textarea rows="12" readonly class="large">${esc(texte)}</textarea>`); }
@@ -904,7 +904,7 @@
   function telechargerIcs() {
     const e = (t) => String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
     const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
-    const l = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Suivi AF//FR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + e(P().nom_asso + ' – Échéances')];
+    const l = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Le Desk AF//FR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + e(P().nom_asso + ' – Échéances')];
     for (const m of etatApp.missions) {
       const f1 = isoJour(new Date(d0(m.fin).getTime() + JOUR + 3600e3));
       l.push('BEGIN:VEVENT', `UID:${m.id}@suivi-af`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${m.fin.replaceAll('-', '')}`, `DTEND;VALUE=DATE:${f1.replaceAll('-', '')}`,
@@ -913,7 +913,7 @@
     l.push('END:VCALENDAR');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([l.join('\r\n') + '\r\n'], { type: 'text/calendar' }));
-    a.download = 'echeances-suivi-af.ics';
+    a.download = 'echeances-le-desk.ics';
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }

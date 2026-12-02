@@ -1,6 +1,6 @@
-# Suivi AF
+# Le Desk
 
-Application web de suivi des missions et projets de l'association : chaque membre met à jour son avancement, les responsables valident, tout le monde voit l'état d'ensemble.
+Le Desk est l'application web d'Audencia Finance pour le suivi des missions et projets de l'association : chaque membre met à jour son avancement, les responsables valident, tout le monde voit l'état d'ensemble.
 
 - **Comptes individuels** : un compte par membre, créé sur invitation, avec un rôle (membre, responsable, administrateur).
 - **Missions** : titre, type, pôle et sous-pôle, dates, une ou plusieurs personnes assignées.
@@ -16,7 +16,8 @@ Application web de suivi des missions et projets de l'association : chaque membr
 | Fichier | Rôle |
 |---|---|
 | `index.html`, `styles.css`, `app.js` | L'application |
-| `logo-af.png` | Logo de l'association (à remplacer par une version haute définition, même nom de fichier) |
+| `logo-af.png`, `favicon.png` | Emblème de l'association (logo AF et lauriers), en haute définition |
+| `logo-af-complet.png` | Logo complet avec « Audencia Finance », pour les supports (guide, présentations) |
 | `config.js` | Adresse et clé publique du projet Supabase (à remplir) |
 | `vendor/supabase.js` | Bibliothèque Supabase (version figée) |
 | `supabase/schema.sql` | Base de données : tables, règles de sécurité, agenda |
