@@ -22,6 +22,7 @@ Le Desk est l'application web d'Audencia Finance pour le suivi des missions et p
 | `vendor/supabase.js` | Bibliothèque Supabase (version figée) |
 | `supabase/schema.sql` | Base de données : tables, règles de sécurité, agenda |
 | `supabase/temps.sql` | Ajout du temps de travail à une base déjà installée (inclus dans `schema.sql`) |
+| `supabase/profil.sql` | Ajout du profil (photo, téléphone, modification par le membre) à une base déjà installée (inclus dans `schema.sql`) |
 | `supabase/cours.sql` | Ajout des cours Corporate et Market à une base déjà installée (inclus dans `schema.sql`) |
 | `supabase/data-room.sql` | Ajout de la Data Room à une base déjà installée (inclus dans `schema.sql`) |
 | `modele-membres.csv` | Modèle pour importer la liste des membres |
@@ -97,6 +98,19 @@ Onglet **Équipe > Réglages** : nom de l'association, liste des pôles, sous-p�
 
 - **Fichier** : une copie est conservée dans le stockage privé du projet Supabase (50 Mo par fichier, 1 Go au total sur l'offre gratuite). Pour le mettre à jour : télécharger, modifier, puis **Remplacer**.
 - **Lien** : pour un classeur modifiable à plusieurs en temps réel, ajoutez le lien d'un document en ligne (Excel Online, Google Sheets). L'application garde le lien ; le document reste chez Microsoft ou Google, avec ses propres droits de partage.
+
+## Mon profil
+
+Accessible en cliquant sur son nom en bas du menu. Chaque membre y modifie :
+
+- sa **photo** (recadrée en carré de 400 px, rangée dans l'espace privé « photos ») ;
+- son **prénom**, son **nom** et son **téléphone** ;
+- son **e-mail de connexion** (fonction Edge `modifier-email` : le changement est immédiat, sans e-mail de confirmation) ;
+- son **mot de passe**.
+
+Le **poste**, le **pôle**, le **sous-pôle** et le **rôle** donnent les droits dans le Desk : un membre les voit sans pouvoir les changer, un administrateur les modifie (dans Équipe, ou sur son propre profil). Photo, e-mail et téléphone sont visibles par les membres dans l'onglet Équipe.
+
+Base : `supabase/profil.sql` (inclus dans `schema.sql`).
 
 ## Cours
 
