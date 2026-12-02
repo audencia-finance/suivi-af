@@ -800,7 +800,7 @@
       <section class="carte">
         <div class="carte-tete"><h2>Alertes par e-mail</h2></div>
         <label class="case"><input type="checkbox" data-change="alertes-email"${m.alertes_email !== false ? ' checked' : ''}> Recevoir chaque matin (8 h, du lundi au vendredi) le récapitulatif de mes alertes</label>
-        <p class="discret">Un seul e-mail par jour, seulement s'il y a quelque chose à signaler : échéance proche, retard, mission à valider…${P().alertes_email_actif ? '' : " L'envoi automatique n'est pas encore activé par le bureau."}</p>
+        <p class="discret">Un seul e-mail par jour, seulement si l'une de vos missions (ou de votre pôle, pour un responsable) est en retard ou sans mise à jour depuis ${P().jours_inactif} jours.${P().alertes_email_actif ? '' : " L'envoi automatique n'est pas encore activé par le bureau."}</p>
       </section>
 
       <section class="carte">
@@ -889,7 +889,7 @@
     const essai = (etatApp.envois || []).find((x) => x.mode === 'essai');
     return `<section class="carte carte-email">
       <div class="carte-tete">
-        <div><h2>Alertes par e-mail</h2><p class="discret">Récapitulatif envoyé à 8 h, du lundi au vendredi, à chaque membre concerné, depuis la boîte Gmail de l'association.</p></div>
+        <div><h2>Alertes par e-mail</h2><p class="discret">Récapitulatif envoyé à 8 h, du lundi au vendredi, depuis la boîte Gmail de l'association, uniquement pour les missions en retard ou sans mise à jour depuis ${P().jours_inactif} jours : aux membres assignés, et aux responsables de leur pôle.</p></div>
         <span class="badge ${actif ? 'etat-avance' : 'etat-a_venir'}"><span class="badge-sym" aria-hidden="true">${actif ? '●' : '○'}</span>${actif ? 'Envoi automatique activé' : 'Envoi automatique désactivé'}</span>
       </div>
       <p>${!a ? 'Calcul des destinataires…' : a.erreur ? 'Aperçu indisponible pour le moment.'
