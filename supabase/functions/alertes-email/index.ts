@@ -81,14 +81,17 @@ function construireEmail(p: Profil, lignes: Ligne[], par: Params, essai: boolean
   const sujet = `[${asso}] Récap' de la semaine — Avancement de tes missions sur le Desk`;
   const resume = `${lignes.length} mission${lignes.length > 1 ? "s" : ""} en cours${lignes.some((l) => l.statut !== "temps") ? `, dont ${lignes.filter((l) => l.statut !== "temps").length} en retard` : ", toutes dans les temps"} : le point de la semaine sur le Desk.`;
   const police = "Arial,Helvetica,sans-serif";
+  // Cadre fin aux couleurs du statut, avec une ombre grise décalée en haut à droite (sans barre latérale)
   const cartes = lignes.map((l) => { const v = STATUTS[l.statut]; return `
-          <tr><td style="padding:6px 0">
-            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #e3e7ee;border-left:4px solid ${v.c};border-radius:8px">
-              <tr><td style="padding:11px 14px;font:14px/1.5 ${police};color:#14264a">
-                <span style="display:inline-block;background:${v.fond};color:${v.c};font-weight:700;font-size:12px;border-radius:99px;padding:1px 9px">${v.nom}</span>
-                <span style="color:#76829d;font-size:12px">&nbsp; ${esc(l.m.pole)} · échéance ${fmtDate(l.m.fin)}</span><br>
-                <strong>${esc(l.m.titre)}</strong><br><span style="color:#4a5878">${esc(l.texte)}</span>
-              </td></tr></table></td></tr>`; }).join("");
+          <tr><td style="padding:10px 0 6px">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td bgcolor="#e4e8ef" style="background:#e4e8ef;padding:6px 6px 0 0">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 0 -6px;border:1px solid ${v.c};background:#ffffff;box-shadow:6px -6px 0 #e4e8ef">
+                <tr><td style="padding:16px 18px;font:14px/1.6 ${police};color:#14264a">
+                  <span style="display:inline-block;background:${v.fond};color:${v.c};font-weight:700;font-size:12px;border-radius:99px;padding:1px 10px">${v.nom}</span>
+                  <span style="color:#76829d;font-size:12px">&nbsp; ${esc(l.m.pole)} · échéance ${fmtDate(l.m.fin)}</span><br>
+                  <strong style="display:inline-block;margin-top:6px;font-size:15px">${esc(l.m.titre)}</strong><br><span style="color:#4a5878">${esc(l.texte)}</span>
+                </td></tr></table>
+            </td></tr></table></td></tr>`; }).join("");
   const bouton = (fond: string, texte: string) => `<a href="${SITE}" style="display:inline-block;background:${fond};color:${texte};text-decoration:none;font:700 14px ${police};padding:12px 26px;border-radius:99px">Ouvrir le Desk</a>`;
   const html = `<!doctype html><html lang="fr" xmlns:v="urn:schemas-microsoft-com:vml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(sujet)}</title></head>
 <body style="margin:0;padding:0;background:#dde3ec">
