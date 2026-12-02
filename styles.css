@@ -132,7 +132,8 @@ legend { font-size: 14px; font-weight: 500; color: var(--encre-2); padding: 0 6p
 @media (min-width: 901px) { #app { background: linear-gradient(90deg, #10264b 0 252px, transparent 252px); } }
 .barre {
   background: var(--marine); color: #fff; padding: 22px 14px 18px;
-  display: flex; flex-direction: column; gap: 22px; position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column; gap: 22px;
+  position: fixed; top: 0; left: 0; bottom: 0; width: 252px; overflow-y: auto; z-index: 10;
   background-image: linear-gradient(180deg, #17335f 0%, var(--marine) 45%, #10264b 100%);
 }
 .marque { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 12px; padding: 0 6px; }
@@ -161,7 +162,7 @@ legend { font-size: 14px; font-weight: 500; color: var(--encre-2); padding: 0 6p
 .compte-poste { font-size: 13px; color: #a9b8d6; margin-bottom: 8px; }
 .compte-actions { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .compte .lien { color: #d5def0; font-size: 14px; }
-#main { padding: 28px 36px 60px; max-width: 1240px; width: 100%; outline: none; }
+#main { grid-column: 2; padding: 28px 36px 60px; max-width: 1240px; width: 100%; outline: none; }
 .entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
 .bloc, .carte { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon); box-shadow: var(--ombre); padding: 22px 24px; margin-bottom: 16px; min-width: 0; }
 
@@ -398,7 +399,7 @@ dialog textarea.large { width: 100%; }
   .carte-auth { width: 100%; padding: 24px 20px; border-radius: 24px; }
 
   #app { display: block; padding-bottom: 72px; }
-  .barre { position: static; height: auto; margin: 10px 10px 0; border-radius: 16px; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px 10px 10px; }
+  .barre { position: static; width: auto; overflow: visible; height: auto; margin: 10px 10px 0; border-radius: 16px; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px 10px 10px; }
   .marque { grid-template-columns: auto auto; justify-items: start; text-align: left; gap: 0 10px; align-items: center; padding: 0; }
   .marque-sync { grid-column: 2; margin-top: 0; }
   .nav-groupe { display: none; }
