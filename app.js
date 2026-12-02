@@ -563,6 +563,7 @@
     // Ne pas écraser un formulaire en cours de saisie (réglages) lors d'une actualisation automatique
     if (main.dataset.saisie === '1' && main.dataset.vue === etatApp.vue && actif && actif.closest && actif.closest('#form-reglages')) return;
     main.innerHTML = RENDUS[etatApp.vue]();
+    if (window.DeskGlobe) window.DeskGlobe.monter(main.querySelector('.hero'));
     main.dataset.vue = etatApp.vue;
     if (idActif) {
       const n = document.getElementById(idActif);

@@ -160,9 +160,10 @@ legend { font-size: 14px; font-weight: 500; color: var(--encre-2); padding: 0 6p
 }
 .hero::after { content: none; }
 .hero > * { position: relative; z-index: 1; }
+.hero > .globe-desk { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 .hero-haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 22px; }
 .hero-bonjour { font-size: 17px; font-weight: 300; color: #d5def0; margin: 0; }
-.hero select { width: auto; background: rgba(255, 255, 255, 0.12); color: #fff; border-color: rgba(255, 255, 255, 0.45); border-radius: 99px; padding: 6px 14px; }
+.hero select { width: auto; background: rgba(8, 12, 55, 0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #fff; border-color: rgba(255, 255, 255, 0.45); border-radius: 99px; padding: 6px 14px; }
 .hero select option { color: var(--encre); }
 .rythme-phrase { font-size: clamp(30px, 4.4vw, 50px); font-weight: 300; color: #fff; max-width: 17ch; margin-bottom: 24px; letter-spacing: -0.01em; }
 .raccourcis { display: flex; flex-wrap: wrap; gap: 10px; }
