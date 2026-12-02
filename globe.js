@@ -48,8 +48,9 @@
   function dessiner(t) {
     if (!W) return;
     const etroit = W < 640;
-    const R = etroit ? Math.min(H * 0.42, W * 0.38) : Math.min(H * 0.56, W * 0.24);
-    const cx = W - R * (etroit ? 0.75 : 1.22), cy = H * (etroit ? 0.36 : 0.56);
+    // Globe en bas à droite du bandeau, en partie coupé par le bord inférieur
+    const R = etroit ? Math.min(H * 0.55, W * 0.4) : Math.min(H * 0.98, W * 0.27);
+    const cx = W - R * (etroit ? 0.7 : 1.08), cy = etroit ? H * 0.5 : H * 0.9;
     const rot = DEPART + (reduit ? 0 : (t / TOUR_MS) * Math.PI * 2);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
