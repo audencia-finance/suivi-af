@@ -80,6 +80,8 @@ Ces règles sont appliquées par la base de données elle-même : elles ne peuve
 
 Après les élections, un administrateur change le poste et le rôle de chacun dans **Équipe > Modifier**, sans recréer de compte.
 
+En haut de l'onglet **Équipe**, l'organigramme prend la forme d'une pyramide 3D qui tourne lentement (on la fait pivoter à la souris ou au doigt). Ses quatre niveaux viennent des profils : **Présidence** (poste « Président·e »), **Bureau** (« VP », « Vice-président·e », « Secrétaire », « Trésorier·e »), **Responsables de pôle** (rôle responsable ou poste « Responsable … ») et **Membres** (les autres). Un clic sur un niveau affiche ses personnes ; les membres sont regroupés par sous-pôle, avec le nombre de Market et de Corpo.
+
 ## Temps de travail
 
 À chaque mise à jour d'avancement, le membre indique obligatoirement le temps passé depuis sa dernière mise à jour (heures et minutes). Le responsable peut fixer un temps estimé sur chaque mission (facultatif).

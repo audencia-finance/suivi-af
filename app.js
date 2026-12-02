@@ -939,28 +939,9 @@
     for (const p of actifs) parNiveau[niveauOrga(p)].push(p);
     for (const k in parNiveau) parNiveau[k].sort((a, b) => `${a.nom}${a.prenom}`.localeCompare(`${b.nom}${b.prenom}`));
     const sel = etatApp.orgaNiveau;
-    // Pyramide : sommet, coin gauche, coin avant, coin droit ; chaque niveau est une tranche (face gauche claire, face droite foncée)
-    const A = [300, 18], G = [40, 352], F = [300, 412], D = [560, 352];
-    const pt = (P, t) => [A[0] + (P[0] - A[0]) * t, A[1] + (P[1] - A[1]) * t];
-    const xy = (q) => q.map((v) => v.toFixed(1)).join(',');
-    const tranches = [[0, 0.3], [0.33, 0.54], [0.57, 0.77], [0.8, 1]];
-    const faces = NIVEAUX_ORGA.map((niv, i) => {
-      const [t0, t1] = tranches[i], gens = parNiveau[niv.n];
-      const gauche = [pt(G, t0), pt(F, t0), pt(F, t1), pt(G, t1)], droite = [pt(F, t0), pt(D, t0), pt(D, t1), pt(F, t1)];
-      const yMil = (pt(G, t0)[1] + pt(F, t1)[1]) / 2 + (i ? 4 : 18);
-      const xG = (pt(G, (t0 + t1) / 2)[0] + 300) / 2 + (i ? 6 : 14), xD = (pt(D, (t0 + t1) / 2)[0] + 300) / 2 - (i ? 6 : 14);
-      const taille = [13, 15, 16, 18][i];
-      return `<g class="orga-tranche${sel === niv.n ? ' active' : ''}" data-action="orga-niveau" data-niveau="${niv.n}" tabindex="0" role="button" aria-pressed="${sel === niv.n}" aria-label="${niv.nom} : ${pluriel(gens.length, 'personne', 'personnes')}">
-        <polygon points="${gauche.map(xy).join(' ')}" fill="${niv.c[0]}"/>
-        <polygon points="${droite.map(xy).join(' ')}" fill="${niv.c[1]}"/>
-        ${i === 0
-          ? `<text x="300" y="${(pt(F, t1)[1] - 24).toFixed(0)}" text-anchor="middle" class="orga-nom" style="font-size:${taille}px">Présidence</text>`
-          : `<text x="${xG.toFixed(0)}" y="${yMil.toFixed(0)}" text-anchor="middle" class="orga-nom" style="font-size:${taille}px">${esc(niv.nom.replace('Responsables de pôle', 'Responsables'))}</text>
-        <text x="${xD.toFixed(0)}" y="${yMil.toFixed(0)}" text-anchor="middle" class="orga-nb" style="font-size:${taille}px">${gens.length}</text>`}
-      </g>`;
-    }).join('');
-    const sepa = tranches.slice(0, -1).map(([, t1], i) => { const t2 = tranches[i + 1][0];
-      return `<polygon points="${[pt(G, t1), pt(F, t1), pt(D, t1), pt(D, t2), pt(F, t2), pt(G, t2)].map(xy).join(' ')}" class="orga-sepa"/>`; }).join('');
+    // Légende des niveaux (boutons) ; la pyramide 3D elle-même est dessinée par pyramide.js
+    const legende = NIVEAUX_ORGA.map((niv) => `<button type="button" class="orga-niv${sel === niv.n ? ' actif' : ''}${niv.n === 1 ? ' or' : ''}" data-action="orga-niveau" data-niveau="${niv.n}" aria-pressed="${sel === niv.n}">
+        <span class="orga-niv-num">0${niv.n}</span><span class="orga-niv-nom">${esc(niv.nom)}</span><span class="orga-niv-nb">${parNiveau[niv.n].length}</span></button>`).join('');
     const niv = NIVEAUX_ORGA[sel - 1], gens = parNiveau[sel];
     const carte = (p) => `<li><button class="orga-pers" type="button" data-action="${estAdmin() ? 'membre' : 'orga-niveau'}" data-id="${p.id}" data-niveau="${sel}">${avatar(p.id, 'avatar-moyen')}<span><strong>${esc(p.prenom)} ${esc(p.nom)}</strong><span class="sous-nom">${esc(p.poste || ROLES[p.role])}${p.sous_pole ? ` · ${esc(p.sous_pole)}` : ''}${filiereDe(p) ? ` · ${filiereDe(p)}` : ''}</span></span></button></li>`;
     let detail;
@@ -972,22 +953,19 @@
         return `<div class="orga-pole"><p class="orga-pole-nom">${pole === 'Sans pôle' ? 'Sans pôle' : `Pôle ${esc(pole)}`}<span>${nb('Market') ? `Market · ${nb('Market')}` : ''}${nb('Market') && nb('Corpo') ? ' &nbsp; ' : ''}${nb('Corpo') ? `Corpo · ${nb('Corpo')}` : ''}</span></p><ul class="orga-liste">${liste.map(carte).join('')}</ul></div>`;
       }).join('');
     } else detail = `<ul class="orga-liste">${gens.map(carte).join('')}</ul>`;
-    return `<section class="carte orga" aria-label="Organigramme">
-      <div class="orga-schema">
-        <svg viewBox="0 0 600 470" role="group" aria-label="Pyramide de l'organisation, du sommet à la base">
-          <defs><radialGradient id="orga-ombre" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#0f2647" stop-opacity="0.22"/><stop offset="1" stop-color="#0f2647" stop-opacity="0"/></radialGradient></defs>
-          <ellipse cx="300" cy="420" rx="290" ry="42" fill="url(#orga-ombre)"/>
-          ${sepa}${faces}
-        </svg>
-        <p class="discret orga-aide">Cliquez sur un niveau de la pyramide.</p>
-      </div>
-      <div class="orga-detail">
-        <p class="orga-surtitre">Organigramme · ${esc(P().nom_asso)}</p>
+    return `<section class="orga-scene" aria-label="Organigramme">
+        <div class="orga-legende">
+          <p class="hero-label">Organigramme · ${esc(P().nom_asso)}</p>
+          <div class="orga-nivs" role="group" aria-label="Niveaux de la pyramide">${legende}</div>
+          <p class="orga-aide">Faites tourner la pyramide, cliquez sur un niveau.</p>
+        </div>
+        <div class="orga-3d"></div>
+      </section>
+      <section class="carte orga-detail" aria-live="polite">
         <h2>${esc(niv.nom)} <span class="discret">· ${pluriel(gens.length, 'personne', 'personnes')}</span></h2>
         ${gens.length ? detail : '<p class="discret">Personne à ce niveau pour le moment.</p>'}
         ${estAdmin() ? '<p class="discret orga-note">Le niveau de chacun vient de son profil : poste (Président, VP, Secrétaire, Trésorier), rôle et pôle. Pour le corriger : Modifier, dans la liste ci-dessous.</p>' : ''}
-      </div>
-    </section>`;
+      </section>`;
   }
 
   // ------------------------------------------------------------------ rendu
@@ -1003,6 +981,9 @@
     if (main.dataset.saisie === '1' && main.dataset.vue === etatApp.vue && actif && actif.closest && actif.closest('#form-reglages')) return;
     main.innerHTML = RENDUS[etatApp.vue]();
     if (window.DeskGlobe) window.DeskGlobe.monter(main.querySelector('.hero'));
+    if (window.DeskPyramide && main.querySelector('.orga-3d')) {
+      window.DeskPyramide.monter(main.querySelector('.orga-3d'), { actif: etatApp.orgaNiveau, choisir: (n) => { etatApp.orgaNiveau = n; rendre(); } });
+    }
     main.dataset.vue = etatApp.vue;
     if (idActif) {
       const n = document.getElementById(idActif);
@@ -1556,11 +1537,6 @@
     zone.querySelector('.graph-curseur').hidden = true; zone.querySelector('.graph-bulle').hidden = true;
   });
 
-  // Pyramide de l'équipe : les niveaux s'activent aussi au clavier (Entrée, Espace)
-  document.addEventListener('keydown', (ev) => {
-    const g = ev.target.closest && ev.target.closest('.orga-tranche');
-    if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); etatApp.orgaNiveau = Number(g.dataset.niveau) || 1; rendre(); document.querySelector(`.orga-tranche[data-niveau="${etatApp.orgaNiveau}"]`)?.focus(); }
-  });
   document.addEventListener('click', (ev) => {
     const el = ev.target.closest('[data-action]');
     if (el && ACTIONS[el.dataset.action]) ACTIONS[el.dataset.action](el, ev);
