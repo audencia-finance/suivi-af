@@ -118,6 +118,18 @@ Menu **Guide d'utilisation** (sous Cours) : un seul fichier, en **Word ou PDF**,
 
 Base : `supabase/guide.sql` (colonnes ajoutées aux réglages, inclus dans `schema.sql`). Le fichier est rangé dans le stockage de la Data Room, sous `guide/`.
 
+## Alertes par e-mail
+
+Chaque jour ouvré à 8 h (heure de Paris), chaque membre qui a au moins une alerte reçoit un seul e-mail récapitulatif, avec les mêmes règles que l'onglet Alertes : ses missions (échéance proche, retard, échéance dépassée, sans mise à jour) et, pour un responsable ou un administrateur, son périmètre (missions à valider, retards).
+
+- Envoi depuis le compte Gmail de l'association (mot de passe d'application), par la fonction Edge `alertes-email`. Les identifiants sont deux secrets Supabase, **Edge Functions > Secrets** : `GMAIL_USER` et `GMAIL_APP_PASSWORD`. Gmail limite l'envoi à 500 destinataires par jour.
+- Onglet **Alertes** (administrateurs) : aperçu des destinataires du jour, e-mail d'essai, activation de l'envoi automatique, envoi immédiat. Personne ne reçoit deux récapitulatifs le même jour.
+- **Mon profil** : chaque membre peut se désabonner.
+- Tâche programmée `alertes-email-quotidien` (pg_cron, 6 h et 7 h UTC du lundi au vendredi ; la fonction n'envoie qu'à 8 h, heure de Paris).
+- Passation : en cas de changement de compte Gmail, remplacer les deux secrets. Rien d'autre à modifier.
+
+Base : `supabase/alertes.sql` (inclus dans `schema.sql`).
+
 ## Cours
 
 Menu **Cours** (sous Data Room) : deux filières distinctes, **Cours Corporate** et **Cours Market**. Chaque cours a un numéro (Cours 1, 2, 3…), un titre, une description courte et un support en **PDF uniquement** (50 Mo maximum).
@@ -130,6 +142,6 @@ Base : `supabase/cours.sql` (inclus dans `schema.sql`). Les fichiers sont rangé
 
 ## Limites connues
 
-- **Alertes** : elles s'affichent dans l'application (onglet Alertes et pastille rouge). Il n'y a pas d'envoi d'e-mail ou de notification.
+- **Alertes** : elles s'affichent dans l'application (onglet Alertes et pastille rouge) et, si l'envoi automatique est activé, partent chaque matin par e-mail (voir « Alertes par e-mail »). Pas de SMS.
 - **Mot de passe oublié** : pas d'e-mail automatique (pas de SMTP configuré). Le membre demande un lien à un administrateur (voir 2 bis).
 - **Projet gratuit Supabase** : il peut être mis en pause après une période sans activité. Il se réactive depuis le tableau de bord Supabase.
