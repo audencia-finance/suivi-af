@@ -365,6 +365,12 @@ tr.inactif { opacity: 0.55; }
   transition: transform 0.35s ease;
 }
 .cours-visuel:hover .cours-couverture { transform: scale(1.03); }
+/* Market : photo de salle des marchés, cadrée sur le haut (écrans de cotations et trader) */
+.cours-couverture.couv-market {
+  background:
+    linear-gradient(180deg, rgba(10, 22, 48, 0.15) 0%, rgba(10, 22, 48, 0.25) 45%, rgba(10, 22, 48, 0.85) 100%),
+    url("cours-couverture-market.jpg") var(--cadrage, 50%) 30% / cover no-repeat, var(--marine);
+}
 .cours-couv-fil { align-self: flex-end; font-family: var(--police-marque); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #fff; background: rgba(10, 22, 48, 0.55); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 99px; padding: 3px 10px; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .cours-couv-num { font-family: var(--police-marque); font-size: 64px; font-weight: 500; line-height: 0.9; letter-spacing: 0.02em; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45); }
 .cours-couv-num::after { content: ""; display: block; width: 42px; height: 3px; border-radius: 3px; background: var(--menthe); margin-top: 10px; }

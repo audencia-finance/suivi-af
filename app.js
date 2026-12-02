@@ -673,7 +673,7 @@
     const depot = peutDeposer();
     return `<article class="cours-carte">
       <button class="cours-visuel" type="button" data-action="cours-ouvrir" data-id="${c.id}" aria-label="Ouvrir le cours ${c.numero} : ${esc(c.titre)}">
-        <span class="cours-couverture" style="--cadrage:${[15, 50, 85][c.numero % 3]}%" aria-hidden="true">
+        <span class="cours-couverture couv-${c.filiere}" style="--cadrage:${[15, 50, 85][c.numero % 3]}%" aria-hidden="true">
           <span class="cours-couv-fil">Cours ${FILIERES[c.filiere]}</span>
           <span class="cours-couv-num">${pad(c.numero)}</span>
         </span>
