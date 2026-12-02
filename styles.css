@@ -336,6 +336,56 @@ tr.inactif { opacity: 0.55; }
 .form-pile { display: grid; gap: 13px; }
 .form-pile fieldset { display: grid; gap: 8px; }
 
+/* ---------- cours ---------- */
+.cours-filieres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.cours-filieres button {
+  font: inherit; text-align: left; cursor: pointer; display: grid; gap: 2px; padding: 16px 20px; border-radius: var(--rayon);
+  border: 1px solid var(--trait); background: var(--surface); color: var(--encre); box-shadow: var(--ombre); position: relative; overflow: hidden;
+}
+.cours-filieres button:hover { border-color: #b8c3d8; }
+.cours-filieres button[aria-selected="true"] { background: linear-gradient(135deg, #17335f 0%, var(--marine) 55%, var(--marine-2) 100%); border-color: var(--marine); color: #fff; }
+.cours-filieres button[aria-selected="true"]::after { content: ""; position: absolute; left: 20px; bottom: 0; width: 46px; height: 3px; border-radius: 3px 3px 0 0; background: var(--menthe); }
+.cours-fil-nom { font-family: var(--police-marque); font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; }
+.cours-fil-nb { font-size: 13.5px; color: var(--encre-3); }
+.cours-filieres button[aria-selected="true"] .cours-fil-nb { color: #c9d4ea; }
+.cours-intro { color: var(--encre-2); margin: 0 0 18px; }
+.cours-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 22px; }
+.cours-carte {
+  background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 18px 18px 20px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 16px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.cours-carte:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(16, 24, 40, 0.05), 0 14px 32px rgba(16, 24, 40, 0.1); }
+.cours-visuel { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--marine); }
+.cours-couverture {
+  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left; padding: 16px 18px; color: #fff;
+  background:
+    linear-gradient(180deg, rgba(10, 22, 48, 0.15) 0%, rgba(10, 22, 48, 0.25) 45%, rgba(10, 22, 48, 0.85) 100%),
+    url("cours-couverture.jpg") var(--cadrage, 50%) center / cover no-repeat, var(--marine);
+  transition: transform 0.35s ease;
+}
+.cours-visuel:hover .cours-couverture { transform: scale(1.03); }
+/* Market : photo de salle des marchés, cadrée sur le haut (écrans de cotations et trader) */
+.cours-couverture.couv-market {
+  background:
+    linear-gradient(180deg, rgba(10, 22, 48, 0.15) 0%, rgba(10, 22, 48, 0.25) 45%, rgba(10, 22, 48, 0.85) 100%),
+    url("cours-couverture-market.jpg") var(--cadrage, 50%) 30% / cover no-repeat, var(--marine);
+}
+.cours-couv-fil { align-self: flex-end; font-family: var(--police-marque); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #fff; background: rgba(10, 22, 48, 0.55); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 99px; padding: 3px 10px; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.cours-couv-num { font-family: var(--police-marque); font-size: 64px; font-weight: 500; line-height: 0.9; letter-spacing: 0.02em; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45); }
+.cours-couv-num::after { content: ""; display: block; width: 42px; height: 3px; border-radius: 3px; background: var(--menthe); margin-top: 10px; }
+.cours-pdf { position: absolute; top: 10px; left: 10px; z-index: 1; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--marine); background: rgba(255, 255, 255, 0.92); border-radius: 6px; padding: 2px 7px; }
+.cours-corps { display: flex; flex-direction: column; gap: 6px; flex: 1; padding: 0 4px; }
+.cours-num { font-family: var(--police-marque); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--marine-2); }
+.cours-num::after { content: ""; display: block; width: 30px; height: 2px; border-radius: 2px; background: var(--menthe); margin-top: 7px; }
+.cours-titre { font-size: 21px; font-weight: 700; letter-spacing: -0.015em; color: var(--encre); margin: 4px 0 0; line-height: 1.2; }
+.cours-desc { color: var(--encre-2); font-size: 15px; line-height: 1.6; margin: 2px 0 0; }
+.cours-meta { color: var(--encre-3); font-size: 13px; margin: auto 0 0; padding-top: 8px; }
+.cours-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 6px; }
+.cours-gestion { display: flex; gap: 14px; margin-left: auto; font-size: 14px; }
+.cours-gestion .lien { color: var(--encre-2); }
+.cours-gestion .lien-danger { color: #8e1f1f; }
+
 /* ---------- agenda ---------- */
 .mois-nav { display: flex; align-items: center; gap: 8px; }
 .mois-nom { font-size: 19px; font-weight: 500; min-width: 160px; text-align: center; }
@@ -427,6 +477,10 @@ dialog textarea.large { width: 100%; }
   .bloc { padding: 18px 16px; }
   h1 { font-size: 26px; }
   .hero { padding: 20px 18px 22px; min-height: 0; }
+  .cours-filieres { gap: 8px; }
+  .cours-filieres button { padding: 12px 14px; }
+  .cours-fil-nom { font-size: 12.5px; }
+  .cours-grille { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .tdb-outils { width: 100%; }
   .tdb-outils select { flex: 1; }
   .puce-periode { display: none; }

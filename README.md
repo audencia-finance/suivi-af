@@ -22,6 +22,7 @@ Le Desk est l'application web d'Audencia Finance pour le suivi des missions et p
 | `vendor/supabase.js` | Bibliothèque Supabase (version figée) |
 | `supabase/schema.sql` | Base de données : tables, règles de sécurité, agenda |
 | `supabase/temps.sql` | Ajout du temps de travail à une base déjà installée (inclus dans `schema.sql`) |
+| `supabase/cours.sql` | Ajout des cours Corporate et Market à une base déjà installée (inclus dans `schema.sql`) |
 | `supabase/data-room.sql` | Ajout de la Data Room à une base déjà installée (inclus dans `schema.sql`) |
 | `modele-membres.csv` | Modèle pour importer la liste des membres |
 
@@ -96,6 +97,16 @@ Onglet **Équipe > Réglages** : nom de l'association, liste des pôles, sous-p�
 
 - **Fichier** : une copie est conservée dans le stockage privé du projet Supabase (50 Mo par fichier, 1 Go au total sur l'offre gratuite). Pour le mettre à jour : télécharger, modifier, puis **Remplacer**.
 - **Lien** : pour un classeur modifiable à plusieurs en temps réel, ajoutez le lien d'un document en ligne (Excel Online, Google Sheets). L'application garde le lien ; le document reste chez Microsoft ou Google, avec ses propres droits de partage.
+
+## Cours
+
+Menu **Cours** (sous Data Room) : deux filières distinctes, **Cours Corporate** et **Cours Market**. Chaque cours a un numéro (Cours 1, 2, 3…), un titre, une description courte et un support en **PDF uniquement** (50 Mo maximum).
+
+- Tous les membres consultent et ouvrent les cours.
+- Les responsables et les administrateurs ajoutent, modifient, remplacent le PDF et retirent les cours.
+- Chaque carte affiche la photo de couverture de sa filière, avec le numéro du cours et la filière : `cours-couverture.jpg` pour Corporate (bureaux de nuit), `cours-couverture-market.jpg` pour Market (salle des marchés). Pour en changer, remplacez le fichier en gardant le même nom.
+
+Base : `supabase/cours.sql` (inclus dans `schema.sql`). Les fichiers sont rangés dans le stockage de la Data Room, sous `cours/`.
 
 ## Limites connues
 
