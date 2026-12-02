@@ -221,6 +221,49 @@
   }
 
   // ------------------------------------------------------------------ vues
+  // Activité : nombre de mises à jour du journal par jour, sur deux périodes de 28 jours
+  function activite(ids) {
+    const n = 28, fin = d0(aujourdhui()).getTime() + JOUR;
+    const cour = new Array(n).fill(0), prec = new Array(n).fill(0);
+    for (const j of etatApp.journal) {
+      if (!ids.has(j.mission_id)) continue;
+      const k = Math.floor((fin - new Date(j.created_at).getTime()) / JOUR);
+      if (k >= 0 && k < n) cour[n - 1 - k]++;
+      else if (k >= n && k < 2 * n) prec[2 * n - 1 - k]++;
+    }
+    const jours = cour.map((_, i) => new Date(fin - (n - i) * JOUR));
+    const somme = (t) => t.reduce((x, y) => x + y, 0);
+    return { cour, prec, jours, total: somme(cour), totalPrec: somme(prec) };
+  }
+  const variation = (a, b) => (b ? Math.round(((a - b) / b) * 100) : null);
+  function sparkline(vals) {
+    const max = Math.max(1, ...vals), w = 100, h = 32;
+    const pts = vals.map((v, i) => `${((i / (vals.length - 1)) * w).toFixed(1)},${(h - 2 - (v / max) * (h - 4)).toFixed(1)}`).join(' ');
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+  function graphActivite(a) {
+    const max = Math.max(4, ...a.cour, ...a.prec), W = 1000, H = 220;
+    const echelle = Math.ceil(max / 4) * 4;
+    const x = (i) => (i / (a.cour.length - 1)) * W, y = (v) => H - (v / echelle) * H;
+    const ligne = (t) => t.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const grille = [0, 0.5, 1].map((f) => `<line x1="0" x2="${W}" y1="${(H - f * H).toFixed(1)}" y2="${(H - f * H).toFixed(1)}" vector-effect="non-scaling-stroke"/>`).join('');
+    const donnees = a.jours.map((d, i) => `${d.getDate()} ${MOIS_COURT[d.getMonth()]}|${a.cour[i]}|${a.prec[i]}`).join(';');
+    const lib = (d) => `${d.getDate()} ${MOIS_COURT[d.getMonth()]}`;
+    return `<div class="graph" data-points="${esc(donnees)}">
+      <div class="graph-axe-y" aria-hidden="true"><span>${echelle}</span><span>${echelle / 2}</span><span>0</span></div>
+      <div class="graph-zone">
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Mises à jour par jour sur 28 jours : ${a.total} au total, contre ${a.totalPrec} sur les 28 jours précédents">
+          <g class="graph-grille">${grille}</g>
+          <polyline class="graph-prec" points="${ligne(a.prec)}" vector-effect="non-scaling-stroke"/>
+          <polyline class="graph-cour" points="${ligne(a.cour)}" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <span class="graph-curseur" hidden></span>
+        <div class="graph-bulle" role="status" hidden></div>
+      </div>
+      <div class="graph-axe-x" aria-hidden="true"><span>${lib(a.jours[0])}</span><span>${lib(a.jours[13])}</span><span>${lib(a.jours[27])}</span></div>
+    </div>`;
+  }
+
   function vueTableauDeBord() {
     const poles = [...new Set([...P().poles, ...etatApp.missions.map((m) => m.pole)])];
     const filtre = etatApp.tdbPole;
@@ -236,12 +279,28 @@
     const mesEnCours = etatApp.missions.filter((m) => estAssigne(m) && m.statut !== 'validee').length;
     const aValider = etatApp.missions.filter((m) => etatDe(m) === 'a_valider' && peutValider(m)).length;
     const nbAlertes = alertes().length;
-    let h = `<section class="hero">
-      <div class="hero-haut">
-        <p class="hero-bonjour">Bonjour ${esc(moi.prenom)}</p>
+    const ids = new Set(missions.map((m) => m.id));
+    const act = activite(ids);
+    const varAct = variation(act.total, act.totalPrec);
+    const debut = act.jours[0], finP = act.jours[27];
+    const periode = `${debut.getDate()} ${MOIS_COURT[debut.getMonth()]} – ${finP.getDate()} ${MOIS_COURT[finP.getMonth()]} ${finP.getFullYear()}`;
+    const fmtVar = (v) => (v === null ? '' : `<span class="kpi-var ${v >= 0 ? 'hausse' : 'baisse'}"><span aria-hidden="true">${v >= 0 ? '▲' : '▼'}</span> ${Math.abs(v)} %</span>`);
+
+    let h = `<header class="tdb-entete">
+      <div><p class="surtitre">Bonjour ${esc(moi.prenom)}</p><h1>Tableau de bord</h1></div>
+      <div class="tdb-outils">
         <select id="tdb-pole" data-change="tdb-pole" aria-label="Périmètre affiché">${options(poles, filtre, "Toute l'association")}</select>
+        <span class="puce-periode">${icone('agenda')}${periode}</span>
       </div>
-      <h1 class="rythme-phrase">${esc(phrase)}</h1>
+    </header>
+
+    <section class="hero">
+      <div class="hero-haut">
+        <p class="hero-label">Rythme ${filtre ? 'du pôle' : "de l'association"}</p>
+        <span class="pastille-live${etatApp.direct ? ' actif' : ''}">${etatApp.direct ? 'En direct' : 'Actualisé'}</span>
+      </div>
+      <h2 class="rythme-phrase">${esc(phrase)}</h2>
+      ${s.actives ? `<p class="hero-sous">${Math.round(s.fait)} % réalisé pour ${Math.round(s.att)} % attendu à ce jour, sur ${pluriel(s.actives, 'mission en cours', 'missions en cours')}.</p>` : ''}
       <div class="raccourcis">
         <button class="raccourci" type="button" data-action="raccourci" data-vue="missions" data-qui="miennes"><strong>${mesEnCours}</strong> ${mesEnCours > 1 ? 'missions pour vous' : 'mission pour vous'}</button>
         ${moi.role !== 'membre' ? `<button class="raccourci" type="button" data-action="raccourci" data-vue="missions" data-etat="a_valider"><strong>${aValider}</strong> à valider</button>` : ''}
@@ -249,27 +308,30 @@
       </div>
     </section>
 
-    <section class="bloc carte-rythme etat-${niv.etat}">
-      ${s.actives ? `
-      <div class="carte-rythme-tete"><h2>Avancement moyen face au rythme attendu</h2><span class="badge etat-${niv.etat}"><span class="badge-sym" aria-hidden="true">${ETATS[niv.etat].sym}</span>${niv.nom}</span></div>
-      <div class="rythme-hero">
-        ${barre(s.fait, s.att, niv.etat, { grand: true })}
-        <dl class="rythme-chiffres">
-          <div><dt>Réalisé</dt><dd>${Math.round(s.fait)} %</dd></div>
-          <div><dt>Attendu à ce jour</dt><dd>${Math.round(s.att)} %</dd></div>
-          <div><dt>Écart</dt><dd>${fmtPts(s.ecart)}</dd></div>
-        </dl>
+    <section class="kpis" aria-label="Chiffres clés">
+      <div class="kpi">
+        <span class="kpi-nom">Avancement moyen</span>
+        <span class="kpi-ligne"><span class="kpi-val">${s.actives ? Math.round(s.fait) + ' %' : '–'}</span>${s.actives ? `<span class="badge etat-${niv.etat}"><span class="badge-sym" aria-hidden="true">${ETATS[niv.etat].sym}</span>${fmtPts(s.ecart)}</span>` : ''}</span>
+        ${s.actives ? barre(s.fait, s.att, niv.etat) : '<span class="kpi-pied">Aucune mission en cours</span>'}
+        ${s.actives ? `<span class="kpi-pied">Attendu à ce jour : ${Math.round(s.att)} % (tolérance ${P().tolerance} pts)</span>` : ''}
       </div>
-      <p class="discret">Moyenne des ${pluriel(s.actives, 'mission en cours', 'missions en cours')}. Le trait vertical marque le rythme attendu : 50 % à mi-parcours, 100 % à l'échéance. Tolérance : ${P().tolerance} points.</p>`
-      : `<p class="discret">Créez une mission depuis l'onglet Missions pour commencer le suivi.</p>`}
-    </section>
-
-    <section class="tuiles" aria-label="Chiffres clés">
-      <div class="tuile"><span class="tuile-val">${s.actives}</span><span class="tuile-nom">en cours</span></div>
-      <div class="tuile${s.retard ? ' tuile-alerte' : ''}"><span class="tuile-val">${s.retard}</span><span class="tuile-nom">en retard</span></div>
-      <div class="tuile"><span class="tuile-val">${s.aValider}</span><span class="tuile-nom">à valider</span></div>
-      <div class="tuile"><span class="tuile-val">${s.validees}</span><span class="tuile-nom">validées${s.validees ? `, dont ${s.aTemps} dans les délais` : ''}</span></div>
+      <div class="kpi">
+        <span class="kpi-nom">Missions en cours</span>
+        <span class="kpi-ligne"><span class="kpi-val">${s.actives}</span>${s.aVenir ? `<span class="kpi-sec">+${s.aVenir} à venir</span>` : ''}</span>
+        <span class="kpi-pied${s.retard ? ' kpi-pied-alerte' : ''}">${s.retard ? `${pluriel(s.retard, 'mission en retard', 'missions en retard')}` : 'Aucune mission en retard'}</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-nom">Validation</span>
+        <span class="kpi-ligne"><span class="kpi-val">${s.aValider}</span><span class="kpi-sec">à valider</span></span>
+        <span class="kpi-pied">${pluriel(s.validees, 'mission validée', 'missions validées')}${s.validees ? `, dont ${s.aTemps} dans les délais` : ''}</span>
+      </div>
+      <div class="kpi kpi-spark">
+        <span class="kpi-nom">Mises à jour, 28 jours</span>
+        <span class="kpi-ligne"><span class="kpi-val">${act.total}</span>${fmtVar(varAct)}</span>
+        ${sparkline(act.cour)}
+      </div>
     </section>`;
+
 
     // Par pôle et sous-pôle
     const lignesPoles = [];
@@ -280,19 +342,45 @@
       const sous = [...new Set(duPole.map((m) => m.sous_pole).filter(Boolean))];
       for (const sp of sous) lignesPoles.push({ nom: sp, s: synthese(duPole.filter((m) => m.sous_pole === sp)), niveau: 1 });
     }
-    h += `<section class="bloc"><h2>Par pôle</h2>${lignesPoles.length ? tableRythme(lignesPoles, 'Pôle') : '<p class="discret">Aucune mission pour ce périmètre.</p>'}</section>`;
+    // Prochaines échéances (missions non validées, échéance à venir)
+    const auj = aujourdhui();
+    const prochaines = missions.filter((m) => m.statut !== 'validee' && m.fin >= auj).sort((x, y) => x.fin.localeCompare(y.fin)).slice(0, 6);
+    h += `<div class="grille-2">
+    <section class="carte carte-graph">
+      <div class="carte-tete">
+        <div>
+          <h2>Activité de l'équipe</h2>
+          <p class="carte-chiffre">${act.total} <span>${act.total > 1 ? 'mises à jour' : 'mise à jour'}</span></p>
+          <p class="carte-var">${varAct === null ? 'Pas de donnée sur la période précédente' : `${fmtVar(varAct)} par rapport aux 28 jours précédents (${act.totalPrec})`}</p>
+        </div>
+        <ul class="legende" aria-label="Légende">
+          <li><span class="leg-trait"></span>28 derniers jours</li>
+          <li><span class="leg-trait leg-pointille"></span>28 jours précédents</li>
+        </ul>
+      </div>
+      ${graphActivite(act)}
+    </section>
+      <section class="carte"><div class="carte-tete"><h2>Prochaines échéances</h2><button class="lien" type="button" data-action="raccourci" data-vue="agenda">Agenda</button></div>
+        ${prochaines.length ? `<ul class="prochaines">${prochaines.map((m) => {
+          const e = etatDe(m), j = ecartJours(m.fin, auj), d = d0(m.fin);
+          return `<li class="etat-${e}"><span class="proch-date"><strong>${d.getDate()}</strong>${MOIS_COURT[d.getMonth()]}</span>
+            <span class="proch-corps"><button class="lien proch-titre" type="button" data-action="ouvrir" data-id="${m.id}">${esc(m.titre)}</button><span class="discret">${esc(m.pole)} · ${j === 0 ? "aujourd'hui" : j === 1 ? 'demain' : `dans ${j} jours`}</span></span>
+            <span class="proch-pct">${m.progression} %</span></li>`;
+        }).join('')}</ul>` : '<p class="discret">Aucune échéance à venir.</p>'}
+      </section>
+    </div>
+    <section class="carte"><div class="carte-tete"><h2>Par pôle</h2></div>${lignesPoles.length ? tableRythme(lignesPoles, 'Pôle') : '<p class="discret">Aucune mission pour ce périmètre.</p>'}</section>`;
 
     // Par membre
     const lignesMembres = etatApp.profils
       .filter((p) => p.actif && (!filtre || p.pole === filtre || missions.some((m) => estAssigne(m, p.id))))
       .map((p) => ({ nom: `${p.prenom} ${p.nom}`, sous: p.poste || ROLES[p.role], s: synthese(missions.filter((m) => estAssigne(m, p.id))), niveau: 0 }))
       .filter((l) => l.s.total);
-    h += `<section class="bloc"><h2>Par membre</h2>${lignesMembres.length ? tableRythme(lignesMembres, 'Membre') : '<p class="discret">Aucune mission assignée pour ce périmètre.</p>'}</section>`;
+    h += `<section class="carte"><div class="carte-tete"><h2>Par membre</h2></div>${lignesMembres.length ? tableRythme(lignesMembres, 'Membre') : '<p class="discret">Aucune mission assignée pour ce périmètre.</p>'}</section>`;
 
     // Activité récente
-    const ids = new Set(missions.map((m) => m.id));
-    const recents = etatApp.journal.filter((j) => ids.has(j.mission_id)).slice(0, 12);
-    h += `<section class="bloc"><h2>Activité récente</h2>${recents.length ? `<ul class="fil">${recents.map(ligneJournal).join('')}</ul>` : '<p class="discret">Les mises à jour des membres apparaîtront ici.</p>'}</section>`;
+    const recents = etatApp.journal.filter((j) => ids.has(j.mission_id)).slice(0, 10);
+    h += `<section class="carte"><div class="carte-tete"><h2>Activité récente</h2></div>${recents.length ? `<ul class="fil">${recents.map(ligneJournal).join('')}</ul>` : '<p class="discret">Les mises à jour des membres apparaîtront ici.</p>'}</section>`;
     return h;
   }
   function tableRythme(lignes, titre) {
@@ -563,6 +651,7 @@
     // Ne pas écraser un formulaire en cours de saisie (réglages) lors d'une actualisation automatique
     if (main.dataset.saisie === '1' && main.dataset.vue === etatApp.vue && actif && actif.closest && actif.closest('#form-reglages')) return;
     main.innerHTML = RENDUS[etatApp.vue]();
+    if (window.DeskGlobe) window.DeskGlobe.monter(main.querySelector('.hero'));
     main.dataset.vue = etatApp.vue;
     if (idActif) {
       const n = document.getElementById(idActif);
@@ -573,7 +662,8 @@
   function rendreNav() {
     const nb = alertes().length;
     const items = [['tableau-de-bord', 'Tableau de bord', 'tdb', 'Synthèse'], ['missions', 'Missions', 'missions'], ['agenda', 'Agenda', 'agenda'], ['alertes', 'Alertes', 'alertes'], ['equipe', 'Équipe', 'equipe'], ['data-room', 'Data Room', 'dataroom', 'Data']];
-    $('#nav').innerHTML = items.map(([v, n, i, court]) => `<a href="#${v}" class="nav-lien"${etatApp.vue === v ? ' aria-current="page"' : ''}>${icone(i)}<span${court ? ` class="nav-long"` : ''}>${n}</span>${court ? `<span class="nav-court" aria-hidden="true">${court}</span>` : ''}${v === 'alertes' && nb ? `<span class="nav-nb" aria-label="${nb} alertes">${nb}</span>` : ''}</a>`).join('');
+    const groupe = { 'tableau-de-bord': 'Pilotage', equipe: 'Association' };
+    $('#nav').innerHTML = items.map(([v, n, i, court]) => `${groupe[v] ? `<span class="nav-groupe">${groupe[v]}</span>` : ''}<a href="#${v}" class="nav-lien"${etatApp.vue === v ? ' aria-current="page"' : ''}>${icone(i)}<span${court ? ` class="nav-long"` : ''}>${n}</span>${court ? `<span class="nav-court" aria-hidden="true">${court}</span>` : ''}${v === 'alertes' && nb ? `<span class="nav-nb" aria-label="${nb} alertes">${nb}</span>` : ''}</a>`).join('');
     const moi = etatApp.moi;
     $('#compte-nom').textContent = `${moi.prenom} ${moi.nom}`;
     $('#compte-poste').textContent = [moi.poste, ROLES[moi.role]].filter(Boolean).join(', ');
@@ -600,7 +690,7 @@
       const [p, m, j, par, docs] = await Promise.all([
         sb.from('profils').select('*').order('nom'),
         sb.from('missions').select('*, mission_membres(profil_id)').order('fin'),
-        sb.from('journal').select('*').order('created_at', { ascending: false }).limit(300),
+        sb.from('journal').select('*').order('created_at', { ascending: false }).limit(1000),
         sb.from('parametres').select('*').eq('id', 1).maybeSingle(),
         sb.from('documents').select('*').order('created_at', { ascending: false }),
       ]);
@@ -1003,6 +1093,31 @@
       });
     },
   };
+  // Graphique d'activité : curseur vertical et bulle au survol (souris, doigt)
+  function survolGraph(ev) {
+    const zone = ev.target.closest && ev.target.closest('.graph-zone');
+    if (!zone) return;
+    const pts = zone.parentNode.dataset.points.split(';').map((t) => t.split('|'));
+    const r = zone.getBoundingClientRect();
+    const x = Math.max(0, Math.min(r.width, (ev.clientX ?? 0) - r.left));
+    const i = Math.round((x / r.width) * (pts.length - 1));
+    const px = (i / (pts.length - 1)) * r.width;
+    const cur = zone.querySelector('.graph-curseur'), bulle = zone.querySelector('.graph-bulle');
+    cur.hidden = false; bulle.hidden = false;
+    cur.style.left = px + 'px';
+    const [jour, c, pr] = pts[i];
+    bulle.innerHTML = `<strong>${esc(jour)}</strong><span><i class="leg-trait"></i>${c} mise${c > 1 ? 's' : ''} à jour</span><span><i class="leg-trait leg-pointille"></i>${pr} sur la période précédente</span>`;
+    const bw = bulle.offsetWidth;
+    bulle.style.left = Math.max(0, Math.min(r.width - bw, px - bw / 2)) + 'px';
+  }
+  document.addEventListener('pointermove', survolGraph);
+  document.addEventListener('pointerdown', survolGraph);
+  document.addEventListener('pointerout', (ev) => {
+    const zone = ev.target.closest && ev.target.closest('.graph-zone');
+    if (!zone || zone.contains(ev.relatedTarget)) return;
+    zone.querySelector('.graph-curseur').hidden = true; zone.querySelector('.graph-bulle').hidden = true;
+  });
+
   document.addEventListener('click', (ev) => {
     const el = ev.target.closest('[data-action]');
     if (el && ACTIONS[el.dataset.action]) ACTIONS[el.dataset.action](el, ev);
