@@ -8,7 +8,7 @@
   const NANTES = { lat: 47.22, lon: -1.55 };          // Audencia, Nantes
   const INCLINAISON = 0.38;                            // pôle Nord légèrement vers nous
   const TOUR_MS = 70000;                               // un tour complet en 70 s
-  const DEPART = -(NANTES.lon * Math.PI / 180) + 0.9;  // l'Europe arrive de la gauche à l'ouverture
+  const DEPART = -(NANTES.lon * Math.PI / 180) - 0.35; // à l'ouverture, l'Europe arrive face à nous
 
   // Points de terre (latitude, longitude en radians)
   const bits = Uint8Array.from(atob(TERRE), (c) => c.charCodeAt(0));
