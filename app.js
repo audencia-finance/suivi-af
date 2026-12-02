@@ -17,6 +17,8 @@
   const fmtDate = (s) => { if (!s) return ''; const d = d0(s); return `${d.getDate()} ${MOIS_COURT[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''}`; };
   const fmtPts = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(Math.round(n))} pts`;
   const pluriel = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
+  // Durées en minutes -> « 2 h 30 », « 45 min »
+  const fmtDuree = (min) => { min = Math.round(min || 0); if (min < 60) return `${min} min`; const h = Math.floor(min / 60), r = min % 60; return r ? `${h} h ${pad(r)}` : `${h} h`; };
   function ilYA(iso) {
     const s = (Date.now() - new Date(iso).getTime()) / 1000;
     if (s < 90) return "à l'instant";
@@ -236,6 +238,20 @@
     return { cour, prec, jours, total: somme(cour), totalPrec: somme(prec) };
   }
   const variation = (a, b) => (b ? Math.round(((a - b) / b) * 100) : null);
+  const tempsMission = (id) => etatApp.tempsMissions?.[id] || { minutes: 0, personnes: 0 };
+  const tempsDe = (liste) => liste.reduce((t, m) => t + tempsMission(m.id).minutes, 0);
+  // Temps déclaré par jour sur 28 jours (et le total des 28 précédents), pour un ensemble de missions
+  function tempsJours(ids) {
+    const n = 28, fin = d0(aujourdhui()).getTime() + JOUR;
+    const cour = new Array(n).fill(0); let prec = 0;
+    for (const t of etatApp.tempsJours || []) {
+      if (!ids.has(t.mission_id)) continue;
+      const k = Math.floor((fin - d0(t.jour).getTime()) / JOUR) - 1;
+      if (k >= 0 && k < n) cour[n - 1 - k] += Number(t.minutes);
+      else if (k >= n && k < 2 * n) prec += Number(t.minutes);
+    }
+    return { cour, total: cour.reduce((x, y) => x + y, 0), prec };
+  }
   function sparkline(vals) {
     const max = Math.max(1, ...vals), w = 100, h = 32;
     const pts = vals.map((v, i) => `${((i / (vals.length - 1)) * w).toFixed(1)},${(h - 2 - (v / max) * (h - 4)).toFixed(1)}`).join(' ');
@@ -282,6 +298,9 @@
     const ids = new Set(missions.map((m) => m.id));
     const act = activite(ids);
     const varAct = variation(act.total, act.totalPrec);
+    const tj = tempsJours(ids);
+    const depuis = Date.now() - 28 * JOUR;
+    const monTemps = (etatApp.temps || []).filter((t) => t.profil_id === moi.id && ids.has(t.mission_id) && new Date(t.created_at).getTime() >= depuis).reduce((x, t) => x + t.minutes, 0);
     const debut = act.jours[0], finP = act.jours[27];
     const periode = `${debut.getDate()} ${MOIS_COURT[debut.getMonth()]} – ${finP.getDate()} ${MOIS_COURT[finP.getMonth()]} ${finP.getFullYear()}`;
     const fmtVar = (v) => (v === null ? '' : `<span class="kpi-var ${v >= 0 ? 'hausse' : 'baisse'}"><span aria-hidden="true">${v >= 0 ? '▲' : '▼'}</span> ${Math.abs(v)} %</span>`);
@@ -326,9 +345,10 @@
         <span class="kpi-pied">${pluriel(s.validees, 'mission validée', 'missions validées')}${s.validees ? `, dont ${s.aTemps} dans les délais` : ''}</span>
       </div>
       <div class="kpi kpi-spark">
-        <span class="kpi-nom">Mises à jour, 28 jours</span>
-        <span class="kpi-ligne"><span class="kpi-val">${act.total}</span>${fmtVar(varAct)}</span>
-        ${sparkline(act.cour)}
+        <span class="kpi-nom">Temps déclaré, 28 jours</span>
+        <span class="kpi-ligne"><span class="kpi-val">${fmtDuree(tj.total)}</span>${fmtVar(variation(tj.total, tj.prec))}</span>
+        ${sparkline(tj.cour)}
+        <span class="kpi-pied">Dont ${fmtDuree(monTemps)} pour vous</span>
       </div>
     </section>`;
 
@@ -338,9 +358,9 @@
     for (const pole of (filtre ? [filtre] : poles)) {
       const duPole = missions.filter((m) => m.pole === pole);
       if (!duPole.length) continue;
-      lignesPoles.push({ nom: pole, s: synthese(duPole), niveau: 0 });
+      lignesPoles.push({ nom: pole, s: synthese(duPole), niveau: 0, temps: tempsDe(duPole) });
       const sous = [...new Set(duPole.map((m) => m.sous_pole).filter(Boolean))];
-      for (const sp of sous) lignesPoles.push({ nom: sp, s: synthese(duPole.filter((m) => m.sous_pole === sp)), niveau: 1 });
+      for (const sp of sous) { const l = duPole.filter((m) => m.sous_pole === sp); lignesPoles.push({ nom: sp, s: synthese(l), niveau: 1, temps: tempsDe(l) }); }
     }
     // Prochaines échéances (missions non validées, échéance à venir)
     const auj = aujourdhui();
@@ -369,23 +389,24 @@
         }).join('')}</ul>` : '<p class="discret">Aucune échéance à venir.</p>'}
       </section>
     </div>
-    <section class="carte"><div class="carte-tete"><h2>Par pôle</h2></div>${lignesPoles.length ? tableRythme(lignesPoles, 'Pôle') : '<p class="discret">Aucune mission pour ce périmètre.</p>'}</section>`;
+    <section class="carte"><div class="carte-tete"><h2>Par pôle</h2></div>${lignesPoles.length ? tableRythme(lignesPoles, 'Pôle', { temps: true }) : '<p class="discret">Aucune mission pour ce périmètre.</p>'}</section>`;
 
     // Par membre
     const lignesMembres = etatApp.profils
       .filter((p) => p.actif && (!filtre || p.pole === filtre || missions.some((m) => estAssigne(m, p.id))))
-      .map((p) => ({ nom: `${p.prenom} ${p.nom}`, sous: p.poste || ROLES[p.role], s: synthese(missions.filter((m) => estAssigne(m, p.id))), niveau: 0 }))
+      .map((p) => ({ nom: `${p.prenom} ${p.nom}`, sous: p.poste || ROLES[p.role], s: synthese(missions.filter((m) => estAssigne(m, p.id))), niveau: 0,
+        temps: (etatApp.temps || []).filter((t) => t.profil_id === p.id && ids.has(t.mission_id)).reduce((x, t) => x + t.minutes, 0) }))
       .filter((l) => l.s.total);
-    h += `<section class="carte"><div class="carte-tete"><h2>Par membre</h2></div>${lignesMembres.length ? tableRythme(lignesMembres, 'Membre') : '<p class="discret">Aucune mission assignée pour ce périmètre.</p>'}</section>`;
+    h += `<section class="carte"><div class="carte-tete"><h2>Par membre</h2></div>${lignesMembres.length ? tableRythme(lignesMembres, 'Membre', { temps: estAdmin() }) : '<p class="discret">Aucune mission assignée pour ce périmètre.</p>'}</section>`;
 
     // Activité récente
     const recents = etatApp.journal.filter((j) => ids.has(j.mission_id)).slice(0, 10);
     h += `<section class="carte"><div class="carte-tete"><h2>Activité récente</h2></div>${recents.length ? `<ul class="fil">${recents.map(ligneJournal).join('')}</ul>` : '<p class="discret">Les mises à jour des membres apparaîtront ici.</p>'}</section>`;
     return h;
   }
-  function tableRythme(lignes, titre) {
+  function tableRythme(lignes, titre, opts = {}) {
     return `<div class="table-defile"><table class="table-rythme">
-      <thead><tr><th>${titre}</th><th>Avancement et rythme attendu</th><th class="num">Réalisé</th><th class="num">Écart</th><th>Situation</th><th class="num">En retard</th><th class="num">Validées</th></tr></thead>
+      <thead><tr><th>${titre}</th><th>Avancement et rythme attendu</th><th class="num">Réalisé</th><th class="num">Écart</th><th>Situation</th><th class="num">En retard</th><th class="num">Validées</th>${opts.temps ? '<th class="num">Temps déclaré</th>' : ''}</tr></thead>
       <tbody>${lignes.map((l) => {
         const n = NIVEAUX[l.s.niveau];
         return `<tr class="${l.niveau ? 'ligne-sous' : ''}">
@@ -396,6 +417,7 @@
           <td><span class="badge etat-${n.etat}"><span class="badge-sym" aria-hidden="true">${ETATS[n.etat].sym}</span>${n.nom}</span></td>
           <td class="num">${l.s.retard}</td>
           <td class="num">${l.s.validees}</td>
+          ${opts.temps ? `<td class="num">${l.temps ? fmtDuree(l.temps) : '–'}</td>` : ''}
         </tr>`;
       }).join('')}</tbody></table></div>`;
   }
@@ -439,7 +461,7 @@
         <button class="mission-titre" type="button" data-action="ouvrir" data-id="${m.id}">${esc(m.titre)}</button>
         ${badge(e)}
       </div>
-      <p class="mission-meta">${esc(m.type)}, ${esc(m.pole)}${m.sous_pole ? ' / ' + esc(m.sous_pole) : ''}</p>
+      <p class="mission-meta">${esc(m.type)}, ${esc(m.pole)}${m.sous_pole ? ' / ' + esc(m.sous_pole) : ''}${metaTemps(m)}</p>
       <div class="mission-rythme">
         ${barre(m.progression, att, e, { sansRepere: fini || e === 'a_venir' })}
         <span class="mission-pct">${m.progression} %</span>
@@ -687,18 +709,25 @@
     enCharge = true;
     try {
       const uid = etatApp.session.user.id;
-      const [p, m, j, par, docs] = await Promise.all([
+      const [p, m, j, par, docs, tps, tpsM, tpsJ] = await Promise.all([
         sb.from('profils').select('*').order('nom'),
         sb.from('missions').select('*, mission_membres(profil_id)').order('fin'),
         sb.from('journal').select('*').order('created_at', { ascending: false }).limit(1000),
         sb.from('parametres').select('*').eq('id', 1).maybeSingle(),
         sb.from('documents').select('*').order('created_at', { ascending: false }),
+        sb.from('temps').select('*').order('created_at', { ascending: false }).limit(3000),
+        sb.rpc('temps_missions'),
+        sb.rpc('temps_par_jour', { p_jours: 56 }),
       ]);
       const err = p.error || m.error || j.error || par.error;
       if (err) throw err;
       etatApp.profils = p.data; etatApp.missions = m.data; etatApp.journal = j.data; etatApp.params = par.data;
       // La Data Room ne doit pas bloquer le reste si sa table n'est pas encore installée
       etatApp.docsDispo = !docs.error; etatApp.documents = docs.data || [];
+      // Temps de travail : ne bloque pas le reste si la table n'est pas encore installée
+      etatApp.temps = tps.error ? [] : tps.data;
+      etatApp.tempsMissions = Object.fromEntries((tpsM.error ? [] : tpsM.data).map((t) => [t.mission_id, { minutes: Number(t.minutes), personnes: t.personnes }]));
+      etatApp.tempsJours = tpsJ.error ? [] : tpsJ.data;
       etatApp.moi = p.data.find((x) => x.id === uid) || null;
       if (etatApp.moi?.role === 'admin') {
         const inv = await sb.from('invitations').select('*').order('nom');
@@ -759,6 +788,21 @@
   }
 
   const HISTO = {};
+  // Temps passé sur une mission : total pour tous, détail par personne selon les droits
+  function metaTemps(m) {
+    const t = tempsMission(m.id).minutes, est = m.temps_estime_minutes;
+    if (!t && !est) return '';
+    return ` · <span class="meta-temps${est && t > est ? ' texte-alerte' : ''}" title="Temps déclaré${est ? ' / temps estimé' : ''}">${fmtDuree(t)}${est ? ` / ${fmtDuree(est)}` : ''}</span>`;
+  }
+  function ligneTemps(m) {
+    const t = tempsMission(m.id), est = m.temps_estime_minutes;
+    if (!t.minutes && !est) return '';
+    const parPers = {};
+    for (const x of (etatApp.temps || []).filter((x) => x.mission_id === m.id)) parPers[x.profil_id] = (parPers[x.profil_id] || 0) + x.minutes;
+    const detail = Object.entries(parPers).sort((a, b) => b[1] - a[1]).map(([pid, min]) => `${pid === etatApp.moi.id ? 'vous' : esc(nomDe(pid))} ${fmtDuree(min)}`).join(', ');
+    const pct = est ? Math.round((t.minutes / est) * 100) : null;
+    return `<div><dt>Temps passé</dt><dd>${fmtDuree(t.minutes)}${est ? ` sur ${fmtDuree(est)} estimées (<span class="${pct > 100 ? 'texte-alerte' : ''}">${pct} %</span>)` : ''}${t.personnes ? `, ${pluriel(t.personnes, 'personne', 'personnes')}` : ''}${detail ? `<span class="sous-nom">Dont ${detail}</span>` : ''}</dd></div>`;
+  }
   async function ouvrirMission(id, silencieux) {
     const m = etatApp.missions.find((x) => x.id === id);
     if (!m) return;
@@ -773,6 +817,7 @@
         <div><dt>Période</dt><dd>du ${fmtDate(m.debut)} au ${fmtDate(m.fin)}${e === 'validee' ? '' : ` (échéance ${dansJ(m.fin)})`}</dd></div>
         <div><dt>Équipe</dt><dd>${equipeDe(m).map(nomDe).map(esc).join(', ') || 'Personne pour le moment'}</dd></div>
         ${lien ? `<div><dt>Livrable</dt><dd><a href="${esc(lien)}" target="_blank" rel="noopener noreferrer">${esc(lien.replace(/^https?:\/\//, '').slice(0, 60))}</a></dd></div>` : ''}
+        ${ligneTemps(m)}
         ${m.valide_par ? `<div><dt>Validation</dt><dd>par ${esc(nomDe(m.valide_par))}, ${ilYA(m.valide_le)}</dd></div>` : ''}
       </dl>
       <div class="rythme-hero">
@@ -803,6 +848,10 @@
           <input type="range" name="progression" min="0" max="100" step="5" value="${m.progression}" aria-label="Avancement en pourcentage" data-input="curseur">
           <output id="curseur-val">${m.progression} %</output>
         </div>
+        <fieldset class="temps-saisie"><legend>Temps passé depuis votre dernière mise à jour (obligatoire)</legend>
+          <label>Heures<input type="number" name="heures" min="0" max="24" step="1" inputmode="numeric" placeholder="0"></label>
+          <label>Minutes<select name="minutes"><option value="0">00</option><option value="15">15</option><option value="30">30</option><option value="45">45</option></select></label>
+        </fieldset>
         <label>Lien vers le livrable (facultatif)<input type="url" name="lien_livrable" placeholder="https://…" value="${esc(m.lien_livrable || '')}"></label>
         <label>Commentaire (facultatif)<textarea name="commentaire" rows="2" placeholder="Ce qui a avancé, ce qui bloque…"></textarea></label>
         <p class="discret">À 100 %, la mission part en validation auprès d'un responsable.</p>
@@ -849,7 +898,7 @@
         <label>Type<select name="type">${options(types, m.type)}</select></label>
         <label>Pôle<select name="pole" required>${options(poles, m.pole)}</select></label>
         <label>Sous-pôle<select name="sous_pole">${options(pr.sous_poles, m.sous_pole || '', 'Tout le pôle')}</select></label>
-        <span></span>
+        <label>Temps estimé en heures (facultatif)<input type="number" name="temps_estime" min="0" max="1600" step="0.5" inputmode="decimal" value="${m.temps_estime_minutes ? +(m.temps_estime_minutes / 60).toFixed(2) : ''}" placeholder="ex. 12"></label>
         <label>Début<input type="date" name="debut" required value="${m.debut}"></label>
         <label>Échéance<input type="date" name="fin" required value="${m.fin}"></label>
         <fieldset class="large"><legend>Qui travaille dessus ?</legend>
@@ -1181,9 +1230,13 @@
       else if (f.id === 'form-avancement') {
         const id = f.dataset.id, prog = Number(v.progression);
         const lien = v.lien_livrable.trim();
+        const minutes = Math.round(Number(v.heures || 0) * 60 + Number(v.minutes || 0));
+        if (!(minutes > 0)) { f.heures.focus(); return toast('Indiquez le temps passé depuis votre dernière mise à jour.', 'erreur'); }
+        if (minutes > 1440) return toast('24 heures au maximum par mise à jour.', 'erreur');
         if (lien && !lienSur(lien)) return toast('Le lien doit commencer par https://', 'erreur');
         const r = await exec(sb.from('missions').update({ progression: prog, lien_livrable: lien || null }).eq('id', id).select().single(), prog >= 100 ? 'Mission déclarée terminée, envoyée en validation.' : 'Avancement enregistré.');
         if (!r) return;
+        await exec(sb.from('temps').insert({ mission_id: id, profil_id: etatApp.moi.id, minutes }));
         if (v.commentaire.trim()) await exec(sb.from('journal').insert({ mission_id: id, auteur: etatApp.moi.id, type: 'commentaire', message: v.commentaire.trim() }));
         dlg.dataset.saisie = '0';
         await charger();
@@ -1201,7 +1254,8 @@
         montrerErreur('err-mission', '');
         if (v.fin < v.debut) return montrerErreur('err-mission', "L'échéance doit être après la date de début.");
         const equipe = new FormData(f).getAll('equipe');
-        const donnees = { titre: v.titre.trim(), description: v.description.trim() || null, type: v.type, pole: v.pole, sous_pole: v.sous_pole || null, debut: v.debut, fin: v.fin };
+        const est = String(v.temps_estime || '').replace(',', '.').trim();
+        const donnees = { titre: v.titre.trim(), description: v.description.trim() || null, type: v.type, pole: v.pole, sous_pole: v.sous_pole || null, debut: v.debut, fin: v.fin, temps_estime_minutes: est ? Math.round(parseFloat(est) * 60) : null };
         let id = f.dataset.id;
         if (!id) {
           const r = await sb.from('missions').insert(donnees).select().single();
