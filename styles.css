@@ -128,6 +128,8 @@ legend { font-size: 14px; font-weight: 500; color: var(--encre-2); padding: 0 6p
 
 /* ---------- structure ---------- */
 #app { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
+/* La colonne du menu reste marine sur toute la hauteur de la page, même longue */
+@media (min-width: 901px) { #app { background: linear-gradient(90deg, #10264b 0 252px, transparent 252px); } }
 .barre {
   background: var(--marine); color: #fff; padding: 22px 14px 18px;
   display: flex; flex-direction: column; gap: 22px; position: sticky; top: 0; height: 100vh;
