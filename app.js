@@ -669,25 +669,14 @@
     corporate: "Finance d'entreprise : comptabilité, analyse financière, valorisation, financement et métiers du deal.",
     market: 'Finance de marché : produits, marchés, gestion de portefeuille et métiers de la salle des marchés.',
   };
-  const vignettesUrl = {}; // chemin -> { url, fin }
-  async function afficherVignettes() {
-    const imgs = [...document.querySelectorAll('img[data-vignette]')];
-    const manquants = [...new Set(imgs.map((i) => i.dataset.vignette).filter((c) => !vignettesUrl[c] || vignettesUrl[c].fin < Date.now()))];
-    if (manquants.length) {
-      const r = await sb.storage.from(BUCKET).createSignedUrls(manquants, 3600);
-      for (const x of r.data || []) if (x.signedUrl) vignettesUrl[x.path] = { url: x.signedUrl, fin: Date.now() + 3500e3 };
-    }
-    for (const i of document.querySelectorAll('img[data-vignette]')) {
-      const v = vignettesUrl[i.dataset.vignette];
-      if (v && i.getAttribute('src') !== v.url) { i.src = v.url; i.onload = () => i.closest('.cours-visuel')?.classList.add('charge'); }
-    }
-  }
   function carteCours(c) {
     const depot = peutDeposer();
     return `<article class="cours-carte">
       <button class="cours-visuel" type="button" data-action="cours-ouvrir" data-id="${c.id}" aria-label="Ouvrir le cours ${c.numero} : ${esc(c.titre)}">
-        <span class="cours-couverture" aria-hidden="true"><span class="cours-couv-num">${c.numero}</span><span class="cours-couv-fil">${FILIERES[c.filiere]}</span></span>
-        ${c.vignette ? `<img data-vignette="${esc(c.vignette)}" alt="" loading="lazy">` : ''}
+        <span class="cours-couverture" style="--cadrage:${[15, 50, 85][c.numero % 3]}%" aria-hidden="true">
+          <span class="cours-couv-fil">Cours ${FILIERES[c.filiere]}</span>
+          <span class="cours-couv-num">${pad(c.numero)}</span>
+        </span>
         <span class="cours-pdf" aria-hidden="true">PDF</span>
       </button>
       <div class="cours-corps">
@@ -718,33 +707,6 @@
     return h + `<div class="cours-grille">${liste.map(carteCours).join('')}</div>`;
   }
 
-  // Aperçu de la première page d'un PDF, généré dans le navigateur au moment du dépôt (pdf.js)
-  const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-  let pdfjsPret = null;
-  function chargerPdfJs() {
-    pdfjsPret = pdfjsPret || new Promise((ok, ko) => {
-      const s = document.createElement('script');
-      s.src = PDFJS + 'pdf.min.js';
-      s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(window.pdfjsLib); };
-      s.onerror = () => { pdfjsPret = null; ko(new Error('pdf.js indisponible')); };
-      document.head.append(s);
-    });
-    return pdfjsPret;
-  }
-  async function vignettePdf(fichier) {
-    const lib = await chargerPdfJs();
-    const doc = await lib.getDocument({ data: await fichier.arrayBuffer() }).promise;
-    const page = await doc.getPage(1);
-    const base = page.getViewport({ scale: 1 });
-    const vp = page.getViewport({ scale: 800 / base.width });
-    const cv = document.createElement('canvas');
-    cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
-    const ctx = cv.getContext('2d');
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
-    await page.render({ canvasContext: ctx, viewport: vp }).promise;
-    doc.destroy();
-    return new Promise((ok) => cv.toBlob(ok, 'image/jpeg', 0.82));
-  }
   const estPdf = (f) => !!f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
   function formCours(c) {
     const neuf = !c, fil = c ? c.filiere : etatApp.filiere;
@@ -753,7 +715,7 @@
       <form id="form-cours" class="form-grille" data-id="${neuf ? '' : c.id}" novalidate>
         <label>Filière<select name="filiere">${Object.entries(FILIERES).map(([k, n]) => `<option value="${k}"${k === fil ? ' selected' : ''}>Cours ${n}</option>`).join('')}</select></label>
         <label>Numéro du cours<input type="number" name="numero" min="0" max="99" required value="${neuf ? suivant : c.numero}"></label>
-        <label class="large">Titre<input name="titre" required maxlength="120" value="${neuf ? '' : esc(c.titre)}" placeholder="ex. Le bilan"></label>
+        <label class="large">Titre<input name="titre" required maxlength="120" value="${neuf ? '' : esc(c.titre)}" placeholder="ex. Le monde du Corporate Finance"></label>
         <label class="large">Description (facultatif)<textarea name="description" rows="3" maxlength="400" placeholder="Ce que l'on apprend dans ce cours">${neuf ? '' : esc(c.description || '')}</textarea></label>
         <label class="large">${neuf ? 'Support du cours, en PDF (50 Mo maximum)' : 'Remplacer le PDF (facultatif)'}<input type="file" name="fichier" accept="application/pdf,.pdf"></label>
         ${neuf ? '' : `<p class="discret large">Fichier actuel : ${esc(c.nom_fichier)}, ${fmtTaille(c.taille)}.</p>`}
@@ -767,12 +729,7 @@
     const base = `cours/${filiere}/${crypto.randomUUID()}`;
     const r = await sb.storage.from(BUCKET).upload(base + '.pdf', fichier, { contentType: 'application/pdf', upsert: false });
     if (r.error) return { erreur: "L'envoi du PDF a échoué : " + msgErreur(r.error) };
-    let vignette = null;
-    try {
-      const img = await vignettePdf(fichier);
-      if (img) { const v = await sb.storage.from(BUCKET).upload(base + '.jpg', img, { contentType: 'image/jpeg', upsert: false }); if (!v.error) vignette = base + '.jpg'; }
-    } catch { /* sans aperçu : la carte affiche la couverture aux couleurs AF */ }
-    return { chemin: base + '.pdf', vignette, nom_fichier: fichier.name, taille: fichier.size };
+    return { chemin: base + '.pdf', vignette: null, nom_fichier: fichier.name, taille: fichier.size };
   }
 
   // ------------------------------------------------------------------ rendu
@@ -788,7 +745,6 @@
     if (main.dataset.saisie === '1' && main.dataset.vue === etatApp.vue && actif && actif.closest && actif.closest('#form-reglages')) return;
     main.innerHTML = RENDUS[etatApp.vue]();
     if (window.DeskGlobe) window.DeskGlobe.monter(main.querySelector('.hero'));
-    if (etatApp.vue === 'cours') afficherVignettes();
     main.dataset.vue = etatApp.vue;
     if (idActif) {
       const n = document.getElementById(idActif);

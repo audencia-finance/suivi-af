@@ -104,7 +104,7 @@ Menu **Cours** (sous Data Room) : deux filières distinctes, **Cours Corporate**
 
 - Tous les membres consultent et ouvrent les cours.
 - Les responsables et les administrateurs ajoutent, modifient, remplacent le PDF et retirent les cours.
-- Au dépôt, l'application crée un aperçu de la première page du PDF, affiché sur la carte du cours. À défaut, la carte affiche une couverture aux couleurs AF avec le numéro du cours.
+- Chaque carte affiche la même photo de couverture (`cours-couverture.jpg`, cadrée différemment selon le numéro) avec le numéro du cours et la filière. Pour la changer, remplacez ce fichier en gardant le même nom.
 
 Base : `supabase/cours.sql` (inclus dans `schema.sql`). Les fichiers sont rangés dans le stockage de la Data Room, sous `cours/`.
 

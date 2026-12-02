@@ -357,15 +357,17 @@ tr.inactif { opacity: 0.55; }
 }
 .cours-carte:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(16, 24, 40, 0.05), 0 14px 32px rgba(16, 24, 40, 0.1); }
 .cours-visuel { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--marine); }
-.cours-visuel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transition: opacity 0.25s ease; }
-.cours-visuel.charge img { opacity: 1; }
 .cours-couverture {
-  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 18px; color: #fff;
-  background: radial-gradient(120% 90% at 100% 0%, rgba(47, 98, 201, 0.55) 0%, transparent 60%), linear-gradient(150deg, #0f2346 0%, var(--marine) 55%, var(--marine-2) 100%);
+  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left; padding: 16px 18px; color: #fff;
+  background:
+    linear-gradient(180deg, rgba(10, 22, 48, 0.15) 0%, rgba(10, 22, 48, 0.25) 45%, rgba(10, 22, 48, 0.85) 100%),
+    url("cours-couverture.jpg") var(--cadrage, 50%) center / cover no-repeat, var(--marine);
+  transition: transform 0.35s ease;
 }
-.cours-couverture::before { content: "AF"; position: absolute; right: 10px; top: -14px; font-family: var(--police-marque); font-size: 120px; line-height: 1; opacity: 0.08; }
-.cours-couv-num { font-family: var(--police-marque); font-size: 54px; line-height: 1; }
-.cours-couv-fil { font-family: var(--police-marque); font-size: 11.5px; letter-spacing: 0.2em; text-transform: uppercase; color: #b9c6e0; margin-top: 6px; }
+.cours-visuel:hover .cours-couverture { transform: scale(1.03); }
+.cours-couv-fil { align-self: flex-end; font-family: var(--police-marque); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #fff; background: rgba(10, 22, 48, 0.55); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 99px; padding: 3px 10px; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.cours-couv-num { font-family: var(--police-marque); font-size: 64px; font-weight: 500; line-height: 0.9; letter-spacing: 0.02em; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45); }
+.cours-couv-num::after { content: ""; display: block; width: 42px; height: 3px; border-radius: 3px; background: var(--menthe); margin-top: 10px; }
 .cours-pdf { position: absolute; top: 10px; left: 10px; z-index: 1; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--marine); background: rgba(255, 255, 255, 0.92); border-radius: 6px; padding: 2px 7px; }
 .cours-corps { display: flex; flex-direction: column; gap: 6px; flex: 1; padding: 0 4px; }
 .cours-num { font-family: var(--police-marque); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--marine-2); }
