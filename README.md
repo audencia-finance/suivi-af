@@ -39,9 +39,19 @@ Pour réinstaller la base ailleurs : créez un projet, collez `supabase/schema.s
 1. Créez un dépôt GitHub **public** (GitHub Pages est gratuit sur les dépôts publics) et déposez-y le contenu de ce dossier.
 2. Dans **Settings > Pages** : source « Deploy from a branch », branche `main`, dossier `/ (root)`.
 3. L'adresse du site s'affiche après une minute, sous la forme `https://<compte>.github.io/<depot>/`.
-4. Dans Supabase, **Authentication > URL Configuration** : indiquez cette adresse comme **Site URL**.
+4. Dans Supabase, **Authentication > URL Configuration** : indiquez cette adresse comme **Site URL** (actuellement `https://audencia-finance.github.io/suivi-af/`) et ajoutez-la aussi dans **Redirect URLs** : c'est vers elle que mènent les liens de réinitialisation du mot de passe.
 
-Le dépôt ne contient aucune donnée de l'association : seulement le code et la clé publique. Les données restent dans Supabase et ne sont lisibles qu'après connexion.
+### 2 bis. Mot de passe oublié (sans envoi d'e-mail)
+
+L'application n'envoie pas d'e-mail : c'est un administrateur qui crée le lien de réinitialisation et le transmet.
+
+1. **Équipe**, ligne du membre, **Modifier**, puis **Créer un lien de réinitialisation**.
+2. **Copier le message** et l'envoyer au membre (WhatsApp, e-mail…). Ne pas ouvrir le lien soi-même : il ne sert qu'une fois.
+3. Le membre ouvre le lien (valable 1 heure), choisit son nouveau mot de passe et se retrouve connecté. Lien expiré ou déjà utilisé : en créer un nouveau.
+
+Côté Supabase, cela repose sur :
+- l'Edge Function `lien-mot-de-passe` (code dans `supabase/functions/lien-mot-de-passe/`), qui vérifie que l'appelant est un administrateur actif avant de créer le lien. Pour la redéployer : `supabase functions deploy lien-mot-de-passe --no-verify-jwt` (le jeton est vérifié dans la fonction) ;
+- **Authentication > URL Configuration** : Site URL et Redirect URLs sur `https://audencia-finance.github.io/suivi-af/`.
 
 ### 3. Premier compte et invitations
 
@@ -78,5 +88,5 @@ Onglet **Équipe > Réglages** : nom de l'association, liste des pôles, sous-p�
 ## Limites connues
 
 - **Alertes** : elles s'affichent dans l'application (onglet Alertes et pastille rouge). Il n'y a pas d'envoi d'e-mail ou de notification.
-- **Mot de passe oublié** : le lien de réinitialisation part par e-mail, donc il faut d'abord configurer un service d'envoi (SMTP) dans Supabase. Sans cela, un administrateur du projet Supabase peut supprimer le compte dans **Authentication > Users** ; le membre se réinscrit avec son code, mais ses assignations sont à refaire.
+- **Mot de passe oublié** : pas d'e-mail automatique (pas de SMTP configuré). Le membre demande un lien à un administrateur (voir 2 bis).
 - **Projet gratuit Supabase** : il peut être mis en pause après une période sans activité. Il se réactive depuis le tableau de bord Supabase.
