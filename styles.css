@@ -201,7 +201,10 @@ legend { font-size: 14px; font-weight: 500; color: var(--encre-2); padding: 0 6p
 .kpi-sec { font-size: 14px; color: var(--encre-3); }
 .kpi-ligne .badge { font-size: 12.5px; padding: 2px 9px 2px 7px; align-self: center; }
 .kpi-pied { font-size: 13.5px; color: var(--encre-3); margin-top: auto; }
-.kpi-pied-alerte { color: #8e1f1f; }
+.kpi-pied-alerte, .texte-alerte { color: #8e1f1f; }
+.meta-temps { white-space: nowrap; }
+.temps-saisie { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: var(--surface); }
+.temps-saisie legend { font-weight: 600; color: var(--encre); }
 .kpi-var { font-size: 13px; font-weight: 500; white-space: nowrap; }
 .kpi-var.hausse { color: #0e5b34; }
 .kpi-var.baisse { color: #8e1f1f; }
@@ -455,7 +458,7 @@ dialog textarea.large { width: 100%; }
   .table-rythme td:nth-child(3)::after { content: " réalisé"; }
   .table-rythme td:nth-child(4) { grid-column: 2; grid-row: 3; font-size: 14px; color: var(--encre-2); }
   .table-rythme td:nth-child(4)::before { content: "écart "; }
-  .table-rythme td:nth-child(6), .table-rythme td:nth-child(7) { display: none; }
+  .table-rythme td:nth-child(6), .table-rythme td:nth-child(7), .table-rythme td:nth-child(8) { display: none; }
   .table-rythme .ligne-sous th { padding-left: 14px; }
   .form-grille { grid-template-columns: 1fr; }
   .alerte { grid-template-columns: 30px minmax(0, 1fr); }

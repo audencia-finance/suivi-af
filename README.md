@@ -21,6 +21,7 @@ Le Desk est l'application web d'Audencia Finance pour le suivi des missions et p
 | `config.js` | Adresse et clé publique du projet Supabase (à remplir) |
 | `vendor/supabase.js` | Bibliothèque Supabase (version figée) |
 | `supabase/schema.sql` | Base de données : tables, règles de sécurité, agenda |
+| `supabase/temps.sql` | Ajout du temps de travail à une base déjà installée (inclus dans `schema.sql`) |
 | `supabase/data-room.sql` | Ajout de la Data Room à une base déjà installée (inclus dans `schema.sql`) |
 | `modele-membres.csv` | Modèle pour importer la liste des membres |
 
@@ -76,6 +77,16 @@ Onglet **Agenda** : copiez le lien d'abonnement, puis dans Google Agenda : « Au
 Ces règles sont appliquées par la base de données elle-même : elles ne peuvent pas être contournées depuis le navigateur.
 
 Après les élections, un administrateur change le poste et le rôle de chacun dans **Équipe > Modifier**, sans recréer de compte.
+
+## Temps de travail
+
+À chaque mise à jour d'avancement, le membre indique obligatoirement le temps passé depuis sa dernière mise à jour (heures et minutes). Le responsable peut fixer un temps estimé sur chaque mission (facultatif).
+
+- **Tout le monde** voit le temps total de chaque mission, comparé au temps estimé, et le temps déclaré par pôle.
+- **Chaque membre** voit le détail de son propre temps.
+- **Le responsable du périmètre et les administrateurs** voient le détail par personne. Les administrateurs voient aussi le temps par membre sur le tableau de bord.
+
+Ces règles sont appliquées par la base (`supabase/temps.sql`, inclus dans `schema.sql`).
 
 ## Réglages (administrateur)
 
