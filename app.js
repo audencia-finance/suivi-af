@@ -798,9 +798,9 @@
       </section>
 
       <section class="carte">
-        <div class="carte-tete"><h2>Alertes par e-mail</h2></div>
-        <label class="case"><input type="checkbox" data-change="alertes-email"${m.alertes_email !== false ? ' checked' : ''}> Recevoir chaque matin (8 h, du lundi au vendredi) le récapitulatif de mes alertes</label>
-        <p class="discret">Un seul e-mail par jour, seulement si l'une de vos missions (ou de votre pôle, pour un responsable) est en retard ou sans mise à jour depuis ${P().jours_inactif} jours.${P().alertes_email_actif ? '' : " L'envoi automatique n'est pas encore activé par le bureau."}</p>
+        <div class="carte-tete"><h2>Récapitulatif par e-mail</h2></div>
+        <label class="case"><input type="checkbox" data-change="alertes-email"${m.alertes_email !== false ? ' checked' : ''}> Recevoir chaque vendredi le récapitulatif de mes missions en cours</label>
+        <p class="discret">Un e-mail le vendredi à 17 h, seulement si vous avez des missions en cours : leur statut (en retard ou dans les temps), leur échéance et leur avancement.${P().alertes_email_actif ? '' : " L'envoi automatique n'est pas encore activé par le bureau."}</p>
       </section>
 
       <section class="carte">
@@ -889,17 +889,17 @@
     const essai = (etatApp.envois || []).find((x) => x.mode === 'essai');
     return `<section class="carte carte-email">
       <div class="carte-tete">
-        <div><h2>Alertes par e-mail</h2><p class="discret">Récapitulatif envoyé à 8 h, du lundi au vendredi, depuis la boîte Gmail de l'association, uniquement pour les missions en retard ou sans mise à jour depuis ${P().jours_inactif} jours : aux membres assignés, et aux responsables de leur pôle.</p></div>
+        <div><h2>Récapitulatif hebdomadaire par e-mail</h2><p class="discret">Envoyé chaque vendredi à 17 h depuis la boîte Gmail de l'association : chaque membre reçoit l'avancement de ses missions en cours (en retard ou dans les temps).</p></div>
         <span class="badge ${actif ? 'etat-avance' : 'etat-a_venir'}"><span class="badge-sym" aria-hidden="true">${actif ? '●' : '○'}</span>${actif ? 'Envoi automatique activé' : 'Envoi automatique désactivé'}</span>
       </div>
       <p>${!a ? 'Calcul des destinataires…' : a.erreur ? 'Aperçu indisponible pour le moment.'
-        : a.destinataires ? `Aujourd'hui, <strong>${pluriel(a.destinataires, 'membre recevrait', 'membres recevraient')}</strong> un récapitulatif (${pluriel(a.alertes, 'alerte', 'alertes')} au total)${a.desabonnes ? `, ${a.desabonnes} désabonné${a.desabonnes > 1 ? 's' : ''}` : ''}.`
-        : "Aujourd'hui, personne n'a d'alerte : aucun e-mail ne partirait."}
+        : a.destinataires ? `Envoyé maintenant, le récapitulatif partirait à <strong>${pluriel(a.destinataires, 'membre', 'membres')}</strong> (${pluriel(a.missions, 'mission en cours', 'missions en cours')} au total)${a.desabonnes ? `, ${a.desabonnes} désabonné${a.desabonnes > 1 ? 's' : ''}` : ''}.`
+        : "Aucun membre n'a de mission en cours : aucun e-mail ne partirait."}
         ${a && !a.erreur && !a.configure ? '<br><span class="texte-alerte">Les secrets GMAIL_USER et GMAIL_APP_PASSWORD ne sont pas configurés dans Supabase.</span>' : ''}</p>
-      <p class="discret">${dernier ? `Dernier envoi : ${fmtDate(dernier[0])}, ${pluriel(dernier[1].ok, 'e-mail envoyé', 'e-mails envoyés')}${dernier[1].err ? `, <span class="texte-alerte">${dernier[1].err} en erreur</span>` : ''}.` : 'Aucun récapitulatif envoyé pour le moment.'}
+      <p class="discret">${dernier ? `Dernier récapitulatif : ${fmtDate(dernier[0])}, ${pluriel(dernier[1].ok, 'e-mail envoyé', 'e-mails envoyés')}${dernier[1].err ? `, <span class="texte-alerte">${dernier[1].err} en erreur</span>` : ''}.` : 'Aucun récapitulatif envoyé pour le moment.'}
         ${essai ? ` Dernier essai : ${ilYA(essai.created_at)}, ${essai.statut === 'envoye' ? 'reçu par vous' : `<span class="texte-alerte">en erreur</span>`}.` : ''}</p>
       <div class="actions">
-        <button class="btn btn-principal" type="button" data-action="email-essai">M'envoyer un e-mail d'essai</button>
+        <button class="btn btn-principal" type="button" data-action="email-essai">M'envoyer un e-mail de test</button>
         <button class="btn" type="button" data-action="email-actif">${actif ? "Désactiver l'envoi automatique" : "Activer l'envoi automatique"}</button>
         <button class="btn" type="button" data-action="email-maintenant">Envoyer le récapitulatif maintenant</button>
       </div>
@@ -1377,13 +1377,13 @@
     'email-essai': async (el) => {
       const { erreur, data } = await appelEmail(el, 'essai');
       if (erreur) { toast(erreur, 'erreur'); return charger(); }
-      toast(`E-mail d'essai envoyé à ${data.a}. Pensez à regarder les indésirables.`, 'ok'); charger();
+      toast(`E-mail de test envoyé à ${data.a}. Il peut mettre quelques minutes à arriver : regardez aussi les indésirables.`, 'ok'); charger();
     },
     'email-actif': async () => {
       const actif = !P().alertes_email_actif;
-      if (await exec(sb.from('parametres').update({ alertes_email_actif: actif }).eq('id', 1), actif ? 'Envoi automatique activé : prochain récapitulatif à 8 h (jours ouvrés).' : 'Envoi automatique désactivé.')) charger();
+      if (await exec(sb.from('parametres').update({ alertes_email_actif: actif }).eq('id', 1), actif ? 'Envoi automatique activé : prochain récapitulatif vendredi à 17 h.' : 'Envoi automatique désactivé.')) charger();
     },
-    'email-maintenant': (el) => confirmer('Envoyer le récapitulatif maintenant ?', `Chaque membre concerné reçoit tout de suite ses alertes du jour${apercuEmail?.destinataires ? ` (${apercuEmail.destinataires} personnes)` : ''}. Personne ne le recevra une deuxième fois aujourd'hui.`, 'Envoyer', async () => {
+    'email-maintenant': (el) => confirmer('Envoyer le récapitulatif maintenant ?', `Chaque membre qui a des missions en cours reçoit tout de suite son récapitulatif${apercuEmail?.destinataires ? ` (${apercuEmail.destinataires} personnes)` : ''}. Personne ne le recevra une deuxième fois aujourd'hui.`, 'Envoyer', async () => {
       fermerDlg();
       const { erreur, data } = await appelEmail(el, 'manuel');
       if (erreur) return toast(erreur, 'erreur');
