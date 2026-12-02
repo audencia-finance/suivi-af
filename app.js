@@ -620,21 +620,29 @@
     if (admin) h += vueAdmin();
     return h;
   }
+  const INV_CREES = '__invitations_creees__';   // clé du bloc « comptes déjà créés » dans polesOuverts
   function vueAdmin() {
     const inv = etatApp.invitations;
-    const enAttente = inv.filter((i) => !i.utilisee_le).length;
-    const pr = P();
-    return `<section class="bloc"><h2>Invitations</h2>
-      <p>Chaque membre crée son compte avec son e-mail et son code personnel. Son pôle, son poste et son rôle viennent de cette liste. ${pluriel(enAttente, 'invitation en attente', 'invitations en attente')} sur ${inv.length}.</p>
-      ${inv.length ? `<div class="table-defile"><table class="table-equipe"><thead><tr><th>Membre</th><th>E-mail</th><th>Pôle</th><th>Poste</th><th>Rôle</th><th>Code</th><th>Compte</th><th></th></tr></thead><tbody>
-        ${inv.map((i) => `<tr>
+    const attente = inv.filter((i) => !i.utilisee_le), crees = inv.filter((i) => i.utilisee_le);
+    const enAttente = attente.length, creesOuvert = etatApp.polesOuverts.has(INV_CREES);
+    const tableInv = (liste) => `<div class="table-defile"><table class="table-equipe"><thead><tr><th>Membre</th><th>E-mail</th><th>Pôle</th><th>Poste</th><th>Rôle</th><th>Code</th><th>Compte</th><th></th></tr></thead><tbody>
+        ${liste.map((i) => `<tr>
           <th scope="row">${esc(i.prenom)} ${esc(i.nom)}</th><td>${esc(i.email)}</td>
           <td>${esc(i.pole || 'Tous')}${i.sous_pole ? `<span class="sous-nom">${esc(i.sous_pole)}</span>` : ''}</td>
           <td>${esc(i.poste || '')}</td><td>${ROLES[i.role]}</td>
           <td><code>${esc(i.code)}</code></td>
           <td>${i.utilisee_le ? 'Créé' : '<span class="discret">En attente</span>'}</td>
           <td class="num">${i.utilisee_le ? '' : `<button class="btn btn-petit" type="button" data-action="inv-message" data-email="${esc(i.email)}">Copier le message</button> `}<button class="btn btn-petit" type="button" data-action="inv-suppr" data-email="${esc(i.email)}">Retirer</button></td>
-        </tr>`).join('')}</tbody></table></div>` : ''}
+        </tr>`).join('')}</tbody></table></div>`;
+    const pr = P();
+    return `<section class="bloc"><h2>Invitations</h2>
+      <p>Chaque membre crée son compte avec son e-mail et son code personnel. Son pôle, son poste et son rôle viennent de cette liste. ${pluriel(enAttente, 'invitation en attente', 'invitations en attente')} sur ${inv.length}.</p>
+      ${attente.length ? tableInv(attente) : (inv.length ? '<p class="discret">Toutes les invitations ont été utilisées.</p>' : '')}
+      ${crees.length ? `<div class="inv-crees${creesOuvert ? ' ouvert' : ''}">
+        <button type="button" class="repli-titre" data-action="pole-repli" data-pole="${INV_CREES}" aria-expanded="${creesOuvert}">
+          <span>Comptes déjà créés</span><span class="discret repli-nb">${crees.length}</span><span class="repli-btn">${creesOuvert ? 'Réduire' : 'Afficher'}<svg class="repli-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>
+        ${creesOuvert ? tableInv(crees) : ''}
+      </div>` : ''}
       <div class="actions">
         <button class="btn btn-principal" type="button" data-action="inv-ajout">Inviter un membre</button>
         <button class="btn" type="button" data-action="inv-import">Importer une liste</button>
