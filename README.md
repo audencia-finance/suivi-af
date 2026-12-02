@@ -39,7 +39,7 @@ Pour réinstaller la base ailleurs : créez un projet, collez `supabase/schema.s
 1. Créez un dépôt GitHub **public** (GitHub Pages est gratuit sur les dépôts publics) et déposez-y le contenu de ce dossier.
 2. Dans **Settings > Pages** : source « Deploy from a branch », branche `main`, dossier `/ (root)`.
 3. L'adresse du site s'affiche après une minute, sous la forme `https://<compte>.github.io/<depot>/`.
-4. Dans Supabase, **Authentication > URL Configuration** : indiquez cette adresse comme **Site URL** (actuellement `https://peyrethoma.github.io/suivi-af/`) et ajoutez-la aussi dans **Redirect URLs**. C'est vers elle que renvoie le lien « Mot de passe oublié » ; une adresse absente de cette liste est remplacée par la Site URL.
+4. Dans Supabase, **Authentication > URL Configuration** : indiquez cette adresse comme **Site URL** (actuellement `https://audencia-finance.github.io/suivi-af/`) et ajoutez-la aussi dans **Redirect URLs**. C'est vers elle que renvoie le lien « Mot de passe oublié » ; une adresse absente de cette liste est remplacée par la Site URL.
 
 ### 2 bis. Mot de passe oublié (envoi d'e-mails)
 
