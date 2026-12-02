@@ -75,6 +75,7 @@
     profils: [], missions: [], journal: [], params: null, invitations: [],
     documents: [], docsDispo: true,
     cours: [], coursDispo: true, filiere: 'corporate',
+    photosUrl: {}, // chemin -> { url, fin }
     vue: 'tableau-de-bord',
     f: { q: '', pole: '', etat: '', qui: 'toutes' },
     tdbPole: '',
@@ -82,7 +83,7 @@
     majLe: null, direct: false,
     dlg: null, // { type, id, ... }
   };
-  const VUES = ['tableau-de-bord', 'missions', 'agenda', 'alertes', 'equipe', 'data-room', 'cours'];
+  const VUES = ['tableau-de-bord', 'missions', 'agenda', 'alertes', 'equipe', 'data-room', 'cours', 'profil'];
   const BUCKET = 'data-room';
   const TAILLE_MAX = 50 * 1024 * 1024;
   let sb = null;
@@ -190,8 +191,20 @@
     return `<span class="rythme etat-${e}${opts.grand ? ' rythme-grand' : ''}" role="img" aria-label="${txt}" title="${txt}">
       <span class="rythme-piste"><span class="rythme-fait" style="width:${f.toFixed(1)}%"></span></span>${repere}</span>`;
   }
+  // Photo de profil (URL signée en cache) ou initiales
+  function avatar(id, cls = '') {
+    const p = profil(id), u = p?.photo && etatApp.photosUrl[p.photo];
+    return u ? `<img class="avatar ${cls}" src="${esc(u.url)}" alt="" title="${esc(nomDe(id))}">`
+      : `<span class="avatar avatar-init ${cls}" title="${esc(nomDe(id))}" aria-hidden="true">${esc(initiales(id))}</span>`;
+  }
+  async function chargerPhotos() {
+    const manquants = [...new Set(etatApp.profils.map((p) => p.photo).filter(Boolean))].filter((c) => !etatApp.photosUrl[c] || etatApp.photosUrl[c].fin < Date.now());
+    if (!manquants.length) return;
+    const r = await sb.storage.from('photos').createSignedUrls(manquants, 3600);
+    for (const x of r.data || []) if (x.signedUrl) etatApp.photosUrl[x.path] = { url: x.signedUrl, fin: Date.now() + 3500e3 };
+  }
   const pastilles = (ids) => ids.length
-    ? `<span class="pastilles">${ids.slice(0, 4).map((id) => `<span class="pastille" title="${esc(nomDe(id))}">${esc(initiales(id))}</span>`).join('')}${ids.length > 4 ? `<span class="pastille pastille-plus">+${ids.length - 4}</span>` : ''}</span>`
+    ? `<span class="pastilles">${ids.slice(0, 4).map((id) => avatar(id, 'pastille')).join('')}${ids.length > 4 ? `<span class="pastille pastille-plus">+${ids.length - 4}</span>` : ''}</span>`
     : '<span class="discret">Non assignée</span>';
   const options = (liste, sel, vide) => (vide !== undefined ? `<option value="">${esc(vide)}</option>` : '') + liste.map((v) => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(v)}</option>`).join('');
   const perimetre = (p) => (p.pole ? p.pole + (p.sous_pole ? ' / ' + p.sous_pole : '') : 'Tous les pôles');
@@ -584,7 +597,8 @@
           const s = synthese(etatApp.missions.filter((m) => estAssigne(m, p.id)));
           const n = NIVEAUX[s.niveau];
           return `<tr class="${p.actif ? '' : 'inactif'}">
-            <th scope="row">${esc(p.prenom)} ${esc(p.nom)}${p.id === etatApp.moi.id ? ' <span class="discret">(vous)</span>' : ''}${p.actif ? '' : ' <span class="discret">(désactivé)</span>'}</th>
+            <th scope="row"><span class="membre-id">${avatar(p.id, 'avatar-moyen')}<span>${esc(p.prenom)} ${esc(p.nom)}${p.id === etatApp.moi.id ? ' <span class="discret">(vous)</span>' : ''}${p.actif ? '' : ' <span class="discret">(désactivé)</span>'}
+              <span class="sous-nom membre-contact"><a href="mailto:${esc(p.email)}">${esc(p.email)}</a>${p.telephone ? ` · <a href="tel:${esc(p.telephone.replace(/[^0-9+]/g, ''))}">${esc(p.telephone)}</a>` : ''}</span></span></span></th>
             <td>${esc(p.poste || '')}${p.sous_pole ? `<span class="sous-nom">${esc(p.sous_pole)}</span>` : ''}</td>
             <td>${ROLES[p.role]}${p.role === 'responsable' ? `<span class="sous-nom">valide : ${esc(perimetre(p))}</span>` : ''}</td>
             <td class="num">${s.actives}</td>
@@ -732,8 +746,95 @@
     return { chemin: base + '.pdf', vignette: null, nom_fichier: fichier.name, taille: fichier.size };
   }
 
+  // ------------------------------------------------------------------ mon profil
+  function vueProfil() {
+    const m = etatApp.moi, admin = estAdmin(), pr = P();
+    const lecture = (n, v) => `<div><dt>${n}</dt><dd>${v ? esc(v) : '<span class="discret">Non renseigné</span>'}</dd></div>`;
+    return `<header class="entete"><div><p class="surtitre">Compte</p><h1>Mon profil</h1></div></header>
+    <div class="profil-grille">
+      <section class="carte profil-identite">
+        <div class="profil-photo">
+          ${avatar(m.id, 'avatar-grand')}
+          <label class="btn btn-petit">Changer la photo<input type="file" accept="image/jpeg,image/png,image/webp" data-change="photo-profil" hidden></label>
+          ${m.photo ? '<button class="lien" type="button" data-action="photo-retirer">Retirer la photo</button>' : ''}
+        </div>
+        <form id="form-profil" class="form-grille">
+          <label>Prénom<input name="prenom" required maxlength="60" value="${esc(m.prenom)}" autocomplete="given-name"></label>
+          <label>Nom<input name="nom" maxlength="60" value="${esc(m.nom)}" autocomplete="family-name"></label>
+          <label class="large">Téléphone<input type="tel" name="telephone" maxlength="30" value="${esc(m.telephone || '')}" placeholder="06 12 34 56 78" autocomplete="tel"></label>
+          <p class="discret large">Votre photo, votre e-mail et votre téléphone sont visibles par les membres de l'association dans l'onglet Équipe.</p>
+          <p class="msg-erreur large" id="err-profil" role="alert" hidden></p>
+          <div class="actions large"><button class="btn btn-principal" type="submit">Enregistrer</button></div>
+        </form>
+      </section>
+
+      <section class="carte">
+        <div class="carte-tete"><h2>E-mail de connexion</h2></div>
+        <p>Adresse actuelle : <strong>${esc(m.email)}</strong></p>
+        <form id="form-email" class="form-grille">
+          <label>Nouvelle adresse<input type="email" name="email" required autocomplete="email"></label>
+          <label>Confirmer la nouvelle adresse<input type="email" name="email2" required autocomplete="off"></label>
+          <p class="discret large">Après le changement, vous vous connecterez avec la nouvelle adresse. Votre mot de passe ne change pas.</p>
+          <p class="msg-erreur large" id="err-email" role="alert" hidden></p>
+          <div class="actions large"><button class="btn" type="submit">Changer d'adresse</button></div>
+        </form>
+      </section>
+
+      <section class="carte">
+        <div class="carte-tete"><h2>Rôle dans l'association</h2></div>
+        ${admin ? `<form id="form-profil-role" class="form-grille">
+          <label>Poste<input name="poste" maxlength="80" value="${esc(m.poste || '')}" placeholder="Président, VP, Responsable Event…"></label>
+          <label>Rôle dans le suivi<select name="role">${Object.entries(ROLES).map(([v, n]) => `<option value="${v}"${v === m.role ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+          <label>Pôle<select name="pole">${options([...new Set([...pr.poles, m.pole].filter(Boolean))], m.pole || '', 'Tous les pôles (bureau)')}</select></label>
+          <label>Sous-pôle<select name="sous_pole">${options([...new Set([...pr.sous_poles, m.sous_pole].filter(Boolean))], m.sous_pole || '', 'Tout le pôle')}</select></label>
+          <p class="discret large">En tant qu'administrateur, vous pouvez modifier votre rôle. Il doit toujours rester au moins un administrateur actif.</p>
+          <p class="msg-erreur large" id="err-profil-role" role="alert" hidden></p>
+          <div class="actions large"><button class="btn" type="submit">Enregistrer le rôle</button></div>
+        </form>`
+        : `<dl class="fiche">${lecture('Poste', m.poste)}${lecture('Rôle', ROLES[m.role])}${lecture('Pôle', m.pole || 'Tous les pôles (bureau)')}${lecture('Sous-pôle', m.sous_pole)}</dl>
+        <p class="discret">Le poste, le pôle et le rôle déterminent vos droits dans le Desk : ils sont modifiés par un administrateur, dans Équipe.</p>`}
+      </section>
+
+      <section class="carte">
+        <div class="carte-tete"><h2>Mot de passe</h2></div>
+        <p class="discret">8 caractères minimum.</p>
+        <button class="btn" type="button" data-action="mdp-changer">Changer de mot de passe</button>
+      </section>
+    </div>`;
+  }
+  // Recadre la photo en carré de 400 px (JPEG), pour un fichier léger
+  function photoCarree(fichier) {
+    return new Promise((ok, ko) => {
+      const img = new Image(), url = URL.createObjectURL(fichier);
+      img.onload = () => {
+        const c = Math.min(img.naturalWidth, img.naturalHeight), t = Math.min(400, c);
+        const cv = document.createElement('canvas'); cv.width = cv.height = t;
+        cv.getContext('2d').drawImage(img, (img.naturalWidth - c) / 2, (img.naturalHeight - c) / 2, c, c, 0, 0, t, t);
+        URL.revokeObjectURL(url);
+        cv.toBlob((b) => (b ? ok(b) : ko(new Error('Image illisible'))), 'image/jpeg', 0.85);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); ko(new Error('Image illisible')); };
+      img.src = url;
+    });
+  }
+  const majProfil = (photo) => { const m = etatApp.moi; return sb.rpc('modifier_mon_profil', { p_prenom: m.prenom, p_nom: m.nom, p_telephone: m.telephone || null, p_photo: photo }); };
+  async function changerPhoto(fichier) {
+    if (!fichier) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(fichier.type)) return toast('Choisissez une image JPEG, PNG ou WebP.', 'erreur');
+    if (fichier.size > 15 * 1024 * 1024) return toast('Image trop lourde (15 Mo maximum).', 'erreur');
+    let blob;
+    try { blob = await photoCarree(fichier); } catch { return toast("Cette image n'a pas pu être lue.", 'erreur'); }
+    const ancien = etatApp.moi.photo, chemin = `${etatApp.moi.id}/${crypto.randomUUID()}.jpg`;
+    const up = await sb.storage.from('photos').upload(chemin, blob, { contentType: 'image/jpeg', upsert: false });
+    if (up.error) return toast("L'envoi de la photo a échoué : " + msgErreur(up.error), 'erreur');
+    const r = await majProfil(chemin);
+    if (r.error) { await sb.storage.from('photos').remove([chemin]); return toast(msgErreur(r.error), 'erreur'); }
+    if (ancien) await sb.storage.from('photos').remove([ancien]);
+    toast('Photo mise à jour.', 'ok'); charger();
+  }
+
   // ------------------------------------------------------------------ rendu
-  const RENDUS = { 'tableau-de-bord': vueTableauDeBord, missions: vueMissions, agenda: vueAgenda, alertes: vueAlertes, equipe: vueEquipe, 'data-room': vueDataRoom, cours: vueCours };
+  const RENDUS = { 'tableau-de-bord': vueTableauDeBord, missions: vueMissions, agenda: vueAgenda, alertes: vueAlertes, equipe: vueEquipe, 'data-room': vueDataRoom, cours: vueCours, profil: vueProfil };
   function rendre() {
     if (!etatApp.pret) return;
     const main = $('#main');
@@ -758,7 +859,7 @@
     const groupe = { 'tableau-de-bord': 'Pilotage', equipe: 'Association' };
     $('#nav').innerHTML = items.map(([v, n, i, court]) => `${groupe[v] ? `<span class="nav-groupe">${groupe[v]}</span>` : ''}<a href="#${v}" class="nav-lien"${etatApp.vue === v ? ' aria-current="page"' : ''}>${icone(i)}<span${court ? ` class="nav-long"` : ''}>${n}</span>${court ? `<span class="nav-court" aria-hidden="true">${court}</span>` : ''}${v === 'alertes' && nb ? `<span class="nav-nb" aria-label="${nb} alertes">${nb}</span>` : ''}</a>`).join('');
     const moi = etatApp.moi;
-    $('#compte-nom').textContent = `${moi.prenom} ${moi.nom}`;
+    $('#compte-nom').innerHTML = `<a href="#profil" class="compte-lien"${etatApp.vue === 'profil' ? ' aria-current="page"' : ''}>${avatar(moi.id, 'avatar-compte')}<span>${esc(moi.prenom)} ${esc(moi.nom)}</span></a>`;
     $('#compte-poste').textContent = [moi.poste, ROLES[moi.role]].filter(Boolean).join(', ');
     $('#marque-nom').textContent = P().nom_asso;
     const sync = $('#sync');
@@ -802,6 +903,7 @@
       etatApp.tempsJours = tpsJ.error ? [] : tpsJ.data;
       etatApp.coursDispo = !crs.error; etatApp.cours = crs.data || [];
       etatApp.moi = p.data.find((x) => x.id === uid) || null;
+      try { await chargerPhotos(); } catch { /* photos indisponibles : initiales */ }
       if (etatApp.moi?.role === 'admin') {
         const inv = await sb.from('invitations').select('*').order('nom');
         if (!inv.error) etatApp.invitations = inv.data;
@@ -1169,6 +1271,12 @@
     },
     copier: (el) => copier($('#' + el.dataset.cible).value, 'Lien copié.'),
     ics: telechargerIcs,
+    'photo-retirer': () => confirmer('Retirer votre photo ?', 'Vos initiales seront affichées à la place.', 'Retirer la photo', async () => {
+      const ancien = etatApp.moi.photo;
+      if (!(await exec(majProfil(null), 'Photo retirée.'))) return;
+      if (ancien) await sb.storage.from('photos').remove([ancien]);
+      fermerDlg(); charger();
+    }),
     'cours-filiere': (el) => { etatApp.filiere = el.dataset.filiere; rendre(); },
     'cours-ajout': () => formCours(null),
     'cours-modifier': (el) => formCours(etatApp.cours.find((x) => x.id === el.dataset.id)),
@@ -1265,6 +1373,7 @@
   document.addEventListener('change', (ev) => {
     const el = ev.target;
     if (el.dataset.change === 'tdb-pole') { etatApp.tdbPole = el.value; rendre(); }
+    if (el.dataset.change === 'photo-profil') changerPhoto(el.files[0]);
     if (el.dataset.change === 'filtre') { etatApp.f[el.dataset.cle] = el.value; rendre(); }
     if (el.dataset.change === 'doc-genre') {
       const lien = el.value === 'lien';
@@ -1369,6 +1478,33 @@
         dlg.dataset.saisie = '0';
         await charger();
         ouvrirMission(id);
+      }
+      else if (f.id === 'form-profil') {
+        montrerErreur('err-profil', '');
+        if (!v.prenom.trim()) return montrerErreur('err-profil', 'Le prénom est obligatoire.');
+        const tel = v.telephone.trim();
+        if (tel && !/^[0-9 +().-]{6,30}$/.test(tel)) return montrerErreur('err-profil', 'Numéro de téléphone invalide : chiffres, espaces et + uniquement.');
+        const r = await sb.rpc('modifier_mon_profil', { p_prenom: v.prenom.trim(), p_nom: v.nom.trim(), p_telephone: tel || null, p_photo: etatApp.moi.photo || null });
+        if (r.error) return montrerErreur('err-profil', msgErreur(r.error));
+        toast('Profil enregistré.', 'ok'); charger();
+      }
+      else if (f.id === 'form-email') {
+        montrerErreur('err-email', '');
+        const email = v.email.trim().toLowerCase();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return montrerErreur('err-email', 'Saisissez une adresse e-mail valide.');
+        if (email !== v.email2.trim().toLowerCase()) return montrerErreur('err-email', 'Les deux adresses ne correspondent pas.');
+        const r = await sb.functions.invoke('modifier-email', { body: { email } });
+        let erreur = r.error ? msgErreur(r.error) : null;
+        if (r.error?.context?.json) { try { erreur = (await r.error.context.json()).erreur || erreur; } catch { /* réponse illisible */ } }
+        if (erreur) return montrerErreur('err-email', erreur);
+        await sb.auth.refreshSession().catch(() => {});
+        f.reset(); toast(`Adresse changée : connectez-vous désormais avec ${email}.`, 'ok'); charger();
+      }
+      else if (f.id === 'form-profil-role') {
+        montrerErreur('err-profil-role', '');
+        const r = await sb.from('profils').update({ poste: v.poste.trim() || null, role: v.role, pole: v.pole || null, sous_pole: v.sous_pole || null }).eq('id', etatApp.moi.id);
+        if (r.error) return montrerErreur('err-profil-role', /administrateur actif/i.test(r.error.message) ? 'Il doit rester au moins un administrateur actif : nommez-en un autre avant de changer votre rôle.' : msgErreur(r.error));
+        toast('Rôle enregistré.', 'ok'); charger();
       }
       else if (f.id === 'form-cours') {
         montrerErreur('err-cours', '');
