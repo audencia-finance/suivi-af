@@ -112,6 +112,12 @@ Le **poste**, le **pôle**, le **sous-pôle** et le **rôle** donnent les droits
 
 Base : `supabase/profil.sql` (inclus dans `schema.sql`).
 
+## Guide d'utilisation
+
+Menu **Guide d'utilisation** (sous Cours) : un seul fichier, en **Word ou PDF**, que tous les membres ouvrent ou téléchargent. Un administrateur le dépose, le remplace ou le retire depuis la même page. Tant qu'aucun guide n'est déposé, la page indique qu'il sera bientôt disponible.
+
+Base : `supabase/guide.sql` (colonnes ajoutées aux réglages, inclus dans `schema.sql`). Le fichier est rangé dans le stockage de la Data Room, sous `guide/`.
+
 ## Cours
 
 Menu **Cours** (sous Data Room) : deux filières distinctes, **Cours Corporate** et **Cours Market**. Chaque cours a un numéro (Cours 1, 2, 3…), un titre, une description courte et un support en **PDF uniquement** (50 Mo maximum).

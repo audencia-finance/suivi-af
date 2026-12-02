@@ -48,6 +48,7 @@
   };
   ICONES.dataroom = '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM8 13h8"/>';
   ICONES.cours = '<path d="M2.5 8.5 12 4l9.5 4.5L12 13zM6.5 10.5V16c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3v-5.5M21.5 8.5V14"/>';
+  ICONES.guide = '<path d="M5 4.5h9.5L19 9v10.5H5zM14.5 4.5V9H19M8.5 13h7M8.5 16.5h5"/>';
   const icone = (n) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[n]}</svg>`;
 
   // États d'une mission : libellé + symbole (jamais la couleur seule)
@@ -83,7 +84,7 @@
     majLe: null, direct: false,
     dlg: null, // { type, id, ... }
   };
-  const VUES = ['tableau-de-bord', 'missions', 'agenda', 'alertes', 'equipe', 'data-room', 'cours', 'profil'];
+  const VUES = ['tableau-de-bord', 'missions', 'agenda', 'alertes', 'equipe', 'data-room', 'cours', 'guide', 'profil'];
   const BUCKET = 'data-room';
   const TAILLE_MAX = 50 * 1024 * 1024;
   let sb = null;
@@ -833,8 +834,36 @@
     toast('Photo mise à jour.', 'ok'); charger();
   }
 
+  // ------------------------------------------------------------------ guide d'utilisation (Word ou PDF)
+  const estGuide = (f) => !!f && /\.(pdf|docx?)$/i.test(f.name);
+  function vueGuide() {
+    const pr = P(), admin = estAdmin(), g = pr.guide_chemin;
+    const pdf = g && /\.pdf$/i.test(pr.guide_nom || '');
+    const depot = `<form id="form-guide" class="guide-depot">
+        <label>${g ? 'Remplacer le guide' : 'Déposer le guide'} (Word ou PDF, 50 Mo maximum)<input type="file" name="fichier" accept=".pdf,.doc,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" required></label>
+        <p class="msg-erreur" id="err-guide" role="alert" hidden></p>
+        <div class="actions"><button class="btn ${g ? '' : 'btn-principal'}" type="submit">${g ? 'Remplacer' : 'Déposer le guide'}</button>${g ? '<button class="lien lien-danger" type="button" data-action="guide-retirer">Retirer le guide</button>' : ''}</div>
+      </form>`;
+    let h = `<header class="entete"><div><p class="surtitre">Aide</p><h1>Guide d'utilisation</h1></div></header>`;
+    if (!g) {
+      return h + `<div class="vide guide-vide">${icone('guide')}<p>Le guide d'utilisation du Desk sera bientôt disponible.</p>
+        <p class="discret">${admin ? 'Déposez-le ici dès qu\'il est prêt, en Word ou en PDF : tous les membres y auront accès.' : 'Le bureau le mettra en ligne ici. En attendant, une question ? Contactez un administrateur.'}</p></div>
+        ${admin ? `<section class="carte">${depot}</section>` : ''}`;
+    }
+    return h + `<section class="carte guide-carte">
+        <span class="guide-ico ${pdf ? 'pdf' : 'word'}" aria-hidden="true">${pdf ? 'PDF' : 'WORD'}</span>
+        <div class="guide-corps">
+          <h2>Guide d'utilisation du Desk</h2>
+          <p class="discret">${esc(pr.guide_nom)}, ${fmtTaille(pr.guide_taille)}${pr.guide_maj ? ` · mis à jour le ${fmtDate(isoJour(new Date(pr.guide_maj)))}` : ''}</p>
+          <p>Créer son compte, mettre à jour ses missions, déclarer son temps, consulter les cours et la Data Room : tout le fonctionnement du Desk, pas à pas.</p>
+          <div class="actions"><button class="btn btn-principal" type="button" data-action="guide-ouvrir">${pdf ? 'Ouvrir le guide' : 'Télécharger le guide'}</button></div>
+        </div>
+      </section>
+      ${admin ? `<section class="carte">${depot}</section>` : ''}`;
+  }
+
   // ------------------------------------------------------------------ rendu
-  const RENDUS = { 'tableau-de-bord': vueTableauDeBord, missions: vueMissions, agenda: vueAgenda, alertes: vueAlertes, equipe: vueEquipe, 'data-room': vueDataRoom, cours: vueCours, profil: vueProfil };
+  const RENDUS = { 'tableau-de-bord': vueTableauDeBord, missions: vueMissions, agenda: vueAgenda, alertes: vueAlertes, equipe: vueEquipe, 'data-room': vueDataRoom, cours: vueCours, guide: vueGuide, profil: vueProfil };
   function rendre() {
     if (!etatApp.pret) return;
     const main = $('#main');
@@ -855,7 +884,7 @@
   }
   function rendreNav() {
     const nb = alertes().length;
-    const items = [['tableau-de-bord', 'Tableau de bord', 'tdb', 'Synthèse'], ['missions', 'Missions', 'missions'], ['agenda', 'Agenda', 'agenda'], ['alertes', 'Alertes', 'alertes'], ['equipe', 'Équipe', 'equipe'], ['data-room', 'Data Room', 'dataroom', 'Data'], ['cours', 'Cours', 'cours']];
+    const items = [['tableau-de-bord', 'Tableau de bord', 'tdb', 'Synthèse'], ['missions', 'Missions', 'missions'], ['agenda', 'Agenda', 'agenda'], ['alertes', 'Alertes', 'alertes'], ['equipe', 'Équipe', 'equipe'], ['data-room', 'Data Room', 'dataroom', 'Data'], ['cours', 'Cours', 'cours'], ['guide', "Guide d'utilisation", 'guide', 'Guide']];
     const groupe = { 'tableau-de-bord': 'Pilotage', equipe: 'Association' };
     $('#nav').innerHTML = items.map(([v, n, i, court]) => `${groupe[v] ? `<span class="nav-groupe">${groupe[v]}</span>` : ''}<a href="#${v}" class="nav-lien"${etatApp.vue === v ? ' aria-current="page"' : ''}>${icone(i)}<span${court ? ` class="nav-long"` : ''}>${n}</span>${court ? `<span class="nav-court" aria-hidden="true">${court}</span>` : ''}${v === 'alertes' && nb ? `<span class="nav-nb" aria-label="${nb} alertes">${nb}</span>` : ''}</a>`).join('');
     const moi = etatApp.moi;
@@ -1277,6 +1306,20 @@
       if (ancien) await sb.storage.from('photos').remove([ancien]);
       fermerDlg(); charger();
     }),
+    'guide-ouvrir': async () => {
+      const pr = P(), pdf = /\.pdf$/i.test(pr.guide_nom || '');
+      const onglet = pdf ? window.open('', '_blank') : null;
+      const r = await sb.storage.from(BUCKET).createSignedUrl(pr.guide_chemin, 600);
+      if (r.error) { if (onglet) onglet.close(); return toast('Ouverture impossible : ' + msgErreur(r.error), 'erreur'); }
+      if (onglet) onglet.location.href = r.data.signedUrl;
+      else location.href = `${r.data.signedUrl}&download=${encodeURIComponent(pr.guide_nom)}`;
+    },
+    'guide-retirer': () => confirmer('Retirer le guide ?', "Le fichier du guide d'utilisation sera supprimé. Vous pourrez en déposer un nouveau.", 'Retirer le guide', async () => {
+      const ancien = P().guide_chemin;
+      if (!(await exec(sb.from('parametres').update({ guide_chemin: null, guide_nom: null, guide_taille: null, guide_maj: null }).eq('id', 1), 'Guide retiré.'))) return;
+      if (ancien) await sb.storage.from(BUCKET).remove([ancien]);
+      fermerDlg(); charger();
+    }),
     'cours-filiere': (el) => { etatApp.filiere = el.dataset.filiere; rendre(); },
     'cours-ajout': () => formCours(null),
     'cours-modifier': (el) => formCours(etatApp.cours.find((x) => x.id === el.dataset.id)),
@@ -1505,6 +1548,21 @@
         const r = await sb.from('profils').update({ poste: v.poste.trim() || null, role: v.role, pole: v.pole || null, sous_pole: v.sous_pole || null }).eq('id', etatApp.moi.id);
         if (r.error) return montrerErreur('err-profil-role', /administrateur actif/i.test(r.error.message) ? 'Il doit rester au moins un administrateur actif : nommez-en un autre avant de changer votre rôle.' : msgErreur(r.error));
         toast('Rôle enregistré.', 'ok'); charger();
+      }
+      else if (f.id === 'form-guide') {
+        montrerErreur('err-guide', '');
+        const fichier = f.fichier.files[0];
+        if (!estGuide(fichier)) return montrerErreur('err-guide', 'Choisissez un fichier Word (.docx) ou PDF.');
+        if (fichier.size > TAILLE_MAX) return montrerErreur('err-guide', `Ce fichier pèse ${fmtTaille(fichier.size)} : la limite est de 50 Mo.`);
+        if (bouton) bouton.textContent = 'Envoi en cours…';
+        const ext = fichier.name.split('.').pop().toLowerCase(), chemin = `guide/${crypto.randomUUID()}.${ext}`;
+        const up = await sb.storage.from(BUCKET).upload(chemin, fichier, { contentType: fichier.type || 'application/octet-stream', upsert: false });
+        if (up.error) { if (bouton) bouton.textContent = 'Déposer'; return montrerErreur('err-guide', "L'envoi a échoué : " + msgErreur(up.error)); }
+        const ancien = P().guide_chemin;
+        const r = await sb.from('parametres').update({ guide_chemin: chemin, guide_nom: fichier.name, guide_taille: fichier.size, guide_maj: new Date().toISOString() }).eq('id', 1);
+        if (r.error) { await sb.storage.from(BUCKET).remove([chemin]); return montrerErreur('err-guide', msgErreur(r.error)); }
+        if (ancien) await sb.storage.from(BUCKET).remove([ancien]);
+        toast("Guide d'utilisation mis en ligne.", 'ok'); charger();
       }
       else if (f.id === 'form-cours') {
         montrerErreur('err-cours', '');
