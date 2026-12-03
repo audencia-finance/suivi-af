@@ -372,6 +372,29 @@ tr.inactif { opacity: 0.55; }
 .profil-photo { display: grid; justify-items: center; gap: 12px; text-align: center; }
 .profil-photo .btn { cursor: pointer; }
 
+/* ---------- application installable ---------- */
+.install-bandeau { position: relative; display: flex; align-items: flex-start; gap: 12px; background: var(--marine); color: #fff; border-radius: var(--rayon); padding: 14px 44px 14px 14px; margin-bottom: 16px; }
+.install-bandeau img { border-radius: 10px; flex: none; }
+.install-bandeau strong { font-weight: 600; }
+.install-bandeau p { margin: 3px 0 0; font-size: 14px; color: #c9d4ea; }
+.install-bandeau p strong { color: #fff; }
+.install-bandeau .btn { margin-top: 8px; background: var(--menthe); color: var(--marine); border-color: var(--menthe); }
+.install-fermer { position: absolute; top: 6px; right: 8px; font: inherit; font-size: 22px; line-height: 1; color: #c9d4ea; background: none; border: 0; padding: 6px; cursor: pointer; }
+.ico-partage { width: 16px; height: 16px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.install-consigne { margin: 8px 0 0; }
+
+/* ---------- activité des membres (administrateurs) ---------- */
+.activite-chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.activite-chiffres div { border: 1px solid var(--trait); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; }
+.activite-chiffres strong { font-size: 24px; font-weight: 600; color: var(--encre); line-height: 1.1; }
+.activite-chiffres span { font-size: 13.5px; color: var(--encre-2); }
+.activite-chiffres .alerte { border-color: #f0c9a6; background: #fff8f1; }
+.activite-chiffres .alerte strong { color: #b45f12; }
+.activite-noms { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14.5px; margin: 0 0 12px; }
+.activite-alerte { color: #b45f12; }
+.activite-alerte .sous-nom { display: block; color: inherit; }
+.puce-appli { font-size: 11.5px; font-weight: 600; color: #1d7a55; background: #e3f6ee; border-radius: 99px; padding: 1px 7px; }
+
 /* ---------- tableaux de l'équipe repliables ---------- */
 .bloc-repli h2 { margin: 0; }
 .inv-crees { border-top: 1px solid var(--trait); margin-top: 16px; padding-top: 14px; font-weight: 600; font-size: 16px; }
@@ -576,6 +599,7 @@ dialog textarea.large { width: 100%; }
   .guide-carte { grid-template-columns: 64px minmax(0, 1fr); gap: 14px; }
   .guide-ico { width: 64px; height: 80px; font-size: 11px; }
   .orga-scene { grid-template-columns: minmax(0, 1fr); }
+  .activite-chiffres { grid-template-columns: minmax(0, 1fr); }
   .orga-legende { padding: 20px 18px 0; order: 2; }
   .orga-3d { min-height: 300px; order: 1; }
   .orga-nivs { margin: 10px 0 12px; }

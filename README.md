@@ -148,3 +148,11 @@ Base : `supabase/cours.sql` (inclus dans `schema.sql`). Les fichiers sont rangé
 - **Alertes** : elles s'affichent dans l'application (onglet Alertes et pastille rouge) ; chaque vendredi, un récapitulatif de leurs missions en cours part par e-mail si l'envoi automatique est activé (voir « Récapitulatif hebdomadaire par e-mail »). Pas de SMS.
 - **Mot de passe oublié** : pas d'e-mail automatique (pas de SMTP configuré). Le membre demande un lien à un administrateur (voir 2 bis).
 - **Projet gratuit Supabase** : il peut être mis en pause après une période sans activité. Il se réactive depuis le tableau de bord Supabase.
+
+## Application sur téléphone
+
+Le Desk s'installe sur l'écran d'accueil d'un téléphone et s'ouvre alors en plein écran, comme une application (manifeste `manifest.webmanifest`, icônes `icone-*.png`, service worker `sw.js`). Sur téléphone, un bandeau du tableau de bord explique comment faire (Android : bouton Installer ; iPhone : Safari, Partager, Sur l'écran d'accueil) ; on le retrouve dans **Mon profil**. Le service worker garde une copie de l'interface mais jamais les données.
+
+## Activité des membres
+
+Pour les administrateurs, l'onglet **Équipe** affiche le nombre de membres actifs sur 7 jours, ceux sans activité depuis 14 jours ou plus (avec un bouton pour les relancer par e-mail) et ceux qui ont installé l'application. Les tableaux par pôle ont une colonne **Dernière activité**. L'application signale la présence de chaque membre au plus toutes les 5 minutes (`supabase/activite.sql`) ; seuls les administrateurs voient l'activité des autres.
