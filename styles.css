@@ -87,6 +87,25 @@ legend { font-size: 14px; font-weight: 500; color: var(--encre-2); padding: 0 6p
 .cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 12px; max-height: 190px; overflow: auto; }
 .sous-nom { display: block; font-size: 13px; font-weight: 400; color: var(--encre-3); }
 .case .sous-nom { display: inline; margin-left: auto; }
+/* choix des membres d'une mission, par pôle */
+.choix-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 10px; }
+.choix-outils input { flex: 1 1 260px; }
+.choix-equipe { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px 18px; max-height: 340px; overflow: auto; padding-right: 4px; align-items: start; }
+.choix-groupe[hidden], .choix-pers[hidden] { display: none; }
+.choix-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--trait); padding-bottom: 4px; margin-bottom: 4px; }
+.choix-pole { font-family: var(--police-marque); font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--marine); }
+.choix-pole .discret { font-family: inherit; letter-spacing: 0; }
+.lien-btn { font: inherit; font-size: 13px; color: var(--encre-2); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.lien-btn:hover { color: var(--encre); }
+.choix-pers { display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 5px 6px; border-radius: 8px; font-weight: 400; color: var(--encre); cursor: pointer; }
+.choix-pers:hover { background: #f4f6fa; }
+.choix-pers:has(input:checked) { background: #eef3fb; }
+.choix-nom { flex: 1; min-width: 0; line-height: 1.25; }
+.choix-nom .sous-nom { display: block; font-size: 13px; }
+.puce-filiere { font-size: 12px; font-weight: 600; border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
+.puce-corpo { background: #e7eefb; color: #2c4f97; }
+.puce-market { background: #e3f6ee; color: #1d7a55; }
+.puce-bureau { background: #f6efdc; color: #8a6a1e; }
 .champ-court { max-width: 260px; }
 
 /* ---------- logo ---------- */

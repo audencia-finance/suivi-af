@@ -1231,7 +1231,7 @@
         <label>Début<input type="date" name="debut" required value="${m.debut}"></label>
         <label>Échéance<input type="date" name="fin" required value="${m.fin}"></label>
         <fieldset class="large"><legend>Qui travaille dessus ?</legend>
-          <div class="cases">${gens.map((p) => `<label class="case"><input type="checkbox" name="equipe" value="${p.id}"${equipe.includes(p.id) ? ' checked' : ''}> ${esc(p.prenom)} ${esc(p.nom)}<span class="sous-nom">${esc(p.pole || 'Bureau')}</span></label>`).join('')}</div>
+          ${choixEquipe(gens, equipe)}
         </fieldset>
         <p class="msg-erreur large" id="err-mission" role="alert" hidden></p>
         <div class="actions large">
@@ -1239,6 +1239,33 @@
           <button class="btn" type="button" data-action="${neuf ? 'fermer' : 'ouvrir'}" data-id="${neuf ? '' : m.id}">Annuler</button>
         </div>
       </form>`, { type: 'form-mission' });
+  }
+
+  // Choix des membres d'une mission : regroupés par pôle (Communication, Démarchage, Expertise…),
+  // avec la filière (Corpo, Market, Bureau) et une recherche par nom ou par pôle
+  function choixEquipe(gens, equipe) {
+    const groupes = {};
+    for (const p of gens) (groupes[p.sous_pole || 'Sans pôle'] ||= []).push(p);
+    const fil = (p) => filiereDe(p) || (/bureau/i.test(p.pole || '') || !p.pole ? 'Bureau' : p.pole);
+    const blocs = Object.entries(groupes)
+      .sort(([a], [b]) => (a === 'Sans pôle') - (b === 'Sans pôle') || a.localeCompare(b))
+      .map(([pole, liste]) => `<div class="choix-groupe">
+        <div class="choix-tete"><span class="choix-pole">${pole === 'Sans pôle' ? 'Sans pôle' : `Pôle ${esc(pole)}`} <span class="discret">${liste.length}</span></span>
+          <button type="button" class="lien-btn" data-action="equipe-pole">Tout cocher</button></div>
+        ${liste.sort((a, b) => `${a.nom}${a.prenom}`.localeCompare(`${b.nom}${b.prenom}`)).map((p) => `<label class="choix-pers" data-cherche="${esc(`${p.prenom} ${p.nom} ${p.sous_pole || ''} ${fil(p)} ${p.poste || ''}`.toLowerCase())}">
+          <input type="checkbox" name="equipe" value="${p.id}"${equipe.includes(p.id) ? ' checked' : ''}>
+          <span class="choix-nom">${esc(p.prenom)} ${esc(p.nom)}${p.poste ? `<span class="sous-nom">${esc(p.poste)}</span>` : ''}</span>
+          <span class="puce-filiere puce-${fil(p) === 'Corpo' ? 'corpo' : fil(p) === 'Market' ? 'market' : 'bureau'}">${esc(fil(p))}</span>
+        </label>`).join('')}
+      </div>`).join('');
+    return `<div class="choix-outils"><input type="search" data-input="cherche-membre" placeholder="Rechercher un nom, un pôle (Expertise, Démarchage…)" aria-label="Rechercher un membre">
+        <span class="discret" id="choix-nb">${pluriel(equipe.length, 'membre sélectionné', 'membres sélectionnés')}</span></div>
+      <div class="choix-equipe">${blocs}<p class="discret choix-vide" hidden>Aucun membre ne correspond.</p></div>`;
+  }
+  function majChoixNb(zone) {
+    const n = zone.querySelectorAll('input[name="equipe"]:checked').length;
+    const nb = zone.querySelector('#choix-nb');
+    if (nb) nb.textContent = pluriel(n, 'membre sélectionné', 'membres sélectionnés');
   }
 
   function formMembre(id) {
@@ -1462,6 +1489,13 @@
       apercuEmail = null; charger();
     }),
     'pole-repli': (el) => { const p = el.dataset.pole, o = etatApp.polesOuverts; o.has(p) ? o.delete(p) : o.add(p); rendre(); document.querySelector(`.repli-titre[data-pole="${CSS.escape(p)}"]`)?.focus(); },
+    'equipe-pole': (el) => {
+      const cases = [...el.closest('.choix-groupe').querySelectorAll('.choix-pers:not([hidden]) input')];
+      const tout = cases.every((c) => c.checked);
+      cases.forEach((c) => { c.checked = !tout; });
+      el.textContent = tout ? 'Tout cocher' : 'Tout décocher';
+      majChoixNb(el.closest('fieldset'));
+    },
     'orga-niveau': (el) => { etatApp.orgaNiveau = Number(el.dataset.niveau) || 1; rendre(); },
     'cours-filiere': (el) => { etatApp.filiere = el.dataset.filiere; rendre(); },
     'cours-ajout': () => formCours(null),
@@ -1557,6 +1591,7 @@
     if (el && ACTIONS[el.dataset.action]) ACTIONS[el.dataset.action](el, ev);
   });
   document.addEventListener('change', (ev) => {
+    if (ev.target.name === 'equipe' && ev.target.closest('fieldset')) majChoixNb(ev.target.closest('fieldset'));
     const el = ev.target;
     if (el.dataset.change === 'tdb-pole') { etatApp.tdbPole = el.value; rendre(); }
     if (el.dataset.change === 'photo-profil') changerPhoto(el.files[0]);
@@ -1572,6 +1607,16 @@
   document.addEventListener('input', (ev) => {
     const el = ev.target;
     if (el.dataset.input === 'recherche') { etatApp.f.q = el.value; rendre(); }
+    if (el.dataset.input === 'cherche-membre') {
+      const zone = el.closest('fieldset'), q = el.value.trim().toLowerCase();
+      let vus = 0;
+      zone.querySelectorAll('.choix-groupe').forEach((g) => {
+        let n = 0;
+        g.querySelectorAll('.choix-pers').forEach((l) => { const ok = !q || l.dataset.cherche.includes(q); l.hidden = !ok; n += ok; });
+        g.hidden = !n; vus += n;
+      });
+      zone.querySelector('.choix-vide').hidden = vus > 0;
+    }
     if (el.dataset.input === 'curseur') {
       $('#curseur-val').textContent = el.value + ' %';
       $('#btn-avancement').textContent = Number(el.value) >= 100 ? 'Déclarer la mission terminée' : "Enregistrer l'avancement";
