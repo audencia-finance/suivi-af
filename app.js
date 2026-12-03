@@ -78,6 +78,7 @@
     cours: [], coursDispo: true, filiere: 'corporate',
     orgaNiveau: 1, // niveau sélectionné dans la pyramide de l'équipe
     polesOuverts: new Set(), // tableaux de l'équipe dépliés (tous réduits par défaut)
+    activite: null, // dernière activité de chaque membre (administrateurs seulement)
     photosUrl: {}, // chemin -> { url, fin }
     vue: 'tableau-de-bord',
     f: { q: '', pole: '', etat: '', qui: 'toutes' },
@@ -323,7 +324,7 @@
     const periode = `${debut.getDate()} ${MOIS_COURT[debut.getMonth()]} – ${finP.getDate()} ${MOIS_COURT[finP.getMonth()]} ${finP.getFullYear()}`;
     const fmtVar = (v) => (v === null ? '' : `<span class="kpi-var ${v >= 0 ? 'hausse' : 'baisse'}"><span aria-hidden="true">${v >= 0 ? '▲' : '▼'}</span> ${Math.abs(v)} %</span>`);
 
-    let h = `<header class="tdb-entete">
+    let h = banniereInstall() + `<header class="tdb-entete">
       <div><p class="surtitre">Bonjour ${esc(moi.prenom)}</p><h1>Tableau de bord</h1></div>
       <div class="tdb-outils">
         <select id="tdb-pole" data-change="tdb-pole" aria-label="Périmètre affiché">${options(poles, filtre, "Toute l'association")}</select>
@@ -595,6 +596,8 @@
     for (const p of etatApp.profils) (groupes[p.pole || 'Bureau / tous les pôles'] = groupes[p.pole || 'Bureau / tous les pôles'] || []).push(p);
     let h = `<header class="entete"><h1>Équipe</h1><span class="discret">${pluriel(etatApp.profils.filter((p) => p.actif).length, 'compte actif', 'comptes actifs')}</span></header>`;
     h += organigramme();
+    const voitActivite = admin && !!etatApp.activite;
+    if (voitActivite) h += syntheseActivite();
     for (const [pole, gens] of Object.entries(groupes).sort()) {
       const ouvert = etatApp.polesOuverts.has(pole), nbActifs = gens.filter((p) => p.actif).length;
       h += `<section class="bloc bloc-repli${ouvert ? ' ouvert' : ''}"><h2><button type="button" class="repli-titre" data-action="pole-repli" data-pole="${esc(pole)}" aria-expanded="${ouvert}">
@@ -602,7 +605,7 @@
         ${ouvert ? '' : '</section>'}`;
       if (!ouvert) continue;
       h += `<div class="table-defile"><table class="table-equipe">
-        <thead><tr><th>Membre</th><th>Poste</th><th>Rôle dans le suivi</th><th class="num">Missions en cours</th><th>Situation</th>${admin ? '<th></th>' : ''}</tr></thead><tbody>
+        <thead><tr><th>Membre</th><th>Poste</th><th>Rôle dans le suivi</th><th class="num">Missions en cours</th><th>Situation</th>${voitActivite ? '<th>Dernière activité</th>' : ''}${admin ? '<th></th>' : ''}</tr></thead><tbody>
         ${gens.sort((a, b) => a.nom.localeCompare(b.nom)).map((p) => {
           const s = synthese(etatApp.missions.filter((m) => estAssigne(m, p.id)));
           const n = NIVEAUX[s.niveau];
@@ -613,6 +616,7 @@
             <td>${ROLES[p.role]}${p.role === 'responsable' ? `<span class="sous-nom">valide : ${esc(perimetre(p))}</span>` : ''}</td>
             <td class="num">${s.actives}</td>
             <td>${s.actives ? `<span class="badge etat-${n.etat}"><span class="badge-sym" aria-hidden="true">${ETATS[n.etat].sym}</span>${n.nom}</span>` : '<span class="discret">–</span>'}</td>
+            ${voitActivite ? celluleActivite(p) : ''}
             ${admin ? `<td class="num"><button class="btn btn-petit" type="button" data-action="membre" data-id="${p.id}">Modifier</button></td>` : ''}
           </tr>`;
         }).join('')}</tbody></table></div></section>`;
@@ -621,6 +625,10 @@
     return h;
   }
   const INV_CREES = '__invitations_creees__';   // clé du bloc « comptes déjà créés » dans polesOuverts
+  function celluleActivite(p) {
+    const { a, inactif } = infoActivite(p);
+    return `<td class="${inactif ? 'activite-alerte' : ''}">${a ? ilYA(a.vu_le) : 'Jamais connecté'}${a && a.appli ? ' <span class="puce-appli" title="Dernière visite depuis l\'application installée">appli</span>' : ''}${inactif && p.email ? `<a class="sous-nom" href="${esc(lienRelance([p]))}">Relancer</a>` : ''}</td>`;
+  }
   function vueAdmin() {
     const inv = etatApp.invitations;
     const attente = inv.filter((i) => !i.utilisee_le), crees = inv.filter((i) => i.utilisee_le);
@@ -817,6 +825,12 @@
         <div class="carte-tete"><h2>Récapitulatif par e-mail</h2></div>
         <label class="case"><input type="checkbox" data-change="alertes-email"${m.alertes_email !== false ? ' checked' : ''}> Recevoir chaque vendredi le récapitulatif de mes missions en cours</label>
         <p class="discret">Un e-mail le vendredi à 17 h, seulement si vous avez des missions en cours : leur statut (en retard ou dans les temps), leur échéance et leur avancement.${P().alertes_email_actif ? '' : " L'envoi automatique n'est pas encore activé par le bureau."}</p>
+      </section>
+
+      <section class="carte">
+        <div class="carte-tete"><h2>Application sur téléphone</h2></div>
+        ${estAppli() ? '<p>Vous utilisez l\'application installée. ✓</p>'
+          : `<p class="discret">Installez Le Desk sur l'écran d'accueil de votre téléphone : il s'ouvre en plein écran, comme une application, sans passer par le navigateur.</p><p class="install-consigne">${consigneInstall()}</p>`}
       </section>
 
       <section class="carte">
@@ -1028,6 +1042,68 @@
 
   // ------------------------------------------------------------------ données
   let enCharge = false, encoreUneFois = false;
+  // ---- application installable et dernière activité
+  const estAppli = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  const estIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const estTelephone = () => window.matchMedia && matchMedia('(max-width: 900px)').matches && matchMedia('(pointer: coarse)').matches;
+  let invitInstall = null;   // proposition d'installation du navigateur (Android, Chrome, Edge)
+  window.addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); invitInstall = ev; if (etatApp.pret) rendre(); });
+  window.addEventListener('appinstalled', () => { invitInstall = null; toast("Le Desk est installé sur votre écran d'accueil."); if (etatApp.pret) rendre(); });
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* sans service worker, le site fonctionne normalement */ });
+  }
+  const lireLocal = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const ecrireLocal = (k, v) => { try { localStorage.setItem(k, v); } catch { /* stockage indisponible */ } };
+  function consigneInstall() {
+    if (invitInstall) return `<button class="btn btn-principal btn-petit" type="button" data-action="installer">Installer l'application</button>`;
+    if (estIOS()) return `<span>Dans Safari, touchez <strong>Partager</strong> <svg class="ico-partage" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4l4 4M6 11H5a1 1 0 00-1 1v8a1 1 0 001 1h14a1 1 0 001-1v-8a1 1 0 00-1-1h-1"/></svg> puis <strong>Sur l'écran d'accueil</strong>.</span>`;
+    return `<span>Dans le menu du navigateur <strong>⋮</strong>, choisissez <strong>Installer l'application</strong> ou <strong>Ajouter à l'écran d'accueil</strong>.</span>`;
+  }
+  function banniereInstall() {
+    if (estAppli() || !estTelephone() || lireLocal('desk-install-ferme')) return '';
+    return `<section class="install-bandeau" aria-label="Installer l'application">
+      <img src="icone-192.png" alt="" width="44" height="44">
+      <div><strong>Le Desk sur votre écran d'accueil</strong><p>Ouvrez vos missions en un geste, en plein écran comme une application. ${consigneInstall()}</p></div>
+      <button class="install-fermer" type="button" data-action="install-fermer" aria-label="Masquer">×</button>
+    </section>`;
+  }
+  let dernierSignal = 0;
+  function signalerActivite() {
+    if (Date.now() - dernierSignal < 5 * 60e3) return;
+    dernierSignal = Date.now();
+    sb.rpc('signaler_activite', { p_appli: estAppli() }).then(() => {}, () => {});
+  }
+  const JOURS_INACTIF = 14;
+  function infoActivite(p) {
+    const a = etatApp.activite && etatApp.activite[p.id];
+    const jours = a ? ecartJours(aujourdhui(), isoJour(new Date(a.vu_le))) : null;
+    return { a, jours, inactif: p.actif && (jours === null || jours >= JOURS_INACTIF) };
+  }
+  function lienRelance(gens) {
+    const lien = location.origin + location.pathname;
+    const corps = `Bonjour,\n\nOn ne t'a pas vu sur Le Desk depuis un moment. Prends deux minutes pour mettre à jour l'avancement de tes missions :\n${lien}\n\nAstuce : installe Le Desk sur ton téléphone pour l'ouvrir en un geste.\n\nLa bise AF`;
+    const dest = gens.map((p) => p.email).join(',');
+    return `mailto:${gens.length === 1 ? encodeURIComponent(dest) : `?bcc=${encodeURIComponent(dest)}`}${gens.length === 1 ? '?' : '&'}subject=${encodeURIComponent('Le Desk : tes missions t\'attendent')}&body=${encodeURIComponent(corps)}`;
+  }
+  function syntheseActivite() {
+    if (!etatApp.activite) return '';
+    const actifs = etatApp.profils.filter((p) => p.actif);
+    const infos = actifs.map((p) => ({ p, ...infoActivite(p) }));
+    const semaine = infos.filter((x) => x.jours !== null && x.jours < 7).length;
+    const appli = infos.filter((x) => x.a && x.a.appli).length;
+    const inactifs = infos.filter((x) => x.inactif).sort((a, b) => (b.jours ?? 1e9) - (a.jours ?? 1e9));
+    return `<section class="bloc activite-synthese" aria-label="Activité des membres">
+      <h2>Activité des membres</h2>
+      <div class="activite-chiffres">
+        <div><strong>${semaine}</strong><span>actifs ces 7 derniers jours</span></div>
+        <div class="${inactifs.length ? 'alerte' : ''}"><strong>${inactifs.length}</strong><span>sans activité depuis ${JOURS_INACTIF} jours ou plus</span></div>
+        <div><strong>${appli}</strong><span>avec l'application installée</span></div>
+      </div>
+      ${inactifs.length ? `<p class="activite-noms">${inactifs.map((x) => `<span>${esc(x.p.prenom)} ${esc(x.p.nom)} <span class="discret">· ${x.a ? ilYA(x.a.vu_le) : 'jamais connecté'}</span></span>`).join('')}</p>
+        <a class="btn btn-petit" href="${esc(lienRelance(inactifs.map((x) => x.p)))}">Relancer par e-mail (${inactifs.length})</a>` : '<p class="discret">Tout le monde est passé récemment.</p>'}
+    </section>`;
+  }
+
   async function charger() {
     if (enCharge) { encoreUneFois = true; return; }
     enCharge = true;
@@ -1055,12 +1131,15 @@
       etatApp.tempsJours = tpsJ.error ? [] : tpsJ.data;
       etatApp.coursDispo = !crs.error; etatApp.cours = crs.data || [];
       etatApp.moi = p.data.find((x) => x.id === uid) || null;
+      if (etatApp.moi?.actif) signalerActivite();
       try { await chargerPhotos(); } catch { /* photos indisponibles : initiales */ }
       if (etatApp.moi?.role === 'admin') {
         const inv = await sb.from('invitations').select('*').order('nom');
         if (!inv.error) etatApp.invitations = inv.data;
         const env = await sb.from('alertes_envois').select('*').order('created_at', { ascending: false }).limit(60);
         etatApp.envois = env.error ? null : env.data;
+        const act = await sb.from('activite').select('*');
+        etatApp.activite = act.error ? null : Object.fromEntries(act.data.map((a) => [a.profil_id, a]));
       }
       etatApp.majLe = new Date();
       const actif = !!(etatApp.moi && etatApp.moi.actif && etatApp.params);
@@ -1496,6 +1575,13 @@
       el.textContent = tout ? 'Tout cocher' : 'Tout décocher';
       majChoixNb(el.closest('fieldset'));
     },
+    installer: async () => {
+      if (!invitInstall) return;
+      invitInstall.prompt();
+      try { await invitInstall.userChoice; } catch { /* ignore */ }
+      invitInstall = null; rendre();
+    },
+    'install-fermer': () => { ecrireLocal('desk-install-ferme', '1'); rendre(); },
     'orga-niveau': (el) => { etatApp.orgaNiveau = Number(el.dataset.niveau) || 1; rendre(); },
     'cours-filiere': (el) => { etatApp.filiere = el.dataset.filiere; rendre(); },
     'cours-ajout': () => formCours(null),
