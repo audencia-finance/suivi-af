@@ -382,6 +382,14 @@ tr.inactif { opacity: 0.55; }
 .install-fermer { position: absolute; top: 6px; right: 8px; font: inherit; font-size: 22px; line-height: 1; color: #c9d4ea; background: none; border: 0; padding: 6px; cursor: pointer; }
 .ico-partage { width: 16px; height: 16px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .install-consigne { margin: 8px 0 0; }
+.lien-clair { font: inherit; font-size: 13.5px; color: #c9d4ea; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; margin-left: 4px; }
+.lien-clair:hover { color: #fff; }
+.nav-installer { font: inherit; width: 100%; text-align: left; background: none; border: 0; cursor: pointer; margin-top: 10px; }
+.nav-installer .ico-partage { width: 20px; height: 20px; vertical-align: 0; flex: none; }
+.install-liste { display: grid; gap: 10px; margin: 0 0 14px; }
+.install-liste div { display: grid; grid-template-columns: 170px 1fr; gap: 12px; border-bottom: 1px solid var(--trait); padding-bottom: 10px; }
+.install-liste dt { font-weight: 600; color: var(--encre); }
+.install-liste dd { margin: 0; color: var(--encre-2); }
 
 .rappel-profil { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; background: #fff8f1; border: 1px solid #f0c9a6; border-radius: var(--rayon); padding: 12px 16px; margin-bottom: 16px; }
 .rappel-profil p { margin: 0; color: var(--encre); }
@@ -603,6 +611,8 @@ dialog textarea.large { width: 100%; }
   .guide-ico { width: 64px; height: 80px; font-size: 11px; }
   .orga-scene { grid-template-columns: minmax(0, 1fr); }
   .activite-chiffres { grid-template-columns: minmax(0, 1fr); }
+  .nav-installer { display: none; }
+  .install-liste div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .orga-legende { padding: 20px 18px 0; order: 2; }
   .orga-3d { min-height: 300px; order: 1; }
   .orga-nivs { margin: 10px 0 12px; }
