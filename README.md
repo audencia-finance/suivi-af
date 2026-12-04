@@ -110,7 +110,7 @@ Accessible en cliquant sur son nom en bas du menu. Chaque membre y modifie :
 - son **e-mail de connexion** (fonction Edge `modifier-email` : le changement est immédiat, sans e-mail de confirmation) ;
 - son **mot de passe**.
 
-Le **poste**, le **pôle**, le **sous-pôle** et le **rôle** donnent les droits dans le Desk : un membre les voit sans pouvoir les changer, un administrateur les modifie (dans Équipe, ou sur son propre profil). Photo, e-mail et téléphone sont visibles par les membres dans l'onglet Équipe.
+Chaque membre renseigne lui-même son **poste**, son **pôle** et son **sous-pôle** dans **Mon profil** (un rappel s'affiche sur le tableau de bord tant qu'ils manquent). Le **rôle** reste réservé aux administrateurs ; pour un responsable, le pôle et le sous-pôle fixent les missions qu'il valide, ils sont donc réglés par un administrateur (dans Équipe, ou sur son propre profil). Photo, e-mail et téléphone sont visibles par les membres dans l'onglet Équipe.
 
 Base : `supabase/profil.sql` (inclus dans `schema.sql`).
 
@@ -156,3 +156,7 @@ Le Desk s'installe sur l'écran d'accueil d'un téléphone et s'ouvre alors en p
 ## Activité des membres
 
 Pour les administrateurs, l'onglet **Équipe** affiche le nombre de membres actifs sur 7 jours, ceux sans activité depuis 14 jours ou plus (avec un bouton pour les relancer par e-mail) et ceux qui ont installé l'application. Les tableaux par pôle ont une colonne **Dernière activité**. L'application signale la présence de chaque membre au plus toutes les 5 minutes (`supabase/activite.sql`) ; seuls les administrateurs voient l'activité des autres.
+
+## Droits sur les missions
+
+Une personne assignée à une mission (ou qui l'a créée) peut la **modifier entièrement** tant qu'elle n'est pas validée : titre, description, type, pôle, dates, temps estimé et équipe, en plus de l'avancement. La **validation**, la **réouverture** et la **suppression** restent aux responsables du pôle et aux administrateurs (`supabase/droits-membres.sql`).

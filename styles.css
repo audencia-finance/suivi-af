@@ -383,6 +383,9 @@ tr.inactif { opacity: 0.55; }
 .ico-partage { width: 16px; height: 16px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .install-consigne { margin: 8px 0 0; }
 
+.rappel-profil { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; background: #fff8f1; border: 1px solid #f0c9a6; border-radius: var(--rayon); padding: 12px 16px; margin-bottom: 16px; }
+.rappel-profil p { margin: 0; color: var(--encre); }
+
 /* ---------- activité des membres (administrateurs) ---------- */
 .activite-chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
 .activite-chiffres div { border: 1px solid var(--trait); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; }
