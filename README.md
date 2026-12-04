@@ -160,3 +160,7 @@ Pour les administrateurs, l'onglet **Équipe** affiche le nombre de membres acti
 ## Droits sur les missions
 
 Une personne assignée à une mission (ou qui l'a créée) peut la **modifier entièrement** tant qu'elle n'est pas validée : titre, description, type, pôle, dates, temps estimé et équipe, en plus de l'avancement. La **validation**, la **réouverture** et la **suppression** restent aux responsables du pôle et aux administrateurs (`supabase/droits-membres.sql`).
+
+## CV & lettre de motivation
+
+Onglet **CV & LM** (sous Cours) : des modèles Word de CV et de lettre de motivation, en version **Corporate** et **Market**. Le format est le même (CV d'une page, lettre courte) ; seuls les exemples et les compétences mises en avant changent. Les fichiers sont dans `cv-lm/` ; pour les modifier, éditez `outils/modeles-cv-lm.js` puis lancez `node outils/modeles-cv-lm.js cv-lm` (ou remplacez directement les fichiers Word en gardant le même nom).

@@ -48,6 +48,7 @@
   };
   ICONES.dataroom = '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM8 13h8"/>';
   ICONES.cours = '<path d="M2.5 8.5 12 4l9.5 4.5L12 13zM6.5 10.5V16c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3v-5.5M21.5 8.5V14"/>';
+  ICONES.cv = '<path d="M6 3.5h8.5L19 8v12.5H6zM14.5 3.5V8H19"/><circle cx="10.5" cy="11" r="1.8"/><path d="M8 16c.4-1.4 1.3-2.1 2.5-2.1s2.1.7 2.5 2.1M14.5 11.5h2M14.5 14.5h2"/>';
   ICONES.guide = '<path d="M5 4.5h9.5L19 9v10.5H5zM14.5 4.5V9H19M8.5 13h7M8.5 16.5h5"/>';
   const icone = (n) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[n]}</svg>`;
 
@@ -87,7 +88,7 @@
     majLe: null, direct: false,
     dlg: null, // { type, id, ... }
   };
-  const VUES = ['tableau-de-bord', 'missions', 'agenda', 'alertes', 'equipe', 'data-room', 'cours', 'guide', 'profil'];
+  const VUES = ['tableau-de-bord', 'missions', 'agenda', 'alertes', 'equipe', 'data-room', 'cours', 'cv-lm', 'guide', 'profil'];
   const BUCKET = 'data-room';
   const TAILLE_MAX = 50 * 1024 * 1024;
   let sb = null;
@@ -749,6 +750,65 @@
     return h + `<div class="cours-grille">${liste.map(carteCours).join('')}</div>`;
   }
 
+  // ------------------------------------------------------------------ CV & lettre de motivation
+  // Modèles Word statiques (dossier cv-lm/, générés par outils/modeles-cv-lm.js)
+  const MODELES_CV = {
+    corporate: {
+      cv: 'cv-lm/AF-CV-Corporate.docx', lm: 'cv-lm/AF-LM-Corporate.docx',
+      metiers: 'M&A, ECM / DCM, Leveraged Finance, Transaction Services, private equity',
+      conseils: [
+        "Les mandats et opérations suivis : secteur, taille, rôle (sell-side, buy-side).",
+        'La technique : modélisation (DCF, LBO, comparables), Excel et PowerPoint irréprochables.',
+        'La rigueur et la résistance à la charge de travail, prouvées par des faits.',
+        "Dans la lettre : une opération récente de la banque et la différence entre ses métiers.",
+      ],
+    },
+    market: {
+      cv: 'cv-lm/AF-CV-Market.docx', lm: 'cv-lm/AF-LM-Market.docx',
+      metiers: 'sales, trading, structuration, quant, risques de marché, gestion d\'actifs',
+      conseils: [
+        'Le desk et la classe d\'actifs visés (taux, actions, change, crédit).',
+        'La technique : produits dérivés, grecques, Python ou VBA, Bloomberg.',
+        'La réactivité, le goût des chiffres et le suivi quotidien des marchés.',
+        'Dans la lettre : un mouvement de marché récent et son effet sur le desk visé.',
+      ],
+    },
+  };
+  function vueCvLm() {
+    const fil = etatApp.filiere, m = MODELES_CV[fil], nomFil = FILIERES[fil];
+    const doc = (titre, desc, url) => `<section class="carte guide-carte cvlm-doc">
+        <span class="guide-ico word" aria-hidden="true">WORD</span>
+        <div class="guide-corps">
+          <h2>${titre}</h2>
+          <p class="discret">Modèle ${nomFil} · Word, une page</p>
+          <p>${desc}</p>
+          <div class="actions"><a class="btn btn-principal" href="${url}" download>Télécharger le modèle</a></div>
+        </div>
+      </section>`;
+    return `<header class="entete"><div><p class="surtitre">Carrière</p><h1>CV &amp; lettre de motivation</h1></div></header>
+      <div class="cours-filieres" role="tablist" aria-label="Filière">${Object.entries(FILIERES).map(([k, n]) => `<button type="button" role="tab" aria-selected="${k === fil}" data-action="cours-filiere" data-filiere="${k}"><span class="cours-fil-nom">${n}</span><span class="cours-fil-nb">CV et lettre</span></button>`).join('')}</div>
+      <p class="cours-intro">Le format est le même en Corporate et en Market : un CV d'une page, sobre, du plus récent au plus ancien, et une lettre courte. Ce qui change, c'est le contenu mis en avant, d'où un modèle par filière. Les passages en gris entre crochets sont à remplacer.</p>
+      <div class="cvlm-docs">
+        ${doc(`CV ${nomFil}`, `Formation, expériences, Audencia Finance, compétences et langues, centres d'intérêt, avec des exemples pour ${m.metiers}.`, m.cv)}
+        ${doc(`Lettre de motivation ${nomFil}`, "Structure vous, moi, nous : une accroche concrète, pourquoi cette maison, deux preuves tirées de votre parcours, ce que vous apporterez.", m.lm)}
+      </div>
+      <div class="cvlm-conseils">
+        <section class="carte">
+          <h2>Ce que regardent les recruteurs ${fil === 'corporate' ? 'en Corporate' : 'en Market'}</h2>
+          <ul class="cvlm-liste">${m.conseils.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+        </section>
+        <section class="carte">
+          <h2>Les règles communes</h2>
+          <ul class="cvlm-liste">
+            <li>Une page, police sobre, aucune faute : faites relire.</li>
+            <li>Chaque ligne commence par un verbe d'action et donne un chiffre (montant, volume, gain de temps).</li>
+            <li>Une version française et une version anglaise : beaucoup de banques demandent les deux.</li>
+            <li>Envoyez en PDF, nommé Prénom-Nom-CV.pdf, et adaptez la lettre à chaque candidature.</li>
+          </ul>
+        </section>
+      </div>`;
+  }
+
   const estPdf = (f) => !!f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
   function formCours(c) {
     const neuf = !c, fil = c ? c.filiere : etatApp.filiere;
@@ -1009,7 +1069,7 @@
   }
 
   // ------------------------------------------------------------------ rendu
-  const RENDUS = { 'tableau-de-bord': vueTableauDeBord, missions: vueMissions, agenda: vueAgenda, alertes: vueAlertes, equipe: vueEquipe, 'data-room': vueDataRoom, cours: vueCours, guide: vueGuide, profil: vueProfil };
+  const RENDUS = { 'tableau-de-bord': vueTableauDeBord, missions: vueMissions, agenda: vueAgenda, alertes: vueAlertes, equipe: vueEquipe, 'data-room': vueDataRoom, cours: vueCours, 'cv-lm': vueCvLm, guide: vueGuide, profil: vueProfil };
   function rendre() {
     if (!etatApp.pret) return;
     const main = $('#main');
@@ -1033,7 +1093,7 @@
   }
   function rendreNav() {
     const nb = alertes().length;
-    const items = [['tableau-de-bord', 'Tableau de bord', 'tdb', 'Synthèse'], ['missions', 'Missions', 'missions'], ['agenda', 'Agenda', 'agenda'], ['alertes', 'Alertes', 'alertes'], ['equipe', 'Équipe', 'equipe'], ['data-room', 'Data Room', 'dataroom', 'Data'], ['cours', 'Cours', 'cours'], ['guide', "Guide d'utilisation", 'guide', 'Guide']];
+    const items = [['tableau-de-bord', 'Tableau de bord', 'tdb', 'Synthèse'], ['missions', 'Missions', 'missions'], ['agenda', 'Agenda', 'agenda'], ['alertes', 'Alertes', 'alertes'], ['equipe', 'Équipe', 'equipe'], ['data-room', 'Data Room', 'dataroom', 'Data'], ['cours', 'Cours', 'cours'], ['cv-lm', 'CV &amp; LM', 'cv', 'CV'], ['guide', "Guide d'utilisation", 'guide', 'Guide']];
     const groupe = { 'tableau-de-bord': 'Pilotage', equipe: 'Association' };
     const lienInstall = estAppli() ? '' : `<button type="button" class="nav-lien nav-installer" data-action="aide-install">${ICO_INSTALLER}<span>Installer l'application</span></button>`;
     $('#nav').innerHTML = items.map(([v, n, i, court]) => `${groupe[v] ? `<span class="nav-groupe">${groupe[v]}</span>` : ''}<a href="#${v}" class="nav-lien"${etatApp.vue === v ? ' aria-current="page"' : ''}>${icone(i)}<span${court ? ` class="nav-long"` : ''}>${n}</span>${court ? `<span class="nav-court" aria-hidden="true">${court}</span>` : ''}${v === 'alertes' && nb ? `<span class="nav-nb" aria-label="${nb} alertes">${nb}</span>` : ''}</a>`).join('') + lienInstall;
