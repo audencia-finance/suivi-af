@@ -324,7 +324,8 @@
     const periode = `${debut.getDate()} ${MOIS_COURT[debut.getMonth()]} – ${finP.getDate()} ${MOIS_COURT[finP.getMonth()]} ${finP.getFullYear()}`;
     const fmtVar = (v) => (v === null ? '' : `<span class="kpi-var ${v >= 0 ? 'hausse' : 'baisse'}"><span aria-hidden="true">${v >= 0 ? '▲' : '▼'}</span> ${Math.abs(v)} %</span>`);
 
-    let h = banniereInstall() + `<header class="tdb-entete">
+    const incomplet = moi.role === 'membre' && (!moi.pole || !moi.sous_pole);
+    let h = banniereInstall() + (incomplet ? `<section class="rappel-profil"><p><strong>Complétez votre profil</strong> : indiquez votre pôle et votre sous-pôle pour apparaître au bon endroit dans l'organigramme et dans les équipes.</p><a class="btn btn-petit" href="#profil">Compléter</a></section>` : '') + `<header class="tdb-entete">
       <div><p class="surtitre">Bonjour ${esc(moi.prenom)}</p><h1>Tableau de bord</h1></div>
       <div class="tdb-outils">
         <select id="tdb-pole" data-change="tdb-pole" aria-label="Périmètre affiché">${options(poles, filtre, "Toute l'association")}</select>
@@ -593,7 +594,8 @@
   function vueEquipe() {
     const admin = estAdmin();
     const groupes = {};
-    for (const p of etatApp.profils) (groupes[p.pole || 'Bureau / tous les pôles'] = groupes[p.pole || 'Bureau / tous les pôles'] || []).push(p);
+    const groupeDe = (p) => p.pole || (p.role === 'membre' ? 'Pôle non renseigné' : 'Bureau / tous les pôles');
+    for (const p of etatApp.profils) (groupes[groupeDe(p)] ||= []).push(p);
     let h = `<header class="entete"><h1>Équipe</h1><span class="discret">${pluriel(etatApp.profils.filter((p) => p.actif).length, 'compte actif', 'comptes actifs')}</span></header>`;
     h += organigramme();
     const voitActivite = admin && !!etatApp.activite;
@@ -817,8 +819,18 @@
           <p class="msg-erreur large" id="err-profil-role" role="alert" hidden></p>
           <div class="actions large"><button class="btn" type="submit">Enregistrer le rôle</button></div>
         </form>`
-        : `<dl class="fiche">${lecture('Poste', m.poste)}${lecture('Rôle', ROLES[m.role])}${lecture('Pôle', m.pole || 'Tous les pôles (bureau)')}${lecture('Sous-pôle', m.sous_pole)}</dl>
-        <p class="discret">Le poste, le pôle et le rôle déterminent vos droits dans le Desk : ils sont modifiés par un administrateur, dans Équipe.</p>`}
+        : `<form id="form-mes-infos" class="form-grille">
+          <label class="large">Poste<input name="poste" maxlength="80" value="${esc(m.poste || '')}" placeholder="Chargé·e de communication, Analyste…"></label>
+          ${m.role === 'membre' ? `
+          <label>Pôle (filière)<select name="pole">${options([...new Set([...pr.poles, m.pole].filter(Boolean))], m.pole || '', 'Choisir…')}</select></label>
+          <label>Sous-pôle<select name="sous_pole">${options([...new Set([...pr.sous_poles, m.sous_pole].filter(Boolean))], m.sous_pole || '', 'Choisir…')}</select></label>
+          <p class="discret large">Pôle : Corporate finance, Marchés financiers ou Bureau. Sous-pôle : Communication, Event, Expertise… Ils vous placent dans l'organigramme et dans les listes d'équipe. Votre sous-pôle n'est pas dans la liste ? Demandez à un administrateur de l'ajouter.</p>`
+          : `<dl class="fiche large">${lecture('Pôle', m.pole || 'Tous les pôles')}${lecture('Sous-pôle', m.sous_pole)}</dl>
+          <p class="discret large">Votre pôle et votre sous-pôle fixent les missions que vous validez : ils sont réglés par un administrateur.</p>`}
+          <dl class="fiche large">${lecture('Rôle dans le suivi', ROLES[m.role])}</dl>
+          <p class="msg-erreur large" id="err-mes-infos" role="alert" hidden></p>
+          <div class="actions large"><button class="btn" type="submit">Enregistrer</button></div>
+        </form>`}
       </section>
 
       <section class="carte">
@@ -1270,7 +1282,7 @@
     }
     h += `<div class="actions actions-secondaires">
         <a class="btn btn-petit" href="${esc(lienGoogleAgenda(m))}" target="_blank" rel="noopener noreferrer">Ajouter à Google Agenda</a>
-        ${ctrl ? `<button class="btn btn-petit" type="button" data-action="modifier" data-id="${m.id}">Modifier</button>` : ''}
+        ${ctrl || (peutMettreAJour(m) && e !== 'validee') ? `<button class="btn btn-petit" type="button" data-action="modifier" data-id="${m.id}">Modifier</button>` : ''}
         ${ctrl && e === 'validee' ? `<button class="btn btn-petit" type="button" data-action="rouvrir" data-id="${m.id}">Rouvrir</button>` : ''}
         ${ctrl ? `<button class="btn btn-petit btn-danger" type="button" data-action="supprimer" data-id="${m.id}">Supprimer</button>` : ''}
       </div>
@@ -1804,6 +1816,12 @@
         if (tel && !/^[0-9 +().-]{6,30}$/.test(tel)) return montrerErreur('err-profil', 'Numéro de téléphone invalide : chiffres, espaces et + uniquement.');
         const r = await sb.rpc('modifier_mon_profil', { p_prenom: v.prenom.trim(), p_nom: v.nom.trim(), p_telephone: tel || null, p_photo: etatApp.moi.photo || null });
         if (r.error) return montrerErreur('err-profil', msgErreur(r.error));
+        toast('Profil enregistré.', 'ok'); charger();
+      }
+      else if (f.id === 'form-mes-infos') {
+        montrerErreur('err-mes-infos', '');
+        const r = await sb.rpc('modifier_mes_infos', { p_poste: (v.poste || '').trim() || null, p_pole: v.pole || null, p_sous_pole: v.sous_pole || null });
+        if (r.error) return montrerErreur('err-mes-infos', msgErreur(r.error));
         toast('Profil enregistré.', 'ok'); charger();
       }
       else if (f.id === 'form-email') {
