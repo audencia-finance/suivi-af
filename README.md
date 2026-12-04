@@ -163,4 +163,4 @@ Une personne assignée à une mission (ou qui l'a créée) peut la **modifier en
 
 ## CV & lettre de motivation
 
-Onglet **CV & LM** (sous Cours) : des modèles Word de CV et de lettre de motivation, en version **Corporate** et **Market**. Le format est le même (CV d'une page, lettre courte) ; seuls les exemples et les compétences mises en avant changent. Les fichiers sont dans `cv-lm/` ; pour les modifier, éditez `outils/modeles-cv-lm.js` puis lancez `node outils/modeles-cv-lm.js cv-lm` (ou remplacez directement les fichiers Word en gardant le même nom).
+Onglet **CV & LM** (sous Cours) : un modèle de CV et un modèle de lettre de motivation, en Word ou en PDF, déposés par un administrateur depuis cette page et téléchargeables par tous les membres (stockage `data-room`, sous `cv-lm/` ; `supabase/cv-lm.sql`).

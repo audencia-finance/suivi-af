@@ -450,13 +450,11 @@ tr.inactif { opacity: 0.55; }
 .orga-note { margin-top: 10px; }
 
 /* ---------- CV & lettre de motivation ---------- */
-.cvlm-docs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.cvlm-docs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .cvlm-docs .carte { margin-bottom: 0; }
 .cvlm-docs h2 { margin: 0 0 4px; font-size: 19px; }
-.cvlm-conseils { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.cvlm-conseils h2 { font-size: 17px; margin: 0 0 10px; }
-.cvlm-liste { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--encre-2); }
-.cvlm-liste li::marker { color: #b8963e; }
+.cvlm-carte .guide-depot { border-top: 1px solid var(--trait); margin-top: 16px; padding-top: 14px; }
+.guide-ico.vide { background: #e4e9f2; color: #8d9cbc; }
 
 /* ---------- guide d'utilisation ---------- */
 .guide-vide .ico { width: 40px; height: 40px; color: var(--marine-2); }
@@ -621,7 +619,7 @@ dialog textarea.large { width: 100%; }
   .orga-scene { grid-template-columns: minmax(0, 1fr); }
   .activite-chiffres { grid-template-columns: minmax(0, 1fr); }
   .nav-installer { display: none; }
-  .cvlm-docs, .cvlm-conseils { grid-template-columns: minmax(0, 1fr); }
+  .cvlm-docs { grid-template-columns: minmax(0, 1fr); }
   .install-liste div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .orga-legende { padding: 20px 18px 0; order: 2; }
   .orga-3d { min-height: 300px; order: 1; }

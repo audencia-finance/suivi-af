@@ -751,62 +751,32 @@
   }
 
   // ------------------------------------------------------------------ CV & lettre de motivation
-  // Modèles Word statiques (dossier cv-lm/, générés par outils/modeles-cv-lm.js)
-  const MODELES_CV = {
-    corporate: {
-      cv: 'cv-lm/AF-CV-Corporate.docx', lm: 'cv-lm/AF-LM-Corporate.docx',
-      metiers: 'M&A, ECM / DCM, Leveraged Finance, Transaction Services, private equity',
-      conseils: [
-        "Les mandats et opérations suivis : secteur, taille, rôle (sell-side, buy-side).",
-        'La technique : modélisation (DCF, LBO, comparables), Excel et PowerPoint irréprochables.',
-        'La rigueur et la résistance à la charge de travail, prouvées par des faits.',
-        "Dans la lettre : une opération récente de la banque et la différence entre ses métiers.",
-      ],
-    },
-    market: {
-      cv: 'cv-lm/AF-CV-Market.docx', lm: 'cv-lm/AF-LM-Market.docx',
-      metiers: 'sales, trading, structuration, quant, risques de marché, gestion d\'actifs',
-      conseils: [
-        'Le desk et la classe d\'actifs visés (taux, actions, change, crédit).',
-        'La technique : produits dérivés, grecques, Python ou VBA, Bloomberg.',
-        'La réactivité, le goût des chiffres et le suivi quotidien des marchés.',
-        'Dans la lettre : un mouvement de marché récent et son effet sur le desk visé.',
-      ],
-    },
-  };
+  // Deux modèles (Word ou PDF) déposés par un administrateur, stockés sous cv-lm/
+  const MODELES = { cv: 'Modèle de CV', lm: 'Modèle de lettre de motivation' };
   function vueCvLm() {
-    const fil = etatApp.filiere, m = MODELES_CV[fil], nomFil = FILIERES[fil];
-    const doc = (titre, desc, url) => `<section class="carte guide-carte cvlm-doc">
-        <span class="guide-ico word" aria-hidden="true">WORD</span>
-        <div class="guide-corps">
-          <h2>${titre}</h2>
-          <p class="discret">Modèle ${nomFil} · Word, une page</p>
-          <p>${desc}</p>
-          <div class="actions"><a class="btn btn-principal" href="${url}" download>Télécharger le modèle</a></div>
+    const pr = P(), admin = estAdmin();
+    const carte = (cle) => {
+      const chemin = pr[cle + '_chemin'], nom = pr[cle + '_nom'] || '', pdf = /\.pdf$/i.test(nom);
+      const depot = admin ? `<form class="guide-depot form-modele" data-cle="${cle}">
+          <label>${chemin ? 'Remplacer le fichier' : 'Déposer le fichier'} (Word ou PDF)<input type="file" name="fichier" accept=".pdf,.doc,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" required></label>
+          <p class="msg-erreur" id="err-modele-${cle}" role="alert" hidden></p>
+          <div class="actions"><button class="btn${chemin ? '' : ' btn-principal'}" type="submit">${chemin ? 'Remplacer' : 'Déposer'}</button>${chemin ? `<button class="lien lien-danger" type="button" data-action="modele-retirer" data-cle="${cle}">Retirer</button>` : ''}</div>
+        </form>` : '';
+      return `<section class="carte cvlm-carte">
+        <div class="guide-carte">
+          <span class="guide-ico ${chemin ? (pdf ? 'pdf' : 'word') : 'vide'}" aria-hidden="true">${chemin ? (pdf ? 'PDF' : 'WORD') : '—'}</span>
+          <div class="guide-corps">
+            <h2>${MODELES[cle]}</h2>
+            ${chemin ? `<p class="discret">${esc(nom)}, ${fmtTaille(pr[cle + '_taille'])}${pr[cle + '_maj'] ? ` · mis à jour le ${fmtDate(isoJour(new Date(pr[cle + '_maj'])))}` : ''}</p>
+            <div class="actions"><button class="btn btn-principal" type="button" data-action="modele-ouvrir" data-cle="${cle}">${pdf ? 'Ouvrir' : 'Télécharger'}</button></div>`
+            : '<p class="discret">Pas encore disponible.</p>'}
+          </div>
         </div>
+        ${depot}
       </section>`;
+    };
     return `<header class="entete"><div><p class="surtitre">Carrière</p><h1>CV &amp; lettre de motivation</h1></div></header>
-      <div class="cours-filieres" role="tablist" aria-label="Filière">${Object.entries(FILIERES).map(([k, n]) => `<button type="button" role="tab" aria-selected="${k === fil}" data-action="cours-filiere" data-filiere="${k}"><span class="cours-fil-nom">${n}</span><span class="cours-fil-nb">CV et lettre</span></button>`).join('')}</div>
-      <p class="cours-intro">Le format est le même en Corporate et en Market : un CV d'une page, sobre, du plus récent au plus ancien, et une lettre courte. Ce qui change, c'est le contenu mis en avant, d'où un modèle par filière. Les passages en gris entre crochets sont à remplacer.</p>
-      <div class="cvlm-docs">
-        ${doc(`CV ${nomFil}`, `Formation, expériences, Audencia Finance, compétences et langues, centres d'intérêt, avec des exemples pour ${m.metiers}.`, m.cv)}
-        ${doc(`Lettre de motivation ${nomFil}`, "Structure vous, moi, nous : une accroche concrète, pourquoi cette maison, deux preuves tirées de votre parcours, ce que vous apporterez.", m.lm)}
-      </div>
-      <div class="cvlm-conseils">
-        <section class="carte">
-          <h2>Ce que regardent les recruteurs ${fil === 'corporate' ? 'en Corporate' : 'en Market'}</h2>
-          <ul class="cvlm-liste">${m.conseils.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
-        </section>
-        <section class="carte">
-          <h2>Les règles communes</h2>
-          <ul class="cvlm-liste">
-            <li>Une page, police sobre, aucune faute : faites relire.</li>
-            <li>Chaque ligne commence par un verbe d'action et donne un chiffre (montant, volume, gain de temps).</li>
-            <li>Une version française et une version anglaise : beaucoup de banques demandent les deux.</li>
-            <li>Envoyez en PDF, nommé Prénom-Nom-CV.pdf, et adaptez la lettre à chaque candidature.</li>
-          </ul>
-        </section>
-      </div>`;
+      <div class="cvlm-docs">${carte('cv')}${carte('lm')}</div>`;
   }
 
   const estPdf = (f) => !!f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
@@ -1656,6 +1626,23 @@
       if (onglet) onglet.location.href = r.data.signedUrl;
       else location.href = `${r.data.signedUrl}&download=${encodeURIComponent(pr.guide_nom)}`;
     },
+    'modele-ouvrir': async (el) => {
+      const cle = el.dataset.cle, pr = P(), nom = pr[cle + '_nom'] || '', pdf = /\.pdf$/i.test(nom);
+      const onglet = pdf ? window.open('', '_blank') : null;
+      const r = await sb.storage.from(BUCKET).createSignedUrl(pr[cle + '_chemin'], 600);
+      if (r.error) { if (onglet) onglet.close(); return toast('Ouverture impossible : ' + msgErreur(r.error), 'erreur'); }
+      if (onglet) onglet.location.href = r.data.signedUrl;
+      else location.href = `${r.data.signedUrl}&download=${encodeURIComponent(nom)}`;
+    },
+    'modele-retirer': (el) => {
+      const cle = el.dataset.cle;
+      confirmer(`Retirer le ${MODELES[cle].toLowerCase()} ?`, 'Le fichier sera supprimé. Vous pourrez en déposer un nouveau.', 'Retirer', async () => {
+        const ancien = P()[cle + '_chemin'];
+        if (!(await exec(sb.from('parametres').update({ [cle + '_chemin']: null, [cle + '_nom']: null, [cle + '_taille']: null, [cle + '_maj']: null }).eq('id', 1), 'Fichier retiré.'))) return;
+        if (ancien) await sb.storage.from(BUCKET).remove([ancien]);
+        fermerDlg(); charger();
+      });
+    },
     'guide-retirer': () => confirmer('Retirer le guide ?', "Le fichier du guide d'utilisation sera supprimé. Vous pourrez en déposer un nouveau.", 'Retirer le guide', async () => {
       const ancien = P().guide_chemin;
       if (!(await exec(sb.from('parametres').update({ guide_chemin: null, guide_nom: null, guide_taille: null, guide_maj: null }).eq('id', 1), 'Guide retiré.'))) return;
@@ -1941,6 +1928,22 @@
         const r = await sb.from('profils').update({ poste: v.poste.trim() || null, role: v.role, pole: v.pole || null, sous_pole: v.sous_pole || null }).eq('id', etatApp.moi.id);
         if (r.error) return montrerErreur('err-profil-role', /administrateur actif/i.test(r.error.message) ? 'Il doit rester au moins un administrateur actif : nommez-en un autre avant de changer votre rôle.' : msgErreur(r.error));
         toast('Rôle enregistré.', 'ok'); charger();
+      }
+      else if (f.classList.contains('form-modele')) {
+        const cle = f.dataset.cle, err = 'err-modele-' + cle;
+        montrerErreur(err, '');
+        const fichier = f.fichier.files[0];
+        if (!estGuide(fichier)) return montrerErreur(err, 'Choisissez un fichier Word (.docx) ou PDF.');
+        if (fichier.size > TAILLE_MAX) return montrerErreur(err, `Ce fichier pèse ${fmtTaille(fichier.size)} : la limite est de 50 Mo.`);
+        if (bouton) bouton.textContent = 'Envoi en cours…';
+        const ext = fichier.name.split('.').pop().toLowerCase(), chemin = `cv-lm/${cle}-${crypto.randomUUID()}.${ext}`;
+        const up = await sb.storage.from(BUCKET).upload(chemin, fichier, { contentType: fichier.type || 'application/octet-stream', upsert: false });
+        if (up.error) { if (bouton) bouton.textContent = 'Déposer'; return montrerErreur(err, "L'envoi a échoué : " + msgErreur(up.error)); }
+        const ancien = P()[cle + '_chemin'];
+        const r = await sb.from('parametres').update({ [cle + '_chemin']: chemin, [cle + '_nom']: fichier.name, [cle + '_taille']: fichier.size, [cle + '_maj']: new Date().toISOString() }).eq('id', 1);
+        if (r.error) { await sb.storage.from(BUCKET).remove([chemin]); return montrerErreur(err, msgErreur(r.error)); }
+        if (ancien) await sb.storage.from(BUCKET).remove([ancien]);
+        toast(`${MODELES[cle]} mis en ligne.`, 'ok'); charger();
       }
       else if (f.id === 'form-guide') {
         montrerErreur('err-guide', '');
