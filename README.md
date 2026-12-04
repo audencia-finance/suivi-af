@@ -149,9 +149,9 @@ Base : `supabase/cours.sql` (inclus dans `schema.sql`). Les fichiers sont rangé
 - **Mot de passe oublié** : pas d'e-mail automatique (pas de SMTP configuré). Le membre demande un lien à un administrateur (voir 2 bis).
 - **Projet gratuit Supabase** : il peut être mis en pause après une période sans activité. Il se réactive depuis le tableau de bord Supabase.
 
-## Application sur téléphone
+## Application sur téléphone et ordinateur
 
-Le Desk s'installe sur l'écran d'accueil d'un téléphone et s'ouvre alors en plein écran, comme une application (manifeste `manifest.webmanifest`, icônes `icone-*.png`, service worker `sw.js`). Sur téléphone, un bandeau du tableau de bord explique comment faire (Android : bouton Installer ; iPhone : Safari, Partager, Sur l'écran d'accueil) ; on le retrouve dans **Mon profil**. Le service worker garde une copie de l'interface mais jamais les données.
+Le Desk s'installe sur ordinateur (Chrome et Edge sous Windows ou Mac, Safari sous macOS 14 et plus) et sur l'écran d'accueil d'un téléphone, et s'ouvre alors dans sa propre fenêtre. Le lien **Installer l'application** du menu de gauche donne la consigne pour chaque navigateur ; Firefox ne permet pas l'installation sur ordinateur. Sur téléphone, il s'ouvre en plein écran, comme une application (manifeste `manifest.webmanifest`, icônes `icone-*.png`, service worker `sw.js`). Sur téléphone, un bandeau du tableau de bord explique comment faire (Android : bouton Installer ; iPhone : Safari, Partager, Sur l'écran d'accueil) ; on le retrouve dans **Mon profil**. Le service worker garde une copie de l'interface mais jamais les données.
 
 ## Activité des membres
 

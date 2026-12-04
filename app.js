@@ -840,9 +840,9 @@
       </section>
 
       <section class="carte">
-        <div class="carte-tete"><h2>Application sur téléphone</h2></div>
+        <div class="carte-tete"><h2>Installer l'application</h2></div>
         ${estAppli() ? '<p>Vous utilisez l\'application installée. ✓</p>'
-          : `<p class="discret">Installez Le Desk sur l'écran d'accueil de votre téléphone : il s'ouvre en plein écran, comme une application, sans passer par le navigateur.</p><p class="install-consigne">${consigneInstall()}</p>`}
+          : `<p class="discret">Installez Le Desk sur votre téléphone ou votre ordinateur (Windows, Mac) : il s'ouvre dans sa propre fenêtre, comme une application, sans passer par le navigateur.</p><p class="install-consigne">${consigneInstall()}</p><p><button class="lien" type="button" data-action="aide-install">Sur ordinateur ou un autre navigateur</button></p>`}
       </section>
 
       <section class="carte">
@@ -1035,7 +1035,8 @@
     const nb = alertes().length;
     const items = [['tableau-de-bord', 'Tableau de bord', 'tdb', 'Synthèse'], ['missions', 'Missions', 'missions'], ['agenda', 'Agenda', 'agenda'], ['alertes', 'Alertes', 'alertes'], ['equipe', 'Équipe', 'equipe'], ['data-room', 'Data Room', 'dataroom', 'Data'], ['cours', 'Cours', 'cours'], ['guide', "Guide d'utilisation", 'guide', 'Guide']];
     const groupe = { 'tableau-de-bord': 'Pilotage', equipe: 'Association' };
-    $('#nav').innerHTML = items.map(([v, n, i, court]) => `${groupe[v] ? `<span class="nav-groupe">${groupe[v]}</span>` : ''}<a href="#${v}" class="nav-lien"${etatApp.vue === v ? ' aria-current="page"' : ''}>${icone(i)}<span${court ? ` class="nav-long"` : ''}>${n}</span>${court ? `<span class="nav-court" aria-hidden="true">${court}</span>` : ''}${v === 'alertes' && nb ? `<span class="nav-nb" aria-label="${nb} alertes">${nb}</span>` : ''}</a>`).join('');
+    const lienInstall = estAppli() ? '' : `<button type="button" class="nav-lien nav-installer" data-action="aide-install">${ICO_INSTALLER}<span>Installer l'application</span></button>`;
+    $('#nav').innerHTML = items.map(([v, n, i, court]) => `${groupe[v] ? `<span class="nav-groupe">${groupe[v]}</span>` : ''}<a href="#${v}" class="nav-lien"${etatApp.vue === v ? ' aria-current="page"' : ''}>${icone(i)}<span${court ? ` class="nav-long"` : ''}>${n}</span>${court ? `<span class="nav-court" aria-hidden="true">${court}</span>` : ''}${v === 'alertes' && nb ? `<span class="nav-nb" aria-label="${nb} alertes">${nb}</span>` : ''}</a>`).join('') + lienInstall;
     const moi = etatApp.moi;
     $('#compte-nom').innerHTML = `<a href="#profil" class="compte-lien"${etatApp.vue === 'profil' ? ' aria-current="page"' : ''}>${avatar(moi.id, 'avatar-compte')}<span>${esc(moi.prenom)} ${esc(moi.nom)}</span></a>`;
     $('#compte-poste').textContent = [moi.poste, ROLES[moi.role]].filter(Boolean).join(', ');
@@ -1066,16 +1067,54 @@
   }
   const lireLocal = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
   const ecrireLocal = (k, v) => { try { localStorage.setItem(k, v); } catch { /* stockage indisponible */ } };
+  // Navigateur et système, pour donner la bonne consigne d'installation
+  function navigateur() {
+    const ua = navigator.userAgent;
+    const os = estIOS() ? 'ios' : /Android/i.test(ua) ? 'android' : /Macintosh|Mac OS X/.test(ua) ? 'mac' : /Windows/.test(ua) ? 'windows' : 'autre';
+    const nav = /Edg\//.test(ua) ? 'edge' : /Firefox\/|FxiOS/.test(ua) ? 'firefox' : /OPR\//.test(ua) ? 'opera'
+      : /Chrome\/|CriOS|Chromium/.test(ua) ? 'chrome' : /Safari\//.test(ua) ? 'safari' : 'autre';
+    return { os, nav };
+  }
+  const ICO_PARTAGE = '<svg class="ico-partage" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4l4 4M6 11H5a1 1 0 00-1 1v8a1 1 0 001 1h14a1 1 0 001-1v-8a1 1 0 00-1-1h-1"/></svg>';
+  const ICO_INSTALLER = '<svg class="ico-partage" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 8v6m0 0l-2.5-2.5M12 14l2.5-2.5M8 21h8"/></svg>';
+  // Consigne pour le navigateur utilisé (texte seul)
+  function texteInstall({ os, nav }) {
+    if (os === 'ios') return nav === 'safari' || nav === 'autre'
+      ? `Dans Safari, touchez <strong>Partager</strong> ${ICO_PARTAGE} puis <strong>Sur l'écran d'accueil</strong>.`
+      : `Touchez <strong>Partager</strong> ${ICO_PARTAGE} dans la barre d'adresse, puis <strong>Sur l'écran d'accueil</strong> (iOS 16.4 ou plus récent). Sinon, ouvrez Le Desk dans Safari.`;
+    if (os === 'android') return nav === 'firefox'
+      ? `Dans le menu <strong>⋮</strong>, choisissez <strong>Installer</strong> ou <strong>Ajouter à l'écran d'accueil</strong>.`
+      : `Dans le menu <strong>⋮</strong> du navigateur, choisissez <strong>Installer l'application</strong> ou <strong>Ajouter à l'écran d'accueil</strong>.`;
+    if (nav === 'safari') return `Dans la barre des menus de Safari : <strong>Fichier</strong>, puis <strong>Ajouter au Dock…</strong> (macOS Sonoma 14 ou plus récent). Le Desk s'ouvre ensuite depuis le Dock et le Launchpad.`;
+    if (nav === 'edge') return `Cliquez sur l'icône ${ICO_INSTALLER} <strong>Application disponible</strong> à droite de la barre d'adresse, ou menu <strong>…</strong> → <strong>Applications</strong> → <strong>Installer ce site en tant qu'application</strong>.`;
+    if (nav === 'chrome' || nav === 'opera') return `Cliquez sur l'icône ${ICO_INSTALLER} <strong>Installer</strong> à droite de la barre d'adresse, ou menu <strong>⋮</strong> → <strong>Caster, enregistrer et partager</strong> → <strong>Installer la page en tant qu'application</strong>.`;
+    if (nav === 'firefox') return `Firefox ne sait pas encore installer d'application sur ordinateur. Ouvrez Le Desk dans <strong>Chrome</strong>, <strong>Edge</strong> ou <strong>Safari</strong> pour l'installer (il faudra vous y connecter une première fois).`;
+    return `Dans le menu du navigateur, cherchez <strong>Installer l'application</strong>. Chrome, Edge et Safari le permettent.`;
+  }
   function consigneInstall() {
     if (invitInstall) return `<button class="btn btn-principal btn-petit" type="button" data-action="installer">Installer l'application</button>`;
-    if (estIOS()) return `<span>Dans Safari, touchez <strong>Partager</strong> <svg class="ico-partage" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4l4 4M6 11H5a1 1 0 00-1 1v8a1 1 0 001 1h14a1 1 0 001-1v-8a1 1 0 00-1-1h-1"/></svg> puis <strong>Sur l'écran d'accueil</strong>.</span>`;
-    return `<span>Dans le menu du navigateur <strong>⋮</strong>, choisissez <strong>Installer l'application</strong> ou <strong>Ajouter à l'écran d'accueil</strong>.</span>`;
+    return `<span>${texteInstall(navigateur())}</span>`;
+  }
+  // Fenêtre d'aide : la consigne pour ce navigateur, puis celle des autres
+  function aideInstall() {
+    const ici = navigateur();
+    const tous = [
+      ['Chrome (Windows, Mac)', { os: 'windows', nav: 'chrome' }], ['Edge (Windows, Mac)', { os: 'windows', nav: 'edge' }],
+      ['Safari (Mac)', { os: 'mac', nav: 'safari' }], ['iPhone et iPad', { os: 'ios', nav: 'safari' }],
+      ['Android', { os: 'android', nav: 'chrome' }], ['Firefox (ordinateur)', { os: 'windows', nav: 'firefox' }],
+    ];
+    ouvrirDlg(`<h2 id="dlg-titre">Installer Le Desk</h2>
+      <p>Le Desk s'installe comme une application, sur ordinateur (Windows, Mac) comme sur téléphone : une icône dans le menu Démarrer, le Dock ou l'écran d'accueil, et une fenêtre à part, sans barre de navigateur. Rien à télécharger depuis un magasin d'applications, et les mises à jour sont automatiques.</p>
+      ${estAppli() ? '<p class="zone-action">Vous utilisez déjà l\'application installée. ✓</p>' : `<div class="zone-action"><h3>Sur ce navigateur</h3><p>${invitInstall ? '' : texteInstall(ici)}</p>${invitInstall ? consigneInstall() : ''}</div>`}
+      <h3>Sur les autres navigateurs</h3>
+      <dl class="install-liste">${tous.map(([n, c]) => `<div><dt>${n}</dt><dd>${texteInstall(c)}</dd></div>`).join('')}</dl>
+      <p class="discret">Pour désinstaller : clic droit sur l'icône (Windows, Mac), ou appui long sur l'icône (téléphone).</p>`);
   }
   function banniereInstall() {
-    if (estAppli() || !estTelephone() || lireLocal('desk-install-ferme')) return '';
+    if (estAppli() || lireLocal('desk-install-ferme')) return '';
     return `<section class="install-bandeau" aria-label="Installer l'application">
       <img src="icone-192.png" alt="" width="44" height="44">
-      <div><strong>Le Desk sur votre écran d'accueil</strong><p>Ouvrez vos missions en un geste, en plein écran comme une application. ${consigneInstall()}</p></div>
+      <div><strong>${estTelephone() ? "Le Desk sur votre écran d'accueil" : 'Installez Le Desk sur votre ordinateur'}</strong><p>${estTelephone() ? 'Ouvrez vos missions en un geste, en plein écran comme une application.' : 'Une icône dans le Dock ou le menu Démarrer, et une fenêtre à part, comme une application.'} ${consigneInstall()} <button class="lien-clair" type="button" data-action="aide-install">Autres navigateurs</button></p></div>
       <button class="install-fermer" type="button" data-action="install-fermer" aria-label="Masquer">×</button>
     </section>`;
   }
@@ -1593,6 +1632,7 @@
       try { await invitInstall.userChoice; } catch { /* ignore */ }
       invitInstall = null; rendre();
     },
+    'aide-install': () => aideInstall(),
     'install-fermer': () => { ecrireLocal('desk-install-ferme', '1'); rendre(); },
     'orga-niveau': (el) => { etatApp.orgaNiveau = Number(el.dataset.niveau) || 1; rendre(); },
     'cours-filiere': (el) => { etatApp.filiere = el.dataset.filiere; rendre(); },
