@@ -160,3 +160,7 @@ Pour les administrateurs, l'onglet **Équipe** affiche le nombre de membres acti
 ## Droits sur les missions
 
 Une personne assignée à une mission (ou qui l'a créée) peut la **modifier entièrement** tant qu'elle n'est pas validée : titre, description, type, pôle, dates, temps estimé et équipe, en plus de l'avancement. La **validation**, la **réouverture** et la **suppression** restent aux responsables du pôle et aux administrateurs (`supabase/droits-membres.sql`).
+
+## CV & lettre de motivation
+
+Onglet **CV & LM** (sous Cours) : un modèle de CV et un modèle de lettre de motivation, en Word ou en PDF, déposés par un administrateur depuis cette page et téléchargeables par tous les membres (stockage `data-room`, sous `cv-lm/` ; `supabase/cv-lm.sql`).

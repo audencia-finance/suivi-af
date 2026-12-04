@@ -48,6 +48,7 @@
   };
   ICONES.dataroom = '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM8 13h8"/>';
   ICONES.cours = '<path d="M2.5 8.5 12 4l9.5 4.5L12 13zM6.5 10.5V16c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3v-5.5M21.5 8.5V14"/>';
+  ICONES.cv = '<path d="M6 3.5h8.5L19 8v12.5H6zM14.5 3.5V8H19"/><circle cx="10.5" cy="11" r="1.8"/><path d="M8 16c.4-1.4 1.3-2.1 2.5-2.1s2.1.7 2.5 2.1M14.5 11.5h2M14.5 14.5h2"/>';
   ICONES.guide = '<path d="M5 4.5h9.5L19 9v10.5H5zM14.5 4.5V9H19M8.5 13h7M8.5 16.5h5"/>';
   const icone = (n) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[n]}</svg>`;
 
@@ -87,7 +88,7 @@
     majLe: null, direct: false,
     dlg: null, // { type, id, ... }
   };
-  const VUES = ['tableau-de-bord', 'missions', 'agenda', 'alertes', 'equipe', 'data-room', 'cours', 'guide', 'profil'];
+  const VUES = ['tableau-de-bord', 'missions', 'agenda', 'alertes', 'equipe', 'data-room', 'cours', 'cv-lm', 'guide', 'profil'];
   const BUCKET = 'data-room';
   const TAILLE_MAX = 50 * 1024 * 1024;
   let sb = null;
@@ -749,6 +750,35 @@
     return h + `<div class="cours-grille">${liste.map(carteCours).join('')}</div>`;
   }
 
+  // ------------------------------------------------------------------ CV & lettre de motivation
+  // Deux modèles (Word ou PDF) déposés par un administrateur, stockés sous cv-lm/
+  const MODELES = { cv: 'Modèle de CV', lm: 'Modèle de lettre de motivation' };
+  function vueCvLm() {
+    const pr = P(), admin = estAdmin();
+    const carte = (cle) => {
+      const chemin = pr[cle + '_chemin'], nom = pr[cle + '_nom'] || '', pdf = /\.pdf$/i.test(nom);
+      const depot = admin ? `<form class="guide-depot form-modele" data-cle="${cle}">
+          <label>${chemin ? 'Remplacer le fichier' : 'Déposer le fichier'} (Word ou PDF)<input type="file" name="fichier" accept=".pdf,.doc,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" required></label>
+          <p class="msg-erreur" id="err-modele-${cle}" role="alert" hidden></p>
+          <div class="actions"><button class="btn${chemin ? '' : ' btn-principal'}" type="submit">${chemin ? 'Remplacer' : 'Déposer'}</button>${chemin ? `<button class="lien lien-danger" type="button" data-action="modele-retirer" data-cle="${cle}">Retirer</button>` : ''}</div>
+        </form>` : '';
+      return `<section class="carte cvlm-carte">
+        <div class="guide-carte">
+          <span class="guide-ico ${chemin ? (pdf ? 'pdf' : 'word') : 'vide'}" aria-hidden="true">${chemin ? (pdf ? 'PDF' : 'WORD') : '—'}</span>
+          <div class="guide-corps">
+            <h2>${MODELES[cle]}</h2>
+            ${chemin ? `<p class="discret">${esc(nom)}, ${fmtTaille(pr[cle + '_taille'])}${pr[cle + '_maj'] ? ` · mis à jour le ${fmtDate(isoJour(new Date(pr[cle + '_maj'])))}` : ''}</p>
+            <div class="actions"><button class="btn btn-principal" type="button" data-action="modele-ouvrir" data-cle="${cle}">${pdf ? 'Ouvrir' : 'Télécharger'}</button></div>`
+            : '<p class="discret">Pas encore disponible.</p>'}
+          </div>
+        </div>
+        ${depot}
+      </section>`;
+    };
+    return `<header class="entete"><div><p class="surtitre">Carrière</p><h1>CV &amp; lettre de motivation</h1></div></header>
+      <div class="cvlm-docs">${carte('cv')}${carte('lm')}</div>`;
+  }
+
   const estPdf = (f) => !!f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
   function formCours(c) {
     const neuf = !c, fil = c ? c.filiere : etatApp.filiere;
@@ -1009,7 +1039,7 @@
   }
 
   // ------------------------------------------------------------------ rendu
-  const RENDUS = { 'tableau-de-bord': vueTableauDeBord, missions: vueMissions, agenda: vueAgenda, alertes: vueAlertes, equipe: vueEquipe, 'data-room': vueDataRoom, cours: vueCours, guide: vueGuide, profil: vueProfil };
+  const RENDUS = { 'tableau-de-bord': vueTableauDeBord, missions: vueMissions, agenda: vueAgenda, alertes: vueAlertes, equipe: vueEquipe, 'data-room': vueDataRoom, cours: vueCours, 'cv-lm': vueCvLm, guide: vueGuide, profil: vueProfil };
   function rendre() {
     if (!etatApp.pret) return;
     const main = $('#main');
@@ -1033,7 +1063,7 @@
   }
   function rendreNav() {
     const nb = alertes().length;
-    const items = [['tableau-de-bord', 'Tableau de bord', 'tdb', 'Synthèse'], ['missions', 'Missions', 'missions'], ['agenda', 'Agenda', 'agenda'], ['alertes', 'Alertes', 'alertes'], ['equipe', 'Équipe', 'equipe'], ['data-room', 'Data Room', 'dataroom', 'Data'], ['cours', 'Cours', 'cours'], ['guide', "Guide d'utilisation", 'guide', 'Guide']];
+    const items = [['tableau-de-bord', 'Tableau de bord', 'tdb', 'Synthèse'], ['missions', 'Missions', 'missions'], ['agenda', 'Agenda', 'agenda'], ['alertes', 'Alertes', 'alertes'], ['equipe', 'Équipe', 'equipe'], ['data-room', 'Data Room', 'dataroom', 'Data'], ['cours', 'Cours', 'cours'], ['cv-lm', 'CV &amp; LM', 'cv', 'CV'], ['guide', "Guide d'utilisation", 'guide', 'Guide']];
     const groupe = { 'tableau-de-bord': 'Pilotage', equipe: 'Association' };
     const lienInstall = estAppli() ? '' : `<button type="button" class="nav-lien nav-installer" data-action="aide-install">${ICO_INSTALLER}<span>Installer l'application</span></button>`;
     $('#nav').innerHTML = items.map(([v, n, i, court]) => `${groupe[v] ? `<span class="nav-groupe">${groupe[v]}</span>` : ''}<a href="#${v}" class="nav-lien"${etatApp.vue === v ? ' aria-current="page"' : ''}>${icone(i)}<span${court ? ` class="nav-long"` : ''}>${n}</span>${court ? `<span class="nav-court" aria-hidden="true">${court}</span>` : ''}${v === 'alertes' && nb ? `<span class="nav-nb" aria-label="${nb} alertes">${nb}</span>` : ''}</a>`).join('') + lienInstall;
@@ -1596,6 +1626,23 @@
       if (onglet) onglet.location.href = r.data.signedUrl;
       else location.href = `${r.data.signedUrl}&download=${encodeURIComponent(pr.guide_nom)}`;
     },
+    'modele-ouvrir': async (el) => {
+      const cle = el.dataset.cle, pr = P(), nom = pr[cle + '_nom'] || '', pdf = /\.pdf$/i.test(nom);
+      const onglet = pdf ? window.open('', '_blank') : null;
+      const r = await sb.storage.from(BUCKET).createSignedUrl(pr[cle + '_chemin'], 600);
+      if (r.error) { if (onglet) onglet.close(); return toast('Ouverture impossible : ' + msgErreur(r.error), 'erreur'); }
+      if (onglet) onglet.location.href = r.data.signedUrl;
+      else location.href = `${r.data.signedUrl}&download=${encodeURIComponent(nom)}`;
+    },
+    'modele-retirer': (el) => {
+      const cle = el.dataset.cle;
+      confirmer(`Retirer le ${MODELES[cle].toLowerCase()} ?`, 'Le fichier sera supprimé. Vous pourrez en déposer un nouveau.', 'Retirer', async () => {
+        const ancien = P()[cle + '_chemin'];
+        if (!(await exec(sb.from('parametres').update({ [cle + '_chemin']: null, [cle + '_nom']: null, [cle + '_taille']: null, [cle + '_maj']: null }).eq('id', 1), 'Fichier retiré.'))) return;
+        if (ancien) await sb.storage.from(BUCKET).remove([ancien]);
+        fermerDlg(); charger();
+      });
+    },
     'guide-retirer': () => confirmer('Retirer le guide ?', "Le fichier du guide d'utilisation sera supprimé. Vous pourrez en déposer un nouveau.", 'Retirer le guide', async () => {
       const ancien = P().guide_chemin;
       if (!(await exec(sb.from('parametres').update({ guide_chemin: null, guide_nom: null, guide_taille: null, guide_maj: null }).eq('id', 1), 'Guide retiré.'))) return;
@@ -1881,6 +1928,22 @@
         const r = await sb.from('profils').update({ poste: v.poste.trim() || null, role: v.role, pole: v.pole || null, sous_pole: v.sous_pole || null }).eq('id', etatApp.moi.id);
         if (r.error) return montrerErreur('err-profil-role', /administrateur actif/i.test(r.error.message) ? 'Il doit rester au moins un administrateur actif : nommez-en un autre avant de changer votre rôle.' : msgErreur(r.error));
         toast('Rôle enregistré.', 'ok'); charger();
+      }
+      else if (f.classList.contains('form-modele')) {
+        const cle = f.dataset.cle, err = 'err-modele-' + cle;
+        montrerErreur(err, '');
+        const fichier = f.fichier.files[0];
+        if (!estGuide(fichier)) return montrerErreur(err, 'Choisissez un fichier Word (.docx) ou PDF.');
+        if (fichier.size > TAILLE_MAX) return montrerErreur(err, `Ce fichier pèse ${fmtTaille(fichier.size)} : la limite est de 50 Mo.`);
+        if (bouton) bouton.textContent = 'Envoi en cours…';
+        const ext = fichier.name.split('.').pop().toLowerCase(), chemin = `cv-lm/${cle}-${crypto.randomUUID()}.${ext}`;
+        const up = await sb.storage.from(BUCKET).upload(chemin, fichier, { contentType: fichier.type || 'application/octet-stream', upsert: false });
+        if (up.error) { if (bouton) bouton.textContent = 'Déposer'; return montrerErreur(err, "L'envoi a échoué : " + msgErreur(up.error)); }
+        const ancien = P()[cle + '_chemin'];
+        const r = await sb.from('parametres').update({ [cle + '_chemin']: chemin, [cle + '_nom']: fichier.name, [cle + '_taille']: fichier.size, [cle + '_maj']: new Date().toISOString() }).eq('id', 1);
+        if (r.error) { await sb.storage.from(BUCKET).remove([chemin]); return montrerErreur(err, msgErreur(r.error)); }
+        if (ancien) await sb.storage.from(BUCKET).remove([ancien]);
+        toast(`${MODELES[cle]} mis en ligne.`, 'ok'); charger();
       }
       else if (f.id === 'form-guide') {
         montrerErreur('err-guide', '');
