@@ -8,7 +8,7 @@ La charte complète, avec couleurs, typographie, logos et exemples, est en ligne
 
 ## La charte en bref
 
-Le style s'inspire de la sobriété des fonds d'investissement (Ardian en tête) : une seule famille de caractères géométrique en graisse fine, beaucoup d'air, un trait d'accent court sous le titre, des métadonnées en petites capitales. Les couleurs restent celles de l'association.
+Le style s'inspire de la sobriété des fonds d'investissement : une seule famille de caractères géométrique en graisse fine, beaucoup d'air, un trait d'accent court sous le titre, des métadonnées en petites capitales. Les couleurs restent celles de l'association.
 
 | Élément | Règle |
 |---|---|
@@ -161,6 +161,27 @@ node studio/illustrer.js --style encre --scene equipe --format post
 ```
 
 La commande écrit chaque illustration seule (sans texte) en PNG et en SVG, et une planche de choix. Les SVG se redimensionnent sans perte (site, impression). Pour une taille libre : `--taille 2400x900`.
+
+## Charte en PDF et kit pour Claude
+
+La charte existe en document A4 paysage, à présenter au bureau ou à joindre à un projet Claude : principes, couleurs, typographie, logo et cartouche, illustrations, modèles, formats, et la façon de travailler avec Claude. Elle se reconstruit à partir du Studio, donc elle suit chaque évolution :
+
+```bash
+node studio/charte/charte.js                 # studio/charte/sortie/charte-identite-af.pdf
+```
+
+Pour que chaque membre de l'AF qui utilise Claude produise des visuels conformes, le Studio s'exporte en kit (une skill Claude) :
+
+```bash
+node studio/kit/exporter.js --pdf            # studio/kit/sortie/identite-af.zip, charte PDF incluse
+```
+
+Le kit contient `SKILL.md` (le mode d'emploi pour Claude : quand l'utiliser, comment écrire une commande, les règles à ne jamais enfreindre), `charte.md` (les règles de ce README) et une copie du Studio. Installation :
+
+- **Claude (web, application)** : Paramètres → Fonctionnalités → Skills, importer `identite-af.zip` ; l'exécution de code doit être activée. Pour toute l'organisation, un administrateur peut le partager s'il dispose de cette option.
+- **Claude Code** : décompresser le dossier `identite-af` dans `~/.claude/skills/` (pour soi) ou dans `.claude/skills/` d'un projet (pour l'équipe).
+
+Le texte du mode d'emploi est dans `studio/kit/SKILL.md` : le modifier là, puis reconstruire le kit et le redistribuer.
 
 ## Organisation du Google Drive
 

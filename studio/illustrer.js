@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Studio Audencia Finance : exporte une illustration au trait seule (sans texte), en PNG et en SVG.
+/* Studio Audencia Finance : exporte une illustration (à l'encre ou au trait) seule (sans texte), en PNG et en SVG.
 
    Utilisation :
      node studio/illustrer.js --scene ville --graine 3 --format paysage
@@ -9,7 +9,8 @@
      node studio/illustrer.js --style encre --scene entretien --format post
 
    Options : --style (trait ou encre), --scene (trait : ville, campus, bourse, reunion, nantes, amphi ;
-   encre : entretien, lecture, equipe, banquier, analyste, lecteur), --position (gauche, centre, droite), --graine (nombre), --format (post, story, paysage…)
+   encre : entretien, accord, marches, conference, afterwork, quais, etudiants, quartier, lecture, equipe,
+   banquier, analyste, lecteur), --position (gauche, centre, droite), --graine (nombre), --format (post, story, paysage…)
    ou --taille LxH, --variante (clair, ivoire, sombre), --personnes (droite, gauche, centre, aucune),
    --nombre (personnages), --sortie (dossier, par défaut sorties/illustrations). */
 "use strict";
