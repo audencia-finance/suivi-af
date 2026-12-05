@@ -26,6 +26,7 @@ Le Desk est l'application web d'Audencia Finance pour le suivi des missions et p
 | `supabase/cours.sql` | Ajout des cours Corporate et Market à une base déjà installée (inclus dans `schema.sql`) |
 | `supabase/data-room.sql` | Ajout de la Data Room à une base déjà installée (inclus dans `schema.sql`) |
 | `modele-membres.csv` | Modèle pour importer la liste des membres |
+| `studio/` | Identité visuelle des réseaux sociaux : modèles de visuels (article, interview, événement, vidéo, story…) et générateur d'images. Mode d'emploi dans `studio/README.md` |
 
 ## Mise en ligne
 

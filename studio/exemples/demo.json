@@ -1,0 +1,207 @@
+{
+  "sortie": "rendus",
+  "visuels": [
+    {
+      "fichier": "article",
+      "modele": "article",
+      "formats": [
+        "post",
+        "carre",
+        "story",
+        "paysage"
+      ],
+      "photo": "photos/marches-ecran.jpg",
+      "photo_position": "40% 50%",
+      "etiquette": "Marchés",
+      "titre": "Courbe des taux inversée : ce que les marchés anticipent vraiment",
+      "chapo": "Le pôle Market décrypte en cinq graphiques un signal que les investisseurs surveillent de près.",
+      "info": "Décembre 2026",
+      "appel": "Lire l'analyse"
+    },
+    {
+      "fichier": "interview",
+      "modele": "interview",
+      "formats": [
+        "post",
+        "story"
+      ],
+      "photo": "photos/portrait-1.jpg",
+      "photo_position": "50% 20%",
+      "citation": "En M&A, la rigueur du modèle compte autant que la qualité de la relation client",
+      "nom": "Thomas Leroy",
+      "fonction": "Associé en fusions-acquisitions, Audencia 2012",
+      "info": "Corporate"
+    },
+    {
+      "fichier": "evenement",
+      "modele": "evenement",
+      "formats": [
+        "post",
+        "story",
+        "paysage"
+      ],
+      "photo": "photos/conference-public.jpg",
+      "photo_position": "50% 40%",
+      "date": "2027-01-14",
+      "heure": "18 h 30",
+      "surtitre": "Conférence",
+      "titre": "Banques centrales : quel cap pour 2027 ?",
+      "lieu": "Audencia, campus Atlantique, Nantes",
+      "intervenants": "Avec deux économistes de marché",
+      "appel": "S'inscrire : lien en bio",
+      "info": "Pôle Market"
+    },
+    {
+      "fichier": "video",
+      "modele": "video",
+      "formats": [
+        "paysage",
+        "story"
+      ],
+      "photo": "photos/ordinateur-trading.jpg",
+      "photo_position": "50% 45%",
+      "duree": "4 min",
+      "titre": "Une journée dans une salle des marchés",
+      "appel": "Regarder la vidéo",
+      "etiquette": "Vidéo"
+    },
+    {
+      "fichier": "chiffre",
+      "modele": "chiffre",
+      "formats": [
+        "post",
+        "carre"
+      ],
+      "chiffre": "30",
+      "libelle": "membres engagés cette année dans les pôles Corporate et Market",
+      "filigrane": "Membres",
+      "etiquette": "L'association en chiffres",
+      "info": "2026-2027"
+    },
+    {
+      "fichier": "citation",
+      "modele": "citation",
+      "formats": [
+        "post"
+      ],
+      "citation": "Le prix est ce que vous payez. La valeur est ce que vous obtenez.",
+      "nom": "Warren Buffett",
+      "fonction": "Lettre aux actionnaires de Berkshire Hathaway, 2008",
+      "pied_droite": "La citation de la semaine"
+    },
+    {
+      "fichier": "annonce",
+      "modele": "annonce",
+      "formats": [
+        "post",
+        "paysage"
+      ],
+      "photo": "photos/portrait-2.jpg",
+      "photo_position": "50% 22%",
+      "surtitre": "Bienvenue",
+      "nom": "Léa Moreau",
+      "fonction": "Responsable du pôle Market",
+      "info": "Bureau 2026-2027"
+    },
+    {
+      "fichier": "carrousel-1",
+      "modele": "article",
+      "format": "post",
+      "photo": "photos/analyse-graphiques.jpg",
+      "etiquette": "Carrière",
+      "titre": "3 réflexes pour réussir un entretien en M&A",
+      "pied_gauche": "Pôle Corporate",
+      "pied_droite": "1 / 3",
+      "info": "Entretien M&A",
+      "appel": "Faites défiler"
+    },
+    {
+      "fichier": "carrousel-2",
+      "modele": "liste",
+      "format": "post",
+      "page": "2 / 3",
+      "titre": "Les trois réflexes",
+      "points": [
+        "*Maîtriser les trois états financiers* et savoir expliquer comment ils se relient.",
+        "*Préparer deux opérations récentes* du secteur visé : logique, multiple, conseils.",
+        "*Structurer chaque réponse* : la conclusion d'abord, les arguments ensuite."
+      ],
+      "pied_gauche": "Pôle Corporate",
+      "etiquette": "Entretien M&A"
+    },
+    {
+      "fichier": "carrousel-3",
+      "modele": "fin",
+      "format": "post",
+      "titre": "Suivez Audencia Finance",
+      "chapo": "Analyses, conférences et opportunités, chaque semaine.",
+      "etiquettes": [
+        "#Corporate",
+        "#Market",
+        "#Carrière",
+        "#Conférences"
+      ]
+    },
+    {
+      "fichier": "bandeau",
+      "modele": "bandeau",
+      "formats": [
+        "paysage",
+        "story"
+      ],
+      "nom": "Léa Moreau",
+      "fonction": "Responsable du pôle Market"
+    },
+    {
+      "fichier": "banniere",
+      "modele": "banniere",
+      "format": "banniere",
+      "photo": "photos/cotations.jpg",
+      "titre": "L'association finance d'Audencia",
+      "etiquette": "Audencia Finance",
+      "info": "Nantes"
+    },
+    {
+      "fichier": "couverture-rapport",
+      "modele": "couverture",
+      "style": "bande",
+      "formats": [
+        "a4",
+        "post"
+      ],
+      "photo": "photos/cotations.jpg",
+      "collection": "Rapport annuel 2026",
+      "titre": "Une année au cœur des marchés",
+      "sous_titre": "Bilan des pôles Corporate et Market",
+      "date": "Juin 2026"
+    },
+    {
+      "fichier": "couverture-cours",
+      "modele": "couverture",
+      "style": "encart",
+      "format": "a4",
+      "photo": "photos/conference-public.jpg",
+      "collection": "Cours Corporate · 03",
+      "titre": "Valoriser une entreprise par les multiples",
+      "date": "Pôle Corporate"
+    },
+    {
+      "fichier": "couverture-brochure",
+      "modele": "couverture",
+      "style": "uni",
+      "format": "a4",
+      "titre": "Audencia Finance",
+      "sous_titre": "Brochure de l'association",
+      "date": "Septembre 2026"
+    },
+    {
+      "fichier": "couverture-guide",
+      "modele": "couverture",
+      "style": "photo",
+      "format": "a4",
+      "photo": "photos/analyse-graphiques.jpg",
+      "titre": "Les métiers de la finance",
+      "collection": "Guide 2026-2027"
+    }
+  ]
+}
