@@ -101,23 +101,32 @@ Les images arrivent dans le dossier `sortie` indiqué dans le JSON, avec une pla
 
 ## Illustrations à l'encre et au lavis (style par défaut)
 
-Pour les rubriques, les pages du site et les visuels sans photo, le style par défaut est un dessin à l'encre et au lavis : des personnages corporate élancés (banquier au porte-documents, analyste à la tablette, lecteur du journal financier), cernés d'un trait d'encre nuit, colorés en aplats de lavis bleus de la charte sur papier ivoire, posés sur une ombre au sol. Le dessin est fait par le code (`encre.js`) : aucune image n'est générée par une IA, et les personnages sont propres à l'AF.
+Pour les rubriques, les pages du site et les visuels sans photo, le style par défaut est un dessin à l'encre et au lavis : des personnages corporate élancés, hommes et femmes, cernés d'un trait d'encre nuit, colorés en aplats de lavis bleus de la charte sur papier ivoire, posés sur une ombre au sol, dans des décors dessinés de la même main. Le dessin est fait par le code (`encre.js`) : aucune image n'est générée par une IA, et les personnages sont propres à l'AF.
 
 | Élément | Règle |
 |---|---|
 | Encre | Nuit `#0B1830`, trait légèrement irrégulier, comme à la plume |
-| Lavis | Marine vif `#1F4488` (vestes), marine vif éclairci `#6D8FCA` (jupe, porte-documents), glacier soutenu `#C3D8F3` (pantalons, écrans). L'aplat déborde un peu du trait, avec un grain de papier |
+| Lavis | Marine vif `#1F4488`, marine vif éclairci `#6D8FCA`, glacier soutenu `#C3D8F3` (vestes, pantalons, jupes, écrans, décors). L'aplat déborde un peu du trait, avec un grain de papier |
 | Fond | Ivoire `#F6F3EC`, comme du papier |
 | Personnages | Costumes et tailleurs d'aujourd'hui, silhouettes élancées, visages de profil, sobres |
 
-| Scène | Contenu |
-|---|---|
-| `entretien` | Une analyste à la tablette et un banquier au porte-documents en discussion |
-| `lecture` | Un lecteur derrière le journal financier (titres, colonnes, courbe), un banquier qui passe |
-| `equipe` | Les trois personnages : bureau, équipe, recrutement |
-| `banquier`, `analyste`, `lecteur` | Un personnage seul |
+Chaque personnage se compose : homme (cravate ou col ouvert, barbe), femme en jupe ou en pantalon ; coiffure (hommes : court, raie, gris, boucles, dégarni ; femmes : carré, queue de cheval, chignon, cheveux longs, gris) ; couleur de veste et de bas ; geste (main tendue, poignée de main, tablette, téléphone, café, ordinateur, dossier, montrer du doigt, main dans la poche) ; porte-documents ou non.
 
-Dans la commande : `"illustration": { "scene": "entretien", "graine": 3 }`. `position` place le groupe (`droite` par défaut en largeur, pour laisser la place au cartouche ; `centre` en hauteur ; `gauche`).
+| Plan | Cadre | Personnages |
+|---|---|---|
+| `entretien` | Bureau, fenêtre sur la ville | Une analyste à la tablette, un banquier au porte-documents |
+| `accord` | Bureau, fenêtre, plante | Poignée de main : un banquier grisonnant, une associée en pantalon |
+| `marches` | Salle de marchés, bureau et écrans de cours | Une trader au téléphone, un collègue qui montre la courbe |
+| `conference` | Chevalet à graphique, suspension | Un intervenant barbu qui présente |
+| `afterwork` | Table haute, suspensions | Une femme et un homme, café à la main |
+| `quais` | Quais de Loire, cathédrale et grue au loin | Un banquier au café, une femme au téléphone |
+| `etudiants` | Façade de l'école, arbre | Une étudiante à l'ordinateur, un étudiant au dossier |
+| `quartier` | Quartier d'affaires, tours, arbre | Une banquière en chignon, café et porte-documents |
+| `lecture` | Bureau, fenêtre, plante | Un lecteur du journal financier, un banquier qui passe |
+| `equipe` | Sans décor | Quatre membres, hommes et femmes : bureau, équipe, recrutement |
+| `banquier`, `analyste`, `lecteur` | Sans décor | Un personnage seul |
+
+Dans la commande : `"illustration": { "scene": "accord", "graine": 3 }`. La `graine` fait varier les détails (ville dans la fenêtre, tours, feuillage, petites inclinaisons). `position` place le groupe (`droite` par défaut en largeur, pour laisser la place au cartouche ; `centre` en hauteur ; `gauche`). Les noms des plans à l'encre ne reprennent pas ceux des scènes au trait (`campus`, `ville`… restent au trait).
 
 ## Illustrations au trait
 

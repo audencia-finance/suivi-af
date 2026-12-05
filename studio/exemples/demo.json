@@ -288,6 +288,45 @@
         "scene": "equipe",
         "graine": 8
       }
+    },
+    {
+      "fichier": "rubrique-marches",
+      "modele": "rubrique",
+      "formats": [
+        "carre"
+      ],
+      "etiquette": "Marchés",
+      "titre": "Salle des marchés",
+      "illustration": {
+        "scene": "marches",
+        "graine": 4
+      }
+    },
+    {
+      "fichier": "rubrique-afterwork",
+      "modele": "rubrique",
+      "formats": [
+        "post"
+      ],
+      "etiquette": "Événements",
+      "titre": "Afterwork AF",
+      "illustration": {
+        "scene": "afterwork",
+        "graine": 7
+      }
+    },
+    {
+      "fichier": "rubrique-quais",
+      "modele": "rubrique",
+      "formats": [
+        "paysage"
+      ],
+      "etiquette": "Nantes",
+      "titre": "Sur les quais",
+      "illustration": {
+        "scene": "quais",
+        "graine": 5
+      }
     }
   ]
 }
