@@ -506,7 +506,9 @@ tr.inactif { opacity: 0.55; }
 .pub-haut .pub-marque img { display: none; }   /* en haut, le nom seul, comme sur les rapports ; l'emblème est en bas des couvertures photo */
 .pub-coll { font-size: 3cqw; overflow: hidden; text-overflow: ellipsis; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; white-space: nowrap; opacity: 0.85; }
 .pub-bloc { position: absolute; z-index: 3; left: 7cqw; right: 9cqw; top: 23%; display: flex; flex-direction: column; }
-.pub-titre { font-weight: 300; font-size: 8.6cqw; line-height: 1.12; letter-spacing: 0.005em; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; text-wrap: balance; }
+.pub-titre { font-weight: 300; font-size: 8.6cqw; line-height: 1.12; letter-spacing: 0.005em; text-wrap: balance; overflow-wrap: break-word; hyphens: auto; }
+.pub-long .pub-titre { font-size: 7cqw; }
+.pub-tres-long .pub-titre { font-size: 5.6cqw; }
 .pub-trait { width: 13cqw; height: 0.7cqw; background: var(--glacier); margin-top: 4.5cqw; }
 .pub-photo { position: absolute; z-index: 2; background: url("cours-couverture.jpg") center / cover no-repeat, var(--marine); }
 .couv-market .pub-photo { background-image: url("cours-couverture-market.jpg"); background-position: 50% 30%; }
@@ -523,14 +525,18 @@ tr.inactif { opacity: 0.55; }
 .pub-encart .pub-coll { color: var(--encre-2); opacity: 1; }
 .pub-encart .pub-bloc { top: 19%; }
 .pub-encart .pub-titre { font-size: 7.6cqw; }
+.pub-encart.pub-long .pub-titre { font-size: 6.4cqw; }
+.pub-encart.pub-tres-long .pub-titre { font-size: 5.2cqw; }
 .pub-encart .pub-trait { background: var(--marine-2); }
 .pub-encart .pub-photo { left: 30%; right: 9cqw; top: 50%; bottom: 7cqw; }
 
-/* photo : plein cadre, titre centré en capitales, marque en bas */
+/* photo : plein cadre, titre centré, marque en bas */
 .pub-photo-pleine .pub-photo { inset: 0; }
 .pub-voile { position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, rgba(11, 24, 48, 0.5) 0%, rgba(11, 24, 48, 0.62) 40%, rgba(11, 24, 48, 0.86) 100%); }
 .pub-centre { position: absolute; z-index: 3; left: 8cqw; right: 8cqw; top: 46%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; text-align: center; }
-.pub-photo-pleine .pub-titre { font-size: 6.8cqw; text-transform: uppercase; letter-spacing: 0.07em; line-height: 1.16; -webkit-line-clamp: 4; }
+.pub-photo-pleine .pub-titre { font-size: 7.4cqw; letter-spacing: 0.02em; line-height: 1.14; }
+.pub-photo-pleine.pub-long .pub-titre { font-size: 6.4cqw; }
+.pub-photo-pleine.pub-tres-long .pub-titre { font-size: 5.2cqw; }
 .pub-centre .pub-coll { margin-top: 5cqw; color: var(--glacier); opacity: 1; }
 .pub-bas { position: absolute; z-index: 3; left: 0; right: 0; bottom: 7cqw; display: flex; justify-content: center; }
 .pub-bas .pub-marque { flex-direction: column; gap: 2cqw; padding-left: 0.3em; }

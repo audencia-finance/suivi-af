@@ -713,22 +713,27 @@
     market: 'Finance de marché : produits, marchés, gestion de portefeuille et métiers de la salle des marchés.',
   };
   // Couverture de publication, à la manière des rapports des fonds d'investissement :
-  // trois styles qui alternent (bande, encart, photo), titre du cours en Jost fin, accent glacier.
+  // trois styles qui alternent (bande, encart, photo), titre exact du cours en Jost fin, accent glacier.
   const STYLES_COUV = ['bande', 'encart', 'photo'];
   function couverturePublication(c) {
     const style = STYLES_COUV[(Math.max(1, c.numero) - 1) % 3];
+    // Le titre exact du cours, en entier : jamais coupé ni mis en capitales, la taille baisse pour les titres longs
+    const n = (c.titre || '').length;
+    const longueur = n > 90 ? ' pub-tres-long' : n > 55 ? ' pub-long' : '';
+    // Même texte, avec l'espace insécable du français avant : ; ! ? pour éviter « : » en début de ligne
+    const titre = esc(c.titre).replace(/ ([:;!?»])/g, '\u202F$1');
     const clair = style === 'encart';
     const marque = `<span class="pub-marque"><img src="${clair ? 'logo-af.png?v=29' : 'logo-af-blanc.png?v=29'}" alt="">Audencia Finance</span>`;   // emblème affiché seulement en bas (style photo)
     const collection = `<span class="pub-coll">${FILIERES[c.filiere]} · ${pad(c.numero)}</span>`;
     const photo = `<span class="pub-photo"></span>`;
     if (style === 'photo') {
-      return `<span class="pub-couv pub-photo-pleine couv-${c.filiere}" aria-hidden="true">${photo}<span class="pub-voile"></span>
-        <span class="pub-centre"><span class="pub-titre">${esc(c.titre)}</span>${collection}</span>
+      return `<span class="pub-couv pub-photo-pleine couv-${c.filiere}${longueur}" aria-hidden="true">${photo}<span class="pub-voile"></span>
+        <span class="pub-centre"><span class="pub-titre">${titre}</span>${collection}</span>
         <span class="pub-bas">${marque}</span></span>`;
     }
-    return `<span class="pub-couv pub-${style} couv-${c.filiere}" aria-hidden="true">
+    return `<span class="pub-couv pub-${style} couv-${c.filiere}${longueur}" aria-hidden="true">
       <span class="pub-haut">${marque}${collection}</span>
-      <span class="pub-bloc"><span class="pub-titre">${esc(c.titre)}</span><span class="pub-trait"></span></span>
+      <span class="pub-bloc"><span class="pub-titre">${titre}</span><span class="pub-trait"></span></span>
       ${photo}</span>`;
   }
   function carteCours(c) {
