@@ -1,0 +1,224 @@
+/* Studio Audencia Finance : modèles de visuels.
+   Un visuel = un modèle (article, interview…) + un format (post, story…) + des champs texte et une photo.
+   Fonctionne dans Node (generer.js) et dans un navigateur (apercu.html). */
+(function (racine) {
+  "use strict";
+
+  // Dimensions exactes des fichiers exportés, en pixels.
+  const FORMATS = {
+    post:     { l: 1080, h: 1350, usage: "LinkedIn, Instagram, Facebook (4:5, format par défaut)" },
+    carre:    { l: 1080, h: 1080, usage: "Instagram, Facebook, LinkedIn (1:1)" },
+    story:    { l: 1080, h: 1920, usage: "Stories Instagram et Facebook, Reels, TikTok (9:16)" },
+    paysage:  { l: 1920, h: 1080, usage: "Miniature vidéo YouTube et LinkedIn, écran, présentation (16:9)" },
+    x:        { l: 1600, h: 900,  usage: "X / Twitter, aperçu de lien (16:9)" },
+    banniere: { l: 1584, h: 396,  usage: "Bannière de profil ou de page LinkedIn" },
+  };
+
+  // Formats acceptés par chaque modèle (le premier est celui par défaut).
+  const MODELES = {
+    article:   { formats: ["post", "carre", "story", "paysage", "x"], photo: true,  role: "Actualité, analyse, article de blog : photo plein cadre, titre fort" },
+    interview: { formats: ["post", "carre", "story", "paysage", "x"], photo: true,  role: "Citation d'un intervenant avec son portrait" },
+    evenement: { formats: ["post", "carre", "story", "paysage", "x"], photo: true,  role: "Conférence, afterwork, atelier : date, lieu, inscription" },
+    video:     { formats: ["paysage", "post", "carre", "story", "x"], photo: true,  role: "Miniature ou couverture d'une vidéo" },
+    chiffre:   { formats: ["post", "carre", "story", "paysage", "x"], photo: false, role: "Un chiffre clé de marché ou de l'association" },
+    citation:  { formats: ["post", "carre", "story", "paysage", "x"], photo: false, role: "Citation sans photo" },
+    annonce:   { formats: ["post", "carre", "story", "paysage", "x"], photo: true,  role: "Nomination, bienvenue, recrutement : portrait en arche, fond clair" },
+    liste:     { formats: ["post", "carre"],                         photo: false, role: "Page intérieure de carrousel : points numérotés" },
+    fin:       { formats: ["post", "carre", "story", "paysage", "x"], photo: false, role: "Dernière page de carrousel ou écran de fin de vidéo" },
+    bandeau:   { formats: ["paysage", "story"],                      photo: false, role: "Bandeau nom et fonction, fond transparent, à poser sur une vidéo" },
+    banniere:  { formats: ["banniere"],                              photo: true,  role: "Bannière LinkedIn" },
+  };
+
+  const MOIS = ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  // Texte avec mise en valeur : *mot* devient gras (listes) ; les retours à la ligne sont gardés.
+  function riche(v) { return esc(v).replace(/\*([^*]+)\*/g, "<b>$1</b>").replace(/\n/g, "<br>"); }
+  // Espaces insécables du français avant : ; ! ? % et à l'intérieur des guillemets.
+  function typo(v) {
+    return String(v == null ? "" : v)
+      .replace(/ ([:;!?%»€])/g, " $1")
+      .replace(/« /g, "« ")
+      .replace(/(\d) (\d{3})/g, "$1 $2");
+  }
+
+  function rendre(v, base) {
+    base = base || "";
+    const modele = v.modele || "article";
+    const def = MODELES[modele];
+    if (!def) throw new Error(`Modèle inconnu : ${modele}. Modèles : ${Object.keys(MODELES).join(", ")}`);
+    const format = v.format || def.formats[0];
+    if (!def.formats.includes(format)) throw new Error(`Le modèle ${modele} n'existe pas en format ${format}. Formats : ${def.formats.join(", ")}`);
+    const f = FORMATS[format];
+    const clair = v.theme ? v.theme === "clair" : ["annonce", "liste"].includes(modele);
+    const t = (k) => esc(typo(v[k]));
+    const logoBlanc = `${base}logos/af-blanc.png`, logoMarine = `${base}logos/af-marine.png`;
+
+    const photo = (src, position) => src
+      ? `<div class="photo" style="--teinte:${v.teinte != null ? v.teinte : 0.14}"><img src="${esc(src)}" style="object-position:${esc(position || "50% 35%")}"></div>`
+      : "";
+    const cartouche = (sombre = !clair) =>
+      `<div class="cartouche"><img src="${sombre ? logoBlanc : logoMarine}" alt=""><span class="mot">Audencia<br>Finance</span></div>` +
+      (v.rubrique_haut ? `<div class="cartouche-droite">${t("rubrique_haut")}</div>` : "");
+    const pied = (gauche, droite) => (gauche || droite)
+      ? `<div class="pied"><span>${esc(typo(gauche || ""))}</span><span>${esc(typo(droite || ""))}</span></div>` : "";
+    const etiquette = (txt, extra = "") => txt ? `<div class="etiquette">${esc(typo(txt))}${extra}</div>` : "";
+    const surtitre = (txt) => txt ? `<div class="surtitre">${esc(typo(txt))}</div>` : "";
+    const lignes = (n) => v.lignes_titre || n;
+    const piedDefaut = () => pied(v.pied_gauche != null ? v.pied_gauche : "Audencia Finance", v.pied_droite || "");
+
+    let corps = "";
+    switch (modele) {
+      case "article":
+        corps = photo(v.photo, v.photo_position) + `<div class="voile"></div>` + cartouche() + `
+          <div class="bloc">
+            ${etiquette(v.etiquette)}${!v.etiquette ? surtitre(v.surtitre) : ""}
+            <h1 class="titre" data-fit data-lignes="${lignes(format === "carre" ? 3 : 4)}">${t("titre")}</h1>
+            ${v.chapo ? `<p class="chapo" data-fit data-lignes="${format === "carre" ? 2 : 3}">${t("chapo")}</p>` : ""}
+            ${piedDefaut()}
+          </div>`;
+        break;
+
+      case "interview":
+        corps = photo(v.photo, v.photo_position) + `<div class="voile"></div>` + cartouche() + `
+          <div class="bloc">
+            ${etiquette(v.etiquette || "Interview")}
+            <h1 class="titre" data-fit data-lignes="${lignes(format === "carre" ? 3 : 4)}"><span class="guillemet">«&#8239;</span>${t("citation")}<span class="guillemet">&#8239;»</span></h1>
+            <div class="signature"><span class="nom">${t("nom")}</span><span class="fonction" data-fit data-lignes="2">${t("fonction")}</span></div>
+            ${v.pied_droite || v.pied_gauche ? piedDefaut() : ""}
+          </div>`;
+        break;
+
+      case "video":
+        corps = photo(v.photo, v.photo_position) + `<div class="voile"></div>` + cartouche() + `<div class="lecture"></div>
+          <div class="bloc">
+            ${etiquette(v.etiquette || "Vidéo", v.duree ? `<span class="duree">· ${esc(v.duree)}</span>` : "")}
+            <h1 class="titre" data-fit data-lignes="${lignes(3)}">${t("titre")}</h1>
+            ${v.chapo ? `<p class="chapo" data-fit data-lignes="2">${t("chapo")}</p>` : ""}
+          </div>`;
+        break;
+
+      case "evenement": {
+        const d = v.date ? new Date(v.date + "T12:00:00") : null;
+        const jour = d ? String(d.getDate()) : esc(v.jour || "");
+        const mois = d ? MOIS[d.getMonth()] : esc(v.mois || "");
+        const sous = [d ? JOURS[d.getDay()] : "", v.heure || ""].filter(Boolean).join(" · ");
+        const infos = [v.lieu, v.intervenants].filter(Boolean).map((x) => `<div>${esc(typo(x))}</div>`).join("");
+        corps = photo(v.photo, v.photo_position) + `<div class="photo-fondu"></div><div class="voile"></div>` + cartouche(true) + `
+          <div class="bloc">
+            <div class="date-bloc"><div class="jour">${jour}</div><div class="mois"><b>${mois}</b><span>${esc(sous)}</span></div></div>
+            ${surtitre(v.surtitre || v.etiquette)}
+            <h1 class="titre" data-fit data-lignes="${lignes(format === "carre" ? 2 : 3)}">${t("titre")}</h1>
+            ${infos ? `<div class="infos">${infos}</div>` : ""}
+            ${v.appel ? `<div class="appel">${t("appel")}</div>` : ""}
+          </div>`;
+        break;
+      }
+
+      case "chiffre":
+        corps = `<img class="filigrane" src="${logoBlanc}" alt="">` + cartouche(true) + `
+          <div class="bloc">
+            ${surtitre(v.surtitre)}
+            <div class="chiffre" data-fit-largeur>${t("chiffre")}</div>
+            <p class="libelle" data-fit data-lignes="3">${t("libelle")}</p>
+            ${v.chapo ? `<p class="chapo" data-fit data-lignes="3">${t("chapo")}</p>` : ""}
+          </div>${piedDefaut()}`;
+        break;
+
+      case "citation":
+        corps = `<div class="grand-guillemet">«</div>` + cartouche(true) + `
+          <div class="bloc">
+            <h1 class="titre" data-fit data-lignes="${lignes(format === "carre" ? 5 : 6)}">${t("citation")}</h1>
+            <div class="signature"><span class="nom">${t("nom")}</span><span class="fonction">${t("fonction")}</span></div>
+          </div>${piedDefaut()}`;
+        break;
+
+      case "annonce":
+        corps = cartouche(false) + `
+          <div class="arche"><div class="cadre">${v.photo ? `<img src="${esc(v.photo)}" style="object-position:${esc(v.photo_position || "50% 25%")}">` : ""}</div></div>
+          <div class="bloc">
+            ${surtitre(v.surtitre || "Nomination")}
+            <h1 class="titre" data-fit data-lignes="2">${t("nom")}</h1>
+            ${v.fonction ? `<p class="chapo" data-fit data-lignes="2">${t("fonction")}</p>` : ""}
+            ${v.pole ? `<div class="pole">${t("pole")}</div>` : ""}
+          </div>`;
+        break;
+
+      case "liste": {
+        const points = (v.points || []).map((p) => `<li><span>${riche(typo(p))}</span></li>`).join("");
+        corps = cartouche(false) + (v.page ? `<div class="cartouche-droite pagination">${esc(v.page)}</div>` : "") + `
+          <div class="bloc">
+            ${surtitre(v.surtitre)}
+            <h1 class="titre" data-fit data-lignes="2">${t("titre")}</h1>
+            <ol class="points">${points}</ol>
+            ${piedDefaut()}
+          </div>`;
+        break;
+      }
+
+      case "fin":
+        corps = `<img class="logo-central" src="${base}logos/af-complet-blanc.png" alt="Audencia Finance">
+          <div class="bloc">
+            <h1 class="titre" data-fit data-lignes="2">${t("titre") || "Suivez Audencia Finance"}</h1>
+            ${v.chapo ? `<p class="chapo">${t("chapo")}</p>` : ""}
+          </div>`;
+        break;
+
+      case "bandeau":
+        corps = `<div class="tiers"><div class="barre"></div><div class="contenu">
+            <span class="nom">${t("nom")}</span><span class="fonction">${t("fonction")}</span>
+            <span class="marque">Audencia Finance</span></div></div>`;
+        break;
+
+      case "banniere":
+        corps = photo(v.photo, v.photo_position) + `<div class="voile"></div><img class="filigrane" src="${logoBlanc}" alt="">
+          <div class="bloc">${surtitre(v.surtitre || "Audencia Finance")}<h1 class="titre" data-fit data-lignes="2">${t("titre")}</h1></div>`;
+        break;
+    }
+
+    const classes = `visuel m-${modele} f-${format}${clair ? " theme-clair" : ""}`;
+    return { html: `<div class="${classes}" style="width:${f.l}px;height:${f.h}px">${corps}</div>`, largeur: f.l, hauteur: f.h, format, modele };
+  }
+
+  /* Ajuste les textes trop longs (réduit la taille jusqu'au nombre de lignes voulu)
+     et renvoie la liste des problèmes de mise en page restants. */
+  function ajuster(racineEl) {
+    const alertes = [];
+    racineEl.querySelectorAll("[data-fit]").forEach((el) => {
+      const max = +el.dataset.lignes || 3;
+      let taille = parseFloat(getComputedStyle(el).fontSize);
+      const mini = taille * 0.62;
+      const hauteurLigne = () => parseFloat(getComputedStyle(el).lineHeight);
+      while (el.getBoundingClientRect().height > hauteurLigne() * max + 2 && taille > mini) {
+        taille -= 2; el.style.fontSize = taille + "px";
+      }
+      if (el.getBoundingClientRect().height > hauteurLigne() * max + 2) alertes.push(`Texte trop long (${el.className}) : raccourcir à ${max} lignes.`);
+    });
+    racineEl.querySelectorAll("[data-fit-largeur]").forEach((el) => {
+      let taille = parseFloat(getComputedStyle(el).fontSize);
+      const dispo = el.parentElement.clientWidth;
+      while (el.scrollWidth > dispo && taille > 80) { taille -= 4; el.style.fontSize = taille + "px"; }
+    });
+    // Collisions : le bloc de texte ne doit ni sortir du cadre ni passer sous le logo.
+    const cadre = racineEl.getBoundingClientRect();
+    const logo = racineEl.querySelector(".cartouche");
+    const bloc = racineEl.querySelector(".bloc");
+    if (bloc) {
+      const b = bloc.getBoundingClientRect();
+      if (b.top < cadre.top || b.bottom > cadre.bottom + 1) alertes.push("Le texte dépasse du visuel : raccourcir le titre ou le chapô.");
+      if (logo) {
+        const l = logo.getBoundingClientRect();
+        const chevauche = b.top < l.bottom + 24 && b.left < l.right && b.right > l.left;
+        if (chevauche) alertes.push("Le texte touche le logo : raccourcir le titre ou le chapô.");
+      }
+    }
+    return alertes;
+  }
+
+  const api = { FORMATS, MODELES, rendre, ajuster };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else racine.AFStudio = api;
+})(typeof window !== "undefined" ? window : globalThis);

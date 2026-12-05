@@ -1,0 +1,126 @@
+{
+  "sortie": "rendus",
+  "visuels": [
+    {
+      "fichier": "article",
+      "modele": "article",
+      "formats": ["post", "carre", "story", "paysage"],
+      "photo": "photos/marches-ecran.jpg",
+      "photo_position": "40% 50%",
+      "etiquette": "Marchés",
+      "titre": "Courbe des taux inversée : ce que les marchés anticipent vraiment",
+      "chapo": "Le pôle Market décrypte en cinq graphiques un signal que les investisseurs surveillent de près.",
+      "pied_gauche": "Pôle Market",
+      "pied_droite": "Décembre 2026"
+    },
+    {
+      "fichier": "interview",
+      "modele": "interview",
+      "formats": ["post", "story"],
+      "photo": "photos/portrait-1.jpg",
+      "photo_position": "50% 20%",
+      "citation": "En M&A, la rigueur du modèle compte autant que la qualité de la relation client",
+      "nom": "Thomas Leroy",
+      "fonction": "Associé en fusions-acquisitions, Audencia 2012"
+    },
+    {
+      "fichier": "evenement",
+      "modele": "evenement",
+      "formats": ["post", "story", "paysage"],
+      "photo": "photos/conference-public.jpg",
+      "photo_position": "50% 40%",
+      "date": "2027-01-14",
+      "heure": "18 h 30",
+      "surtitre": "Conférence",
+      "titre": "Banques centrales : quel cap pour 2027 ?",
+      "lieu": "Audencia, campus Atlantique, Nantes",
+      "intervenants": "Avec deux économistes de marché",
+      "appel": "Inscription : lien en bio"
+    },
+    {
+      "fichier": "video",
+      "modele": "video",
+      "formats": ["paysage", "story"],
+      "photo": "photos/ordinateur-trading.jpg",
+      "photo_position": "50% 45%",
+      "duree": "4 min",
+      "titre": "Une journée dans une salle des marchés"
+    },
+    {
+      "fichier": "chiffre",
+      "modele": "chiffre",
+      "formats": ["post", "carre"],
+      "surtitre": "L'association en chiffres",
+      "chiffre": "30",
+      "libelle": "membres engagés cette année dans les pôles Corporate et Market",
+      "pied_droite": "Année 2026-2027"
+    },
+    {
+      "fichier": "citation",
+      "modele": "citation",
+      "formats": ["post"],
+      "citation": "Le prix est ce que vous payez. La valeur est ce que vous obtenez.",
+      "nom": "Warren Buffett",
+      "fonction": "Lettre aux actionnaires de Berkshire Hathaway, 2008",
+      "pied_droite": "La citation de la semaine"
+    },
+    {
+      "fichier": "annonce",
+      "modele": "annonce",
+      "formats": ["post", "paysage"],
+      "photo": "photos/portrait-2.jpg",
+      "photo_position": "50% 22%",
+      "surtitre": "Bienvenue",
+      "nom": "Léa Moreau",
+      "fonction": "Responsable du pôle Market",
+      "pole": "Bureau 2026-2027"
+    },
+    {
+      "fichier": "carrousel-1",
+      "modele": "article",
+      "format": "post",
+      "photo": "photos/analyse-graphiques.jpg",
+      "etiquette": "Carrousel · Carrière",
+      "titre": "3 réflexes pour réussir un entretien en M&A",
+      "chapo": "Faites défiler",
+      "pied_gauche": "Pôle Corporate",
+      "pied_droite": "1 / 3"
+    },
+    {
+      "fichier": "carrousel-2",
+      "modele": "liste",
+      "format": "post",
+      "page": "2 / 3",
+      "surtitre": "Entretien M&A",
+      "titre": "Les trois réflexes",
+      "points": [
+        "*Maîtriser les trois états financiers* et savoir expliquer comment ils se relient.",
+        "*Préparer deux opérations récentes* du secteur visé : logique, multiple, conseils.",
+        "*Structurer chaque réponse* : la conclusion d'abord, les arguments ensuite."
+      ],
+      "pied_gauche": "Pôle Corporate"
+    },
+    {
+      "fichier": "carrousel-3",
+      "modele": "fin",
+      "format": "post",
+      "titre": "Suivez Audencia Finance",
+      "chapo": "Analyses, conférences et opportunités, chaque semaine."
+    },
+    {
+      "fichier": "bandeau",
+      "modele": "bandeau",
+      "formats": ["paysage", "story"],
+      "nom": "Léa Moreau",
+      "fonction": "Responsable du pôle Market"
+    },
+    {
+      "fichier": "banniere",
+      "modele": "banniere",
+      "format": "banniere",
+      "photo": "photos/cotations.jpg",
+      "surtitre": "Audencia Finance",
+      "titre": "L'association finance d'Audencia"
+    }
+  ]
+}

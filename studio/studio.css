@@ -1,0 +1,206 @@
+/* Studio Audencia Finance : feuille de style des visuels réseaux sociaux.
+   Toutes les tailles sont en pixels réels du fichier exporté (1080 de large pour un post).
+   Les valeurs de la charte (couleurs, polices, tailles) sont regroupées ici : ne pas les dupliquer ailleurs. */
+@import url("polices.css");
+
+:root {
+  --nuit: #0b1830;        /* fond profond, voiles sur les photos */
+  --marine: #152f5a;      /* bleu du logo, couleur principale */
+  --marine-2: #1f4488;
+  --menthe: #7fe3b4;      /* accent unique : filets, étiquettes, chiffres */
+  --ivoire: #f6f3ec;      /* fond clair */
+  --brume: #c5d0e6;       /* texte secondaire sur fond sombre */
+  --encre: #14264a;       /* texte sur fond clair */
+  --encre-2: #4a5878;
+  --titre: "Playfair Display", Georgia, serif;
+  --marque: "Cinzel", "Times New Roman", serif;
+  --texte: "Outfit", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: transparent; }
+body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+
+.visuel {
+  position: relative; overflow: hidden;
+  font-family: var(--texte); color: #fff; background: var(--nuit);
+  --marge: 76px; --marge-haut: 76px; --marge-bas: 64px;
+  font-variant-numeric: lining-nums;
+}
+.f-carre { --marge: 68px; --marge-haut: 64px; --marge-bas: 56px; }
+/* Story : zones sûres d'Instagram (en-tête et barre de réponse) */
+.f-story { --marge: 84px; --marge-haut: 210px; --marge-bas: 290px; }
+.f-paysage, .f-x { --marge: 104px; --marge-haut: 84px; --marge-bas: 72px; }
+.theme-clair { background: var(--ivoire); color: var(--encre); }
+
+/* ---------- photo ---------- */
+.photo { position: absolute; inset: 0; }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(0.92) contrast(1.04); }
+.photo::after { content: ""; position: absolute; inset: 0; background: var(--marine); mix-blend-mode: multiply; opacity: var(--teinte, 0.14); }
+.voile { position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(11,24,48,0.62) 0%, rgba(11,24,48,0) 20%),
+    linear-gradient(180deg, rgba(11,24,48,0) 34%, rgba(11,24,48,0.6) 56%, rgba(11,24,48,0.94) 80%, var(--nuit) 100%);
+}
+.f-paysage .voile, .f-x .voile { background:
+    linear-gradient(90deg, rgba(11,24,48,0.96) 0%, rgba(11,24,48,0.88) 34%, rgba(11,24,48,0.35) 62%, rgba(11,24,48,0) 80%),
+    linear-gradient(180deg, rgba(11,24,48,0.4) 0%, rgba(11,24,48,0) 22%); }
+
+/* ---------- cartouche (logo + nom) ---------- */
+.cartouche { position: absolute; top: var(--marge-haut); left: var(--marge); display: flex; align-items: center; gap: 22px; z-index: 3; }
+.cartouche img { height: 78px; width: auto; display: block; }
+.cartouche .mot { font-family: var(--marque); font-weight: 600; font-size: 21px; line-height: 1.25; letter-spacing: 0.2em; text-transform: uppercase; padding-left: 22px; border-left: 2px solid rgba(255,255,255,0.45); }
+.theme-clair .cartouche .mot { border-left-color: rgba(21,47,90,0.35); color: var(--marine); }
+.cartouche-droite { position: absolute; top: calc(var(--marge-haut) + 22px); right: var(--marge); z-index: 3;
+  font-family: var(--marque); font-weight: 600; font-size: 20px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--menthe); }
+.theme-clair .cartouche-droite { color: var(--marine-2); }
+
+/* ---------- bloc de texte principal ---------- */
+.bloc { position: absolute; left: var(--marge); right: var(--marge); bottom: var(--marge-bas); z-index: 3; display: flex; flex-direction: column; }
+.f-paysage .bloc, .f-x .bloc { right: auto; width: 1020px; }
+.f-x .bloc { width: 860px; }
+
+.etiquette { align-self: flex-start; background: var(--menthe); color: var(--nuit); font-family: var(--texte); font-weight: 700; font-size: 25px; letter-spacing: 0.14em; text-transform: uppercase; padding: 11px 20px 10px; border-radius: 4px; margin-bottom: 30px; }
+.surtitre { display: flex; align-items: center; gap: 18px; font-family: var(--marque); font-weight: 600; font-size: 24px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--menthe); margin-bottom: 26px; }
+.surtitre::before { content: ""; width: 64px; height: 4px; background: var(--menthe); flex: none; }
+.theme-clair .surtitre { color: var(--marine-2); }
+.theme-clair .surtitre::before { background: var(--marine-2); }
+
+.titre { font-family: var(--titre); font-weight: 700; font-size: 92px; line-height: 1.06; letter-spacing: -0.012em; text-wrap: balance; }
+.f-carre .titre { font-size: 80px; }
+.f-story .titre { font-size: 100px; }
+.f-paysage .titre { font-size: 96px; }
+.f-x .titre { font-size: 80px; }
+.theme-clair .titre { color: var(--marine); }
+
+.chapo { font-size: 32px; line-height: 1.38; color: var(--brume); margin-top: 28px; font-weight: 400; max-width: 900px; }
+.theme-clair .chapo { color: var(--encre-2); }
+
+.pied { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-top: 40px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,0.28);
+  font-family: var(--marque); font-weight: 500; font-size: 19px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--brume); }
+.theme-clair .pied { border-top-color: rgba(21,47,90,0.22); color: var(--encre-2); }
+
+/* ---------- interview ---------- */
+.m-interview .titre { font-size: 86px; }
+.m-interview.f-carre .titre { font-size: 74px; }
+.m-interview.f-story .titre { font-size: 94px; }
+.guillemet { color: var(--menthe); }
+.signature { margin-top: 30px; display: flex; flex-direction: column; gap: 4px; }
+.signature .nom { font-weight: 600; font-size: 36px; }
+.signature .fonction { font-size: 29px; color: var(--brume); }
+.theme-clair .signature .fonction { color: var(--encre-2); }
+
+/* ---------- vidéo ---------- */
+.lecture { position: absolute; z-index: 3; left: 50%; top: 40%; transform: translate(-50%, -50%); width: 168px; height: 168px; border-radius: 50%;
+  border: 3px solid rgba(255,255,255,0.9); background: rgba(11,24,48,0.35); backdrop-filter: blur(6px); display: grid; place-items: center; }
+.lecture::after { content: ""; margin-left: 12px; border-style: solid; border-width: 34px 0 34px 56px; border-color: transparent transparent transparent var(--menthe); }
+.f-paysage .lecture, .f-x .lecture { left: 74%; top: 50%; }
+.f-story .lecture { top: 38%; }
+.duree { font-family: var(--texte); font-weight: 600; font-size: 24px; letter-spacing: 0.08em; color: #fff; margin-left: 14px; }
+
+/* ---------- événement ---------- */
+.m-evenement .photo { bottom: auto; height: 50%; }
+.m-evenement.f-story .photo { height: 46%; }
+.m-evenement .voile { background: linear-gradient(180deg, rgba(11,24,48,0.6) 0%, rgba(11,24,48,0) 30%, rgba(11,24,48,0) 30%); }
+.m-evenement .photo-fondu { position: absolute; left: 0; right: 0; top: 0; height: 50%; z-index: 1; background: linear-gradient(180deg, rgba(11,24,48,0) 55%, var(--nuit) 100%); }
+.m-evenement.f-story .photo-fondu { height: 46%; }
+.m-evenement.f-paysage .photo, .m-evenement.f-x .photo { height: auto; top: 0; bottom: 0; left: 46%; }
+.m-evenement.f-paysage .photo-fondu, .m-evenement.f-x .photo-fondu { height: auto; top: 0; bottom: 0; left: 46%; width: 30%; background: linear-gradient(90deg, var(--nuit) 0%, rgba(11,24,48,0) 100%); }
+.m-evenement.f-paysage .bloc, .m-evenement.f-x .bloc { width: 760px; }
+.date-bloc { display: flex; align-items: stretch; gap: 0; margin-bottom: 34px; align-self: flex-start; }
+.date-bloc .jour { background: var(--menthe); color: var(--nuit); font-family: var(--titre); font-weight: 700; font-size: 92px; line-height: 1; padding: 18px 26px 14px; min-width: 150px; text-align: center; }
+.date-bloc .mois { border: 2px solid var(--menthe); border-left: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 26px; gap: 6px; }
+.date-bloc .mois b { font-family: var(--marque); font-weight: 700; font-size: 30px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--menthe); }
+.date-bloc .mois span { font-size: 24px; color: var(--brume); letter-spacing: 0.04em; }
+.m-evenement .titre { font-size: 78px; }
+.m-evenement.f-story .titre { font-size: 88px; }
+.m-evenement.f-carre .titre { font-size: 66px; }
+.infos { margin-top: 30px; display: grid; gap: 14px; font-size: 30px; color: #e4eaf6; }
+.infos div { display: flex; align-items: center; gap: 18px; }
+.infos div::before { content: ""; width: 12px; height: 12px; background: var(--menthe); transform: rotate(45deg); flex: none; }
+.appel { align-self: flex-start; margin-top: 36px; border: 2px solid var(--menthe); color: var(--menthe); font-weight: 600; font-size: 26px; letter-spacing: 0.12em; text-transform: uppercase; padding: 14px 26px; border-radius: 4px; }
+
+/* ---------- chiffre clé ---------- */
+.filigrane { position: absolute; z-index: 0; right: -18%; top: 50%; transform: translateY(-50%); width: 92%; opacity: 0.06; }
+.f-paysage .filigrane, .f-x .filigrane { width: 52%; right: -6%; }
+.chiffre { font-family: var(--titre); font-weight: 700; font-size: 300px; line-height: 0.95; color: var(--menthe); letter-spacing: -0.03em; white-space: nowrap; }
+.f-carre .chiffre { font-size: 250px; }
+.libelle { font-family: var(--titre); font-weight: 600; font-size: 58px; line-height: 1.12; margin-top: 26px; text-wrap: balance; }
+.m-chiffre .bloc { bottom: auto; top: 50%; transform: translateY(-46%); }
+.m-chiffre .pied { position: absolute; left: var(--marge); right: var(--marge); bottom: var(--marge-bas); margin: 0; z-index: 3; }
+
+/* ---------- annonce (nomination, bienvenue, recrutement) ---------- */
+.m-annonce { text-align: center; }
+.arche { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); top: 220px; width: 560px; height: 700px; }
+.arche .cadre { position: absolute; inset: 0; border-radius: 280px 280px 0 0; overflow: hidden; background: #dfe4ee; }
+.arche .cadre img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.arche::before { content: ""; position: absolute; inset: -18px -18px 18px 18px; border: 3px solid var(--menthe); border-radius: 298px 298px 0 0; z-index: -1; }
+.f-carre .arche { top: 190px; width: 380px; height: 460px; }
+.f-carre .arche .cadre { border-radius: 190px 190px 0 0; }
+.f-carre .arche::before { border-radius: 208px 208px 0 0; }
+.f-story .arche { top: 330px; width: 600px; height: 760px; }
+.f-story .arche .cadre { border-radius: 300px 300px 0 0; }
+.f-story .arche::before { border-radius: 318px 318px 0 0; }
+.m-annonce .bloc { align-items: center; }
+.m-annonce .surtitre { justify-content: center; }
+.m-annonce .surtitre::after { content: ""; width: 64px; height: 4px; background: currentColor; flex: none; }
+.m-annonce .titre { font-size: 82px; }
+.m-annonce.f-carre .titre { font-size: 64px; }
+.m-annonce .chapo { margin: 18px auto 0; font-size: 31px; }
+.m-annonce .pole { margin-top: 22px; font-family: var(--marque); font-weight: 600; font-size: 22px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--marine-2); }
+.m-annonce .pied { width: 100%; }
+.m-annonce.f-paysage .arche, .m-annonce.f-x .arche { left: auto; right: 160px; transform: none; top: 150px; width: 640px; height: 930px; }
+.m-annonce.f-paysage .bloc, .m-annonce.f-x .bloc { align-items: flex-start; text-align: left; bottom: 50%; transform: translateY(50%); }
+.m-annonce.f-paysage .surtitre::after, .m-annonce.f-x .surtitre::after { display: none; }
+.m-annonce.f-paysage .chapo, .m-annonce.f-x .chapo { margin-left: 0; }
+
+/* ---------- citation (texte seul) ---------- */
+.m-citation { background: var(--marine); }
+.m-citation .grand-guillemet { position: absolute; z-index: 1; left: calc(var(--marge) - 10px); top: calc(var(--marge-haut) + 70px); font-family: var(--titre); font-weight: 700; font-size: 340px; line-height: 1; color: var(--menthe); opacity: 0.9; }
+.m-citation .titre { font-style: italic; font-weight: 500; font-size: 84px; line-height: 1.16; }
+.m-citation .bloc { bottom: auto; top: calc(var(--marge-haut) + 420px); }
+.f-carre.m-citation .bloc { top: calc(var(--marge-haut) + 330px); }
+.f-carre.m-citation .grand-guillemet { font-size: 260px; }
+.f-story.m-citation .bloc { top: calc(var(--marge-haut) + 560px); }
+.f-story.m-citation .grand-guillemet { top: calc(var(--marge-haut) + 150px); }
+.f-paysage.m-citation .bloc, .f-x.m-citation .bloc { left: 420px; right: var(--marge); top: 50%; transform: translateY(-50%); }
+.f-paysage.m-citation .grand-guillemet, .f-x.m-citation .grand-guillemet { top: 50%; transform: translateY(-50%); left: 120px; font-size: 460px; }
+.m-citation .pied { position: absolute; left: var(--marge); right: var(--marge); bottom: var(--marge-bas); margin: 0; z-index: 3; }
+
+/* ---------- carrousel : page de liste et page de fin ---------- */
+.m-liste .bloc { top: calc(var(--marge-haut) + 150px); bottom: var(--marge-bas); }
+.m-liste .titre { font-size: 80px; }
+.points { list-style: none; margin-top: 64px; display: grid; gap: 52px; counter-reset: p; }
+.points li { display: grid; grid-template-columns: 110px 1fr; align-items: baseline; font-size: 38px; line-height: 1.38; color: var(--encre); counter-increment: p; }
+.points li::before { content: counter(p, decimal-leading-zero); font-family: var(--titre); font-weight: 700; font-size: 60px; color: var(--marine-2); line-height: 1; }
+.points li b { font-weight: 600; color: var(--marine); }
+.m-liste .pied { margin-top: auto; }
+.pagination { font-family: var(--marque); font-weight: 600; font-size: 22px; letter-spacing: 0.2em; color: var(--marine-2); }
+
+.m-fin { text-align: center; }
+.m-fin .logo-central { position: absolute; z-index: 2; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 380px; }
+.f-carre.m-fin .logo-central { width: 300px; }
+.f-paysage.m-fin .logo-central, .f-x.m-fin .logo-central { width: 300px; top: 38%; }
+.m-fin .bloc { align-items: center; }
+.m-fin .titre { font-size: 64px; }
+.m-fin .chapo { margin: 20px auto 0; }
+
+/* ---------- bandeau vidéo (fond transparent, à poser dans CapCut) ---------- */
+.m-bandeau { background: transparent; }
+.tiers { position: absolute; left: 110px; bottom: 120px; display: flex; align-items: stretch; z-index: 3; }
+.f-story .tiers { left: 70px; bottom: 420px; }
+.tiers .barre { width: 10px; background: var(--menthe); }
+.tiers .contenu { background: rgba(11,24,48,0.92); padding: 24px 40px 24px 32px; display: flex; flex-direction: column; gap: 6px; }
+.tiers .nom { font-family: var(--titre); font-weight: 700; font-size: 50px; line-height: 1.1; }
+.tiers .fonction { font-size: 28px; color: var(--brume); }
+.tiers .marque { font-family: var(--marque); font-weight: 600; font-size: 18px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--menthe); margin-top: 8px; }
+
+/* ---------- bannière LinkedIn (1584 × 396) ---------- */
+.m-banniere .photo { left: 50%; }
+.m-banniere .voile { background: linear-gradient(90deg, var(--nuit) 0%, var(--nuit) 50%, rgba(11,24,48,0.55) 64%, rgba(11,24,48,0.1) 100%); }
+/* Le logo de la page recouvre déjà le coin bas gauche : pas de cartouche, le texte reste au centre gauche. */
+.m-banniere .bloc { left: 360px; right: 640px; top: 50%; bottom: auto; transform: translateY(-50%); }
+.m-banniere .titre { font-size: 50px; line-height: 1.1; }
+.m-banniere .surtitre { font-size: 18px; margin-bottom: 16px; }
+.m-banniere .surtitre::before { width: 40px; height: 3px; }
+.m-banniere .filigrane { width: 300px; left: 40px; right: auto; opacity: 0.08; }
