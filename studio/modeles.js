@@ -12,6 +12,7 @@
     paysage:  { l: 1920, h: 1080, usage: "Miniature vidéo YouTube et LinkedIn, écran, présentation (16:9)" },
     x:        { l: 1600, h: 900,  usage: "X / Twitter, aperçu de lien (16:9)" },
     banniere: { l: 1584, h: 396,  usage: "Bannière de profil ou de page LinkedIn" },
+    a4:       { l: 1240, h: 1754, usage: "Couverture de document A4 : rapport, brochure, support de cours (PDF, 150 dpi)" },
   };
 
   // Formats acceptés par chaque modèle (le premier est celui par défaut).
@@ -27,7 +28,9 @@
     fin:       { formats: ["post", "carre", "story", "paysage", "x"], photo: false, role: "Dernière page de carrousel ou écran de fin de vidéo" },
     bandeau:   { formats: ["paysage", "story"],                      photo: false, role: "Bandeau nom et fonction, fond transparent, à poser sur une vidéo" },
     banniere:  { formats: ["banniere"],                              photo: true,  role: "Bannière LinkedIn" },
+    couverture:{ formats: ["a4", "post"],                             photo: true,  role: "Couverture de publication (rapport, brochure, cours) : styles bande, uni, encart, photo" },
   };
+  const STYLES_COUV = ["bande", "uni", "encart", "photo"];
 
   const MOIS_LONGS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
@@ -53,7 +56,9 @@
     const format = v.format || def.formats[0];
     if (!def.formats.includes(format)) throw new Error(`Le modèle ${modele} n'existe pas en format ${format}. Formats : ${def.formats.join(", ")}`);
     const f = FORMATS[format];
-    const clair = v.theme ? v.theme === "clair" : ["annonce", "liste"].includes(modele);
+    const styleCouv = modele === "couverture" ? (v.style || "bande") : "";
+    if (styleCouv && !STYLES_COUV.includes(styleCouv)) throw new Error(`Style de couverture inconnu : ${styleCouv}. Styles : ${STYLES_COUV.join(", ")}`);
+    const clair = v.theme ? v.theme === "clair" : ["annonce", "liste"].includes(modele) || styleCouv === "encart";
     const t = (k) => esc(typo(v[k]));
     const logoBlanc = `${base}logos/af-blanc.png`, logoMarine = `${base}logos/af-marine.png`;
 
@@ -200,9 +205,30 @@
         corps = photo(v.photo, v.photo_position) + `<div class="voile"></div>
           <div class="bloc">${meta(cat || "Audencia Finance", v.info)}<h1 class="titre capitales" data-fit data-lignes="2">${t("titre")}</h1>${trait}</div>`;
         break;
+
+      // Couverture de publication, à la manière des rapports des fonds d'investissement
+      case "couverture": {
+        const collection = v.collection ? `<div class="collection">${t("collection")}</div>` : "";
+        const sous = v.sous_titre ? `<p class="sous-titre" data-fit data-lignes="2">${t("sous_titre")}</p>` : "";
+        const date = v.date ? `<div class="date-couv">${t("date")}</div>` : "";
+        const marqueBas = (sombre) => `<div class="marque-bas"><img src="${sombre ? logoBlanc : logoMarine}" alt=""><span>Audencia Finance</span></div>`;
+        const titre = (n) => `<h1 class="${titreCls}" data-fit data-lignes="${lignes(n)}">${t("titre")}</h1>`;
+        if (styleCouv === "uni") {
+          corps = `<div class="bloc">${titre(3)}${sous}${date}${trait}</div>${marqueBas(true)}`;
+        } else if (styleCouv === "photo") {
+          corps = photo(v.photo, v.photo_position) + `<div class="voile-plein"></div>
+            <div class="bloc">${v.capitales === false ? titre(3) : `<h1 class="titre capitales" data-fit data-lignes="${lignes(3)}">${t("titre")}</h1>`}${collection}${sous}</div>${marqueBas(true)}`;
+        } else {
+          // bande (fond marine, photo en bas) et encart (fond clair, photo en encart, liseré à droite)
+          corps = cartouche() + (v.collection ? `<div class="cartouche-droite">${t("collection")}</div>` : "") + `
+            <div class="bloc">${titre(styleCouv === "encart" ? 3 : 3)}${sous}${date}${trait}</div>
+            ${v.photo ? `<div class="encart-photo">${photo(v.photo, v.photo_position)}</div>` : ""}`;
+        }
+        break;
+      }
     }
 
-    const classes = `visuel m-${modele} f-${format}${clair ? " theme-clair" : ""}`;
+    const classes = `visuel m-${modele} f-${format}${styleCouv ? " couv-" + styleCouv : ""}${clair ? " theme-clair" : ""}`;
     return { html: `<div class="${classes}" style="width:${f.l}px;height:${f.h}px">${corps}</div>`, largeur: f.l, hauteur: f.h, format, modele };
   }
 
@@ -241,7 +267,7 @@
     return alertes;
   }
 
-  const api = { FORMATS, MODELES, rendre, ajuster };
+  const api = { FORMATS, MODELES, STYLES_COUV, rendre, ajuster };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else racine.AFStudio = api;
 })(typeof window !== "undefined" ? window : globalThis);

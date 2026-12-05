@@ -20,7 +20,7 @@ Le style s'inspire de la sobriété des fonds d'investissement (Ardian en tête)
 | Police | **Jost**, et elle seule. Gratuite (Google Fonts), dessinée d'après Futura |
 | Titres | Jost Light (300), 76 à 96 px sur un post, interligne 1,1. Phrases courtes d'affiche (bannière, page de fin) en capitales espacées de 0,07 em |
 | Trait d'accent | 150 × 7 px en glacier, 34 px sous le titre : la signature de chaque visuel |
-| Métadonnées | Au-dessus du titre, en capitales Jost Medium espacées de 0,14 em : `CATÉGORIE │ PRÉCISION`, la catégorie en glacier |
+| Métadonnées | Au-dessus du titre, en capitales Jost Medium espacées de 0,14 em : `CATÉGORIE │ PRÉCISION`, la catégorie en glacier, la précision en gris-bleu (ardoise `#9BA9C7`) |
 | Liens et boutons | « LIRE L'ANALYSE → » en capitales glacier ; bouton blanc rectangulaire à liseré marine vif à gauche, avec flèche |
 | Étiquettes | Mots-clés encadrés d'un filet blanc fin (`#Corporate`, `#Market`) |
 | Filigrane | Un grand mot en capitales, presque transparent, derrière un chiffre clé |
@@ -44,6 +44,7 @@ Le style s'inspire de la sobriété des fonds d'investissement (Ardian en tête)
 | `fin` | Dernière page de carrousel, écran de fin de vidéo | post, carre, story, paysage, x |
 | `bandeau` | Nom et fonction sur fond transparent, à poser sur une vidéo | paysage, story |
 | `banniere` | Bannière LinkedIn | banniere |
+| `couverture` | Couverture de publication : rapport, brochure, guide, support de cours. Quatre styles : `bande` (fond marine, filet glacier en haut, photo sur la moitié basse), `uni` (fond marine, marque en bas), `encart` (fond ivoire, photo en encart, liseré marine vif à droite), `photo` (plein cadre, titre en capitales) | a4, post |
 
 | Format | Taille (px) | Où |
 |---|---|---|
@@ -53,6 +54,7 @@ Le style s'inspire de la sobriété des fonds d'investissement (Ardian en tête)
 | `paysage` | 1920 × 1080 | Miniature YouTube ou LinkedIn, vidéo, écran |
 | `x` | 1600 × 900 | X / Twitter, aperçu de lien |
 | `banniere` | 1584 × 396 | Bannière LinkedIn |
+| `a4` | 1240 × 1754 | Couverture de document A4 (PDF, 150 dpi) : à placer en première page du PDF |
 
 Un carrousel LinkedIn ou Instagram s'enchaîne ainsi : page 1 en `article` (avec « Faites défiler » en `appel`), pages intérieures en `liste`, dernière page en `fin`. Pour LinkedIn, assembler les images en un PDF avant de publier.
 
@@ -73,6 +75,7 @@ Communs : `fichier` (nom du fichier produit), `modele`, `format` ou `formats` (l
 | `fin` | `titre`, `chapo`, `etiquettes` |
 | `bandeau` | `nom`, `fonction` |
 | `banniere` | `titre`, `photo` |
+| `couverture` | `style` (`bande`, `uni`, `encart`, `photo`), `titre`, `sous_titre` (en italique), `collection` (en haut à droite, par ex. « Rapport annuel 2026 », « Cours Corporate · 03 »), `date` (texte libre, par ex. « Juin 2026 »), `photo` |
 
 Longueurs conseillées : titre de 40 à 70 caractères, chapô de 80 à 130, citation de 60 à 110. Au-delà, le générateur réduit la taille du texte, puis signale le visuel s'il ne tient toujours pas.
 

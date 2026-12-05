@@ -13,6 +13,7 @@
   --glacier: #d6ebfe;     /* accent unique : trait, catégorie, flèches, lecture */
   --ivoire: #f6f3ec;      /* fond clair */
   --brume: #c5d0e6;       /* texte secondaire sur fond sombre */
+  --ardoise: #9ba9c7;     /* gris-bleu : précision des métadonnées, après la barre */
   --encre: #14264a;       /* texte sur fond clair */
   --encre-2: #4a5878;
   --police: "Jost", "Futura", "Century Gothic", sans-serif;
@@ -62,7 +63,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; 
 .f-x .bloc { width: 860px; }
 
 /* Métadonnées : CATÉGORIE | précision, en petites capitales */
-.meta { display: flex; flex-wrap: wrap; align-items: center; font-weight: 500; font-size: 22px; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 26px; color: #fff; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; font-weight: 500; font-size: 22px; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 26px; color: var(--ardoise); }
 .meta .cat { color: var(--glacier); }
 .meta .sep { width: 1.5px; height: 22px; background: currentColor; opacity: 0.55; margin: 0 18px; }
 .theme-clair .meta { color: var(--encre-2); }
@@ -218,3 +219,44 @@ body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; 
 .m-banniere .titre { font-size: 40px; line-height: 1.2; }
 .m-banniere .meta { font-size: 16px; margin-bottom: 18px; }
 .m-banniere .trait { width: 90px; height: 5px; margin-top: 22px; }
+
+/* ---------- couverture de publication (rapport, brochure, cours) ----------
+   Quatre styles, à la manière des rapports des fonds d'investissement :
+   bande (fond marine, filet glacier en haut, photo sur la moitié basse), uni (fond marine, marque en bas),
+   encart (fond ivoire, photo en encart, liseré marine vif sur le bord droit), photo (plein cadre, titre en capitales). */
+.f-a4 { --marge: 110px; --marge-haut: 104px; --marge-bas: 100px; }
+.m-couverture .bloc { bottom: auto; top: 22%; }
+.m-couverture .titre { font-size: 96px; line-height: 1.08; max-width: 980px; }
+.f-post.m-couverture .titre { font-size: 82px; }
+.sous-titre { font-weight: 300; font-style: italic; font-size: 40px; line-height: 1.3; color: var(--brume); margin-top: 26px; }
+.f-post .sous-titre { font-size: 34px; }
+.theme-clair .sous-titre { color: var(--encre-2); }
+.date-couv { font-weight: 500; font-size: 20px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ardoise); margin-top: 30px; }
+.theme-clair .date-couv { color: var(--encre-2); }
+.marque-bas { position: absolute; left: 0; right: 0; bottom: var(--marge-bas); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.marque-bas img { height: 72px; width: auto; display: block; }
+.marque-bas span { font-size: 21px; letter-spacing: 0.32em; padding-left: 0.32em; text-transform: uppercase; white-space: nowrap; }
+.encart-photo { position: absolute; z-index: 2; overflow: hidden; }
+
+.couv-bande { background: var(--marine); }
+.couv-bande::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 16px; background: var(--glacier); z-index: 4; }
+.couv-bande .encart-photo { left: 0; right: 0; bottom: 0; height: 46%; }
+
+.couv-uni { background: var(--marine); }
+.couv-uni .bloc { top: 34%; }
+
+.couv-encart { background: var(--ivoire); }
+.couv-encart::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 22px; background: var(--marine-2); z-index: 4; }
+.couv-encart .bloc { top: calc(var(--marge-haut) + 170px); right: calc(var(--marge) + 22px); }
+.couv-encart .titre { font-size: 80px; }
+.f-post.couv-encart .titre { font-size: 70px; }
+.couv-encart .cartouche-droite { right: calc(var(--marge) + 22px); }
+.couv-encart .encart-photo { left: 30%; right: calc(var(--marge) + 22px); top: 47%; bottom: var(--marge-bas); }
+.couv-encart .photo::after { opacity: 0.06; }
+
+.couv-photo .voile-plein { position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(180deg, rgba(11,24,48,0.5) 0%, rgba(11,24,48,0.62) 40%, rgba(11,24,48,0.85) 100%); }
+.couv-photo .bloc { top: 50%; transform: translateY(-62%); align-items: center; text-align: center; }
+.couv-photo .titre { margin: 0 auto; }
+.collection { font-weight: 500; font-size: 22px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--glacier); margin-top: 44px; }
+.couv-photo .sous-titre { margin-top: 20px; }

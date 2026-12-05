@@ -12,8 +12,11 @@
   --surface: #ffffff;
   --trait: #e3e7ee;
   --menthe: #7fe3b4;
+  --glacier: #d6ebfe;       /* accent des couvertures de publication (charte des réseaux) */
+  --ivoire: #f6f3ec;
   --police: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
   --police-marque: "Cinzel", "Times New Roman", serif;
+  --police-pub: "Jost", "Futura", "Century Gothic", sans-serif;   /* couvertures de publication */
   --rayon: 14px;
   --ombre: 0 1px 2px rgba(16, 24, 40, 0.04);
 }
@@ -483,32 +486,55 @@ tr.inactif { opacity: 0.55; }
 .cours-fil-nb { font-size: 13.5px; color: var(--encre-3); }
 .cours-filieres button[aria-selected="true"] .cours-fil-nb { color: #c9d4ea; }
 .cours-intro { color: var(--encre-2); margin: 0 0 18px; }
-.cours-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 22px; }
+.cours-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px; }
 .cours-carte {
   background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 18px 18px 20px;
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.06); display: flex; flex-direction: column; gap: 16px;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 .cours-carte:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(16, 24, 40, 0.05), 0 14px 32px rgba(16, 24, 40, 0.1); }
-.cours-visuel { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--marine); }
-.cours-couverture {
-  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left; padding: 16px 18px; color: #fff;
-  background:
-    linear-gradient(180deg, rgba(10, 22, 48, 0.15) 0%, rgba(10, 22, 48, 0.25) 45%, rgba(10, 22, 48, 0.85) 100%),
-    url("cours-couverture.jpg") var(--cadrage, 50%) center / cover no-repeat, var(--marine);
-  transition: transform 0.35s ease;
-}
-.cours-visuel:hover .cours-couverture { transform: scale(1.03); }
-/* Market : photo de salle des marchés, cadrée sur le haut (écrans de cotations et trader) */
-.cours-couverture.couv-market {
-  background:
-    linear-gradient(180deg, rgba(10, 22, 48, 0.15) 0%, rgba(10, 22, 48, 0.25) 45%, rgba(10, 22, 48, 0.85) 100%),
-    url("cours-couverture-market.jpg") var(--cadrage, 50%) 30% / cover no-repeat, var(--marine);
-}
-.cours-couv-fil { align-self: flex-end; font-family: var(--police-marque); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #fff; background: rgba(10, 22, 48, 0.55); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 99px; padding: 3px 10px; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
-.cours-couv-num { font-family: var(--police-marque); font-size: 64px; font-weight: 500; line-height: 0.9; letter-spacing: 0.02em; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45); }
-.cours-couv-num::after { content: ""; display: block; width: 42px; height: 3px; border-radius: 3px; background: var(--menthe); margin-top: 10px; }
-.cours-pdf { position: absolute; top: 10px; left: 10px; z-index: 1; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--marine); background: rgba(255, 255, 255, 0.92); border-radius: 6px; padding: 2px 7px; }
+/* Couverture de publication (format portrait, à la manière des rapports des fonds d'investissement).
+   Les tailles suivent la largeur de la couverture (unités cqw). Police Jost, accent glacier. */
+.cours-visuel { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: 3px; overflow: hidden; cursor: pointer; background: var(--marine);
+  container-type: inline-size; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 10px 26px rgba(16, 24, 40, 0.16); }
+.pub-couv { position: absolute; inset: 0; display: block; text-align: left; color: #fff; font-family: var(--police-pub); font-weight: 400; transition: transform 0.35s ease; }
+.cours-visuel:hover .pub-couv { transform: scale(1.02); }
+.pub-couv::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0, rgba(0, 0, 0, 0) 3.5%); }
+.pub-haut { position: absolute; z-index: 3; top: 7cqw; left: 7cqw; right: 7cqw; display: flex; justify-content: space-between; align-items: center; gap: 3cqw; }
+.pub-marque { display: flex; align-items: center; gap: 2.4cqw; font-size: 3.3cqw; letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap; }
+.pub-marque img { height: 7cqw; width: auto; display: block; }
+.pub-haut .pub-marque img { display: none; }   /* en haut, le nom seul, comme sur les rapports ; l'emblème est en bas des couvertures photo */
+.pub-coll { font-size: 3cqw; overflow: hidden; text-overflow: ellipsis; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; white-space: nowrap; opacity: 0.85; }
+.pub-bloc { position: absolute; z-index: 3; left: 7cqw; right: 9cqw; top: 23%; display: flex; flex-direction: column; }
+.pub-titre { font-weight: 300; font-size: 8.6cqw; line-height: 1.12; letter-spacing: 0.005em; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; text-wrap: balance; }
+.pub-trait { width: 13cqw; height: 0.7cqw; background: var(--glacier); margin-top: 4.5cqw; }
+.pub-photo { position: absolute; z-index: 2; background: url("cours-couverture.jpg") center / cover no-repeat, var(--marine); }
+.couv-market .pub-photo { background-image: url("cours-couverture-market.jpg"); background-position: 50% 30%; }
+.pub-photo::after { content: ""; position: absolute; inset: 0; background: var(--marine); mix-blend-mode: multiply; opacity: 0.16; }
+
+/* bande : fond marine, filet glacier en haut, photo sur la moitié basse */
+.pub-bande { background: var(--marine); }
+.pub-bande::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1.4cqw; background: var(--glacier); z-index: 4; }
+.pub-bande .pub-photo { left: 0; right: 0; bottom: 0; height: 44%; }
+
+/* encart : fond ivoire, photo en encart, liseré marine vif sur le bord droit */
+.pub-encart { background: var(--ivoire); color: var(--marine); }
+.pub-encart::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 2.2cqw; background: var(--marine-2); z-index: 4; }
+.pub-encart .pub-coll { color: var(--encre-2); opacity: 1; }
+.pub-encart .pub-bloc { top: 19%; }
+.pub-encart .pub-titre { font-size: 7.6cqw; }
+.pub-encart .pub-trait { background: var(--marine-2); }
+.pub-encart .pub-photo { left: 30%; right: 9cqw; top: 50%; bottom: 7cqw; }
+
+/* photo : plein cadre, titre centré en capitales, marque en bas */
+.pub-photo-pleine .pub-photo { inset: 0; }
+.pub-voile { position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, rgba(11, 24, 48, 0.5) 0%, rgba(11, 24, 48, 0.62) 40%, rgba(11, 24, 48, 0.86) 100%); }
+.pub-centre { position: absolute; z-index: 3; left: 8cqw; right: 8cqw; top: 46%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pub-photo-pleine .pub-titre { font-size: 6.8cqw; text-transform: uppercase; letter-spacing: 0.07em; line-height: 1.16; -webkit-line-clamp: 4; }
+.pub-centre .pub-coll { margin-top: 5cqw; color: var(--glacier); opacity: 1; }
+.pub-bas { position: absolute; z-index: 3; left: 0; right: 0; bottom: 7cqw; display: flex; justify-content: center; }
+.pub-bas .pub-marque { flex-direction: column; gap: 2cqw; padding-left: 0.3em; }
+.pub-bas .pub-marque img { height: 7.4cqw; }
 .cours-corps { display: flex; flex-direction: column; gap: 6px; flex: 1; padding: 0 4px; }
 .cours-num { font-family: var(--police-marque); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--marine-2); }
 .cours-num::after { content: ""; display: block; width: 30px; height: 2px; border-radius: 2px; background: var(--menthe); margin-top: 7px; }

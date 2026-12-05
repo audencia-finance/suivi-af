@@ -160,6 +160,48 @@
       "titre": "L'association finance d'Audencia",
       "etiquette": "Audencia Finance",
       "info": "Nantes"
+    },
+    {
+      "fichier": "couverture-rapport",
+      "modele": "couverture",
+      "style": "bande",
+      "formats": [
+        "a4",
+        "post"
+      ],
+      "photo": "photos/cotations.jpg",
+      "collection": "Rapport annuel 2026",
+      "titre": "Une année au cœur des marchés",
+      "sous_titre": "Bilan des pôles Corporate et Market",
+      "date": "Juin 2026"
+    },
+    {
+      "fichier": "couverture-cours",
+      "modele": "couverture",
+      "style": "encart",
+      "format": "a4",
+      "photo": "photos/conference-public.jpg",
+      "collection": "Cours Corporate · 03",
+      "titre": "Valoriser une entreprise par les multiples",
+      "date": "Pôle Corporate"
+    },
+    {
+      "fichier": "couverture-brochure",
+      "modele": "couverture",
+      "style": "uni",
+      "format": "a4",
+      "titre": "Audencia Finance",
+      "sous_titre": "Brochure de l'association",
+      "date": "Septembre 2026"
+    },
+    {
+      "fichier": "couverture-guide",
+      "modele": "couverture",
+      "style": "photo",
+      "format": "a4",
+      "photo": "photos/analyse-graphiques.jpg",
+      "titre": "Les métiers de la finance",
+      "collection": "Guide 2026-2027"
     }
   ]
 }
