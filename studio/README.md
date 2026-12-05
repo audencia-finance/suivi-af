@@ -112,9 +112,12 @@ Documentation autres/
      Audit et Transaction Services/ Big Four, Eight Advisory, Mazars…
      Entreprises/                   LVMH, Airbus, TotalEnergies…
   Photos illustration (Humain)/     portraits de dirigeants pour illustrer les publications
+  Photos illustrations batiment, extérieur, intérieur, autres.../  bâtiments, bureaux, salles, scènes d'affaires
   Visuels terminés/                 visuels prêts à publier, un sous-dossier par publication
                                     (par ex. « 2027-01-14 Conférence banques centrales »)
 ```
+
+Les dossiers de photos d'illustration s'enrichissent au fil du temps. Ils servent de réserve : la photo d'un visuel, d'une couverture ou d'une page du Desk est choisie par une personne, qui vérifie qu'elle correspond au sujet. Rien n'est attribué automatiquement.
 
 Règles de dépôt : photos en pleine résolution (au moins 1600 px sur le petit côté, jamais une capture d'écran ni une photo passée par WhatsApp), et pour chaque photo d'une personne, l'accord de la personne ou une photo libre de droits. Une citation attribuée à une personne réelle doit être exacte et sourcée.
 
