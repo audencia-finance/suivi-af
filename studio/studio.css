@@ -260,3 +260,27 @@ body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; 
 .couv-photo .titre { margin: 0 auto; }
 .collection { font-weight: 500; font-size: 22px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--glacier); margin-top: 44px; }
 .couv-photo .sous-titre { margin-top: 20px; }
+
+/* ---------- rubrique : illustration au trait + cartouche de titre ---------- */
+.m-rubrique { background: #fff; }
+.m-rubrique.illu-sombre { background: var(--nuit); }
+.m-rubrique .illustration { position: absolute; top: 0; left: 0; right: 0; }
+.m-rubrique .illustration svg { display: block; width: 100%; height: 100%; }
+.cartouche-titre { position: absolute; left: var(--marge); bottom: 0; z-index: 3; max-width: 72%; box-sizing: border-box;
+  background: var(--nuit); color: #fff; padding: 64px 88px 70px 80px; display: flex; flex-direction: column; }
+.cartouche-titre .titre { text-wrap: wrap; font-weight: 300; font-size: 68px; letter-spacing: 0.14em; line-height: 1.2; text-transform: uppercase; color: #fff; }
+.cartouche-titre .meta { margin-bottom: 26px; }
+.illu-sombre .cartouche-titre { background: var(--ivoire); }
+.illu-sombre .cartouche-titre .titre { color: var(--marine); }
+.illu-sombre .cartouche-titre .meta { color: var(--encre-2); }
+.illu-sombre .cartouche-titre .meta .cat { color: var(--marine-2); }
+.f-x .cartouche-titre { max-width: 72%; padding: 54px 72px 58px 68px; }
+.f-x .cartouche-titre .titre { font-size: 58px; }
+.f-banniere .cartouche-titre { left: 360px; max-width: 46%; padding: 26px 44px 28px 40px; }
+.f-banniere .cartouche-titre .titre { font-size: 34px; letter-spacing: 0.16em; }
+.f-banniere .cartouche-titre .meta { font-size: 14px; margin-bottom: 12px; }
+.f-post .cartouche-titre, .f-carre .cartouche-titre, .f-story .cartouche-titre, .f-a4 .cartouche-titre { max-width: calc(100% - 2 * var(--marge)); padding: 60px 70px 66px 64px; }
+.f-post .cartouche-titre .titre, .f-carre .cartouche-titre .titre { font-size: 64px; }
+.f-story .cartouche-titre { bottom: 330px; }
+.f-story .cartouche-titre .titre { font-size: 72px; }
+.f-a4 .cartouche-titre .titre { font-size: 76px; }

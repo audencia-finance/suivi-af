@@ -202,6 +202,47 @@
       "photo": "photos/analyse-graphiques.jpg",
       "titre": "Les métiers de la finance",
       "collection": "Guide 2026-2027"
+    },
+    {
+      "fichier": "rubrique-marches",
+      "modele": "rubrique",
+      "formats": [
+        "paysage",
+        "post"
+      ],
+      "titre": "Marchés & entreprises",
+      "illustration": {
+        "scene": "ville",
+        "graine": 3
+      }
+    },
+    {
+      "fichier": "rubrique-analyse",
+      "modele": "rubrique",
+      "formats": [
+        "carre"
+      ],
+      "etiquette": "Analyse",
+      "info": "Décembre 2026",
+      "titre": "Revue des marchés",
+      "illustration": {
+        "scene": "bourse",
+        "graine": 7,
+        "personnes": "aucune"
+      }
+    },
+    {
+      "fichier": "rubrique-carrieres",
+      "modele": "rubrique",
+      "formats": [
+        "banniere"
+      ],
+      "titre": "Carrières",
+      "illustration": {
+        "scene": "reunion",
+        "graine": 11,
+        "variante": "sombre"
+      }
     }
   ]
 }

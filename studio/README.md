@@ -45,6 +45,7 @@ Le style s'inspire de la sobriété des fonds d'investissement (Ardian en tête)
 | `bandeau` | Nom et fonction sur fond transparent, à poser sur une vidéo | paysage, story |
 | `banniere` | Bannière LinkedIn | banniere |
 | `couverture` | Couverture de publication : rapport, brochure, guide, support de cours. Quatre styles : `bande` (fond marine, filet glacier en haut, photo sur la moitié basse), `uni` (fond marine, marque en bas), `encart` (fond ivoire, photo en encart, liseré marine vif à droite), `photo` (plein cadre, titre en capitales) | a4, post |
+| `rubrique` | Illustration au trait plein cadre et titre en capitales dans un cartouche nuit posé en bas à gauche : en-tête de rubrique, thème, page du site, bannière | paysage, x, banniere, post, carre, story, a4 |
 
 | Format | Taille (px) | Où |
 |---|---|---|
@@ -75,6 +76,7 @@ Communs : `fichier` (nom du fichier produit), `modele`, `format` ou `formats` (l
 | `fin` | `titre`, `chapo`, `etiquettes` |
 | `bandeau` | `nom`, `fonction` |
 | `banniere` | `titre`, `photo` |
+| `rubrique` | `titre` (court : un mot ou deux, en capitales), `etiquette` et `info` (facultatifs, au-dessus du titre), `illustration` : `{ "scene": "ville", "graine": 3 }`, plus au besoin `variante`, `personnes`, `nombre` (voir « Illustrations au trait ») |
 | `couverture` | `style` (`bande`, `uni`, `encart`, `photo`), `titre`, `sous_titre` (en italique), `collection` (en haut à droite, par ex. « Rapport annuel 2026 », « Cours Corporate · 03 »), `date` (texte libre, par ex. « Juin 2026 »), `photo` |
 
 Longueurs conseillées : titre de 40 à 70 caractères, chapô de 80 à 130, citation de 60 à 110. Au-delà, le générateur réduit la taille du texte, puis signale le visuel s'il ne tient toujours pas.
@@ -96,6 +98,34 @@ node studio/generer.js studio/exemples/demo.json --planche
 Les images arrivent dans le dossier `sortie` indiqué dans le JSON, avec une planche contact (`planche.png`) pour tout relire d'un coup. Une ligne `⚠` signale un texte trop long ou qui touche le logo. Ajouter `"type": "jpg"` dans le JSON pour des fichiers plus légers.
 
 `exemples/demo.json` contient un exemple de chaque modèle : le copier et le modifier est le plus simple. Les textes, noms et portraits de la démonstration sont fictifs (photos libres de droits Pexels).
+
+## Illustrations au trait
+
+Pour les rubriques, les pages du site et les visuels sans photo, le Studio dessine des illustrations au trait : tours de bureaux faites de tirets, arbres en festons, personnages dessinés d'un trait continu, petits points d'accent. Le dessin est vectoriel et fait par le code (`illustrations.js`) : aucune image n'est générée par une IA, et les couleurs sont toujours celles de la charte.
+
+| Élément | Règle |
+|---|---|
+| Traits | Marine vif `#1F4488` (trait principal) et ardoise `#9BA9C7` (trait secondaire), bouts arrondis, légèrement tremblés comme à la main |
+| Points d'accent | Marine `#152F5A`, dans les rangées de fenêtres, les feuillages et les vêtements |
+| Fond | Blanc, ivoire (`variante: "ivoire"`) ou nuit (`variante: "sombre"` : traits glacier, points blancs, cartouche ivoire) |
+| Cartouche | Fond nuit, titre Jost Light en capitales espacées de 0,14 em, collé au bas du visuel, sa largeur suit le titre |
+
+| Scène | Contenu |
+|---|---|
+| `ville` | Quartier d'affaires : tours, arbres, passants |
+| `campus` | École : grand bâtiment à baies et entrée en arc, arbres, étudiants |
+| `bourse` | Tours et courbe de cours qui monte (souvent sans personnages : `"personnes": "aucune"`) |
+| `reunion` | Groupe de personnages au premier plan devant les tours |
+
+Options : `graine` (un nombre : la même graine redonne exactement le même dessin, une autre graine donne une autre ville), `personnes` (`droite` par défaut, `gauche`, `centre`, `aucune`), `nombre` (de personnages), `variante`.
+
+Pour choisir, générer une série de graines et garder celle qui convient au sujet :
+
+```bash
+node studio/illustrer.js --scene ville --serie 8 --format paysage
+```
+
+La commande écrit chaque illustration seule (sans texte) en PNG et en SVG, et une planche de choix. Les SVG se redimensionnent sans perte (site, impression). Pour une taille libre : `--taille 2400x900`.
 
 ## Organisation du Google Drive
 

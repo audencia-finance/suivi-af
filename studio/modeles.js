@@ -29,8 +29,11 @@
     bandeau:   { formats: ["paysage", "story"],                      photo: false, role: "Bandeau nom et fonction, fond transparent, à poser sur une vidéo" },
     banniere:  { formats: ["banniere"],                              photo: true,  role: "Bannière LinkedIn" },
     couverture:{ formats: ["a4", "post"],                             photo: true,  role: "Couverture de publication (rapport, brochure, cours) : styles bande, uni, encart, photo" },
+    rubrique:  { formats: ["paysage", "x", "banniere", "post", "carre", "story", "a4"], photo: false, role: "Illustration au trait et cartouche de titre : rubrique, thème, en-tête de page" },
   };
   const STYLES_COUV = ["bande", "uni", "encart", "photo"];
+  // Illustrations au trait (illustrations.js), chargées seulement quand un visuel en demande une.
+  const illustrations = () => (typeof module !== "undefined" && module.exports) ? require("./illustrations.js") : racine.AFIllustrations;
 
   const MOIS_LONGS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
@@ -206,6 +209,18 @@
           <div class="bloc">${meta(cat || "Audencia Finance", v.info)}<h1 class="titre capitales" data-fit data-lignes="2">${t("titre")}</h1>${trait}</div>`;
         break;
 
+      // Rubrique : illustration au trait plein cadre, titre en capitales dans un cartouche posé en bas à gauche
+      case "rubrique": {
+        const o = Object.assign({ scene: "ville", graine: 1, variante: clair ? "clair" : "clair" }, v.illustration || {});
+        // En hauteur, l'illustration s'arrête au-dessus du cartouche ; en largeur, elle descend jusqu'en bas.
+        const zone = { post: 0.8, carre: 0.76, story: 0.8, a4: 0.78 }[format] || 1;
+        const hi = Math.round(f.h * zone);
+        const svg = illustrations().dessiner(Object.assign({ ciel: 0.1 }, o, { largeur: f.l, hauteur: hi }));
+        corps = `<div class="illustration" style="height:${hi}px">${svg}</div>
+          <div class="cartouche-titre">${meta(cat, v.info)}<h1 class="titre capitales" data-fit data-lignes="${lignes(2)}">${t("titre")}</h1></div>`;
+        break;
+      }
+
       // Couverture de publication, à la manière des rapports des fonds d'investissement
       case "couverture": {
         const collection = v.collection ? `<div class="collection">${t("collection")}</div>` : "";
@@ -228,7 +243,8 @@
       }
     }
 
-    const classes = `visuel m-${modele} f-${format}${styleCouv ? " couv-" + styleCouv : ""}${clair ? " theme-clair" : ""}`;
+    const sombreIllu = modele === "rubrique" && v.illustration && v.illustration.variante === "sombre";
+    const classes = `visuel m-${modele} f-${format}${styleCouv ? " couv-" + styleCouv : ""}${clair ? " theme-clair" : ""}${sombreIllu ? " illu-sombre" : ""}`;
     return { html: `<div class="${classes}" style="width:${f.l}px;height:${f.h}px">${corps}</div>`, largeur: f.l, hauteur: f.h, format, modele };
   }
 
@@ -250,6 +266,17 @@
       let taille = parseFloat(getComputedStyle(el).fontSize);
       const dispo = el.parentElement.clientWidth;
       while (el.scrollWidth > dispo && taille > 80) { taille -= 4; el.style.fontSize = taille + "px"; }
+    });
+    // Cartouche de titre : sa largeur suit la plus longue ligne du titre (pas de vide à droite).
+    racineEl.querySelectorAll(".cartouche-titre").forEach((boite) => {
+      const style = getComputedStyle(boite);
+      let droite = 0;
+      boite.querySelectorAll(".titre, .meta").forEach((el) => {
+        const plage = document.createRange(); plage.selectNodeContents(el);
+        for (const rect of plage.getClientRects()) droite = Math.max(droite, rect.right);
+      });
+      const gauche = boite.getBoundingClientRect().left + parseFloat(style.paddingLeft);
+      if (droite > gauche) boite.style.width = Math.ceil(droite - gauche + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + 2) + "px";
     });
     // Collisions : le bloc de texte ne doit ni sortir du cadre ni passer sous le logo.
     const cadre = racineEl.getBoundingClientRect();
