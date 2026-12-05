@@ -264,6 +264,8 @@ body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; 
 /* ---------- rubrique : illustration au trait + cartouche de titre ---------- */
 .m-rubrique { background: #fff; }
 .m-rubrique.illu-sombre { background: var(--nuit); }
+.m-rubrique.illu-encre { background: var(--ivoire); }
+.illu-encre .cartouche-titre, .f-banniere.illu-encre .cartouche-titre { box-shadow: none; }
 .m-rubrique .illustration { position: absolute; top: 0; left: 0; right: 0; }
 .m-rubrique .illustration svg { display: block; width: 100%; height: 100%; }
 /* Cartouche : bloc marine détaché des bords, marque AF en tête, titre en Jost Light, trait glacier */

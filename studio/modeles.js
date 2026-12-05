@@ -209,16 +209,20 @@
           <div class="bloc">${meta(cat || "Audencia Finance", v.info)}<h1 class="titre capitales" data-fit data-lignes="2">${t("titre")}</h1>${trait}</div>`;
         break;
 
-      // Rubrique : illustration au trait plein cadre, titre en capitales dans un cartouche posé en bas à gauche
+      // Rubrique : illustration (encre et lavis ou trait) et cartouche aux codes de l'AF en bas à gauche
       case "rubrique": {
-        const o = Object.assign({ scene: "ville", graine: 1, variante: clair ? "clair" : "clair" }, v.illustration || {});
+        const o = Object.assign({ graine: 1, variante: "clair" }, v.illustration || {});
+        if (!o.style) o.style = o.scene && illustrations().SCENES[o.scene] ? "trait" : "encre";
+        if (!o.scene) o.scene = o.style === "encre" ? "entretien" : "ville";
         // En hauteur, l'illustration s'arrête au-dessus du cartouche ; en largeur, elle descend jusqu'en bas.
-        const zone = { post: 0.8, carre: 0.76, story: 0.8, a4: 0.78 }[format] || 1;
+        const zone = (o.style === "encre" ? { post: 0.74, carre: 0.66, story: 0.7, a4: 0.74 } : { post: 0.8, carre: 0.76, story: 0.8, a4: 0.78 })[format] || 1;
         const hi = Math.round(f.h * zone);
-        const svg = illustrations().dessiner(Object.assign({ ciel: 0.1 }, o, { largeur: f.l, hauteur: hi }));
+        // À l'encre, le papier couvre tout le visuel et les personnages se posent dans la zone haute.
+        const pleine = o.style === "encre";
+        const svg = illustrations().dessiner(Object.assign({ ciel: 0.1 }, o, pleine ? { largeur: f.l, hauteur: f.h, zone } : { largeur: f.l, hauteur: hi }));
         // Cartouche aux codes de l'AF : emblème et nom, catégorie, titre en Jost Light, trait glacier.
         const sombre = o.variante === "sombre";
-        corps = `<div class="illustration" style="height:${hi}px">${svg}</div>
+        corps = `<div class="illustration" style="height:${pleine ? f.h : hi}px">${svg}</div>
           <div class="cartouche-titre"><div class="marque-rubrique"><img src="${sombre ? logoMarine : logoBlanc}" alt=""><span>Audencia Finance</span></div>
           ${meta(cat, v.info)}<h1 class="titre" data-fit data-lignes="${lignes(2)}">${t("titre")}</h1>${trait}</div>`;
         break;
@@ -247,7 +251,8 @@
     }
 
     const sombreIllu = modele === "rubrique" && v.illustration && v.illustration.variante === "sombre";
-    const classes = `visuel m-${modele} f-${format}${styleCouv ? " couv-" + styleCouv : ""}${clair ? " theme-clair" : ""}${sombreIllu ? " illu-sombre" : ""}`;
+    const encreIllu = modele === "rubrique" && !(v.illustration && (v.illustration.style === "trait" || (!v.illustration.style && v.illustration.scene && illustrations().SCENES[v.illustration.scene])));
+    const classes = `visuel m-${modele} f-${format}${styleCouv ? " couv-" + styleCouv : ""}${clair ? " theme-clair" : ""}${sombreIllu ? " illu-sombre" : ""}${encreIllu ? " illu-encre" : ""}`;
     return { html: `<div class="${classes}" style="width:${f.l}px;height:${f.h}px">${corps}</div>`, largeur: f.l, hauteur: f.h, format, modele };
   }
 

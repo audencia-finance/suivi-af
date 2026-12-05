@@ -45,7 +45,7 @@ Le style s'inspire de la sobriété des fonds d'investissement (Ardian en tête)
 | `bandeau` | Nom et fonction sur fond transparent, à poser sur une vidéo | paysage, story |
 | `banniere` | Bannière LinkedIn | banniere |
 | `couverture` | Couverture de publication : rapport, brochure, guide, support de cours. Quatre styles : `bande` (fond marine, filet glacier en haut, photo sur la moitié basse), `uni` (fond marine, marque en bas), `encart` (fond ivoire, photo en encart, liseré marine vif à droite), `photo` (plein cadre, titre en capitales) | a4, post |
-| `rubrique` | Illustration au trait plein cadre et cartouche marine en bas à gauche (emblème AF, catégorie, titre, trait glacier) : en-tête de rubrique, thème, page du site, bannière | paysage, x, banniere, post, carre, story, a4 |
+| `rubrique` | Illustration (encre et lavis par défaut, ou au trait) et cartouche marine en bas à gauche (emblème AF, catégorie, titre, trait glacier) : en-tête de rubrique, thème, page du site, bannière | paysage, x, banniere, post, carre, story, a4 |
 
 | Format | Taille (px) | Où |
 |---|---|---|
@@ -76,7 +76,7 @@ Communs : `fichier` (nom du fichier produit), `modele`, `format` ou `formats` (l
 | `fin` | `titre`, `chapo`, `etiquettes` |
 | `bandeau` | `nom`, `fonction` |
 | `banniere` | `titre`, `photo` |
-| `rubrique` | `titre` (court : quelques mots), `etiquette` et `info` (facultatifs, au-dessus du titre), `illustration` : `{ "scene": "ville", "graine": 3 }`, plus au besoin `variante`, `personnes`, `nombre` (voir « Illustrations au trait ») |
+| `rubrique` | `titre` (court : quelques mots), `etiquette` et `info` (facultatifs, au-dessus du titre), `illustration` : `{ "scene": "entretien" }` à l'encre (par défaut) ou `{ "style": "trait", "scene": "nantes", "graine": 2 }` au trait (voir les deux sections « Illustrations ») |
 | `couverture` | `style` (`bande`, `uni`, `encart`, `photo`), `titre`, `sous_titre` (en italique), `collection` (en haut à droite, par ex. « Rapport annuel 2026 », « Cours Corporate · 03 »), `date` (texte libre, par ex. « Juin 2026 »), `photo` |
 
 Longueurs conseillées : titre de 40 à 70 caractères, chapô de 80 à 130, citation de 60 à 110. Au-delà, le générateur réduit la taille du texte, puis signale le visuel s'il ne tient toujours pas.
@@ -99,9 +99,29 @@ Les images arrivent dans le dossier `sortie` indiqué dans le JSON, avec une pla
 
 `exemples/demo.json` contient un exemple de chaque modèle : le copier et le modifier est le plus simple. Les textes, noms et portraits de la démonstration sont fictifs (photos libres de droits Pexels).
 
+## Illustrations à l'encre et au lavis (style par défaut)
+
+Pour les rubriques, les pages du site et les visuels sans photo, le style par défaut est un dessin à l'encre et au lavis : des personnages corporate élancés (banquier au porte-documents, analyste à la tablette, lecteur du journal financier), cernés d'un trait d'encre nuit, colorés en aplats de lavis bleus de la charte sur papier ivoire, posés sur une ombre au sol. Le dessin est fait par le code (`encre.js`) : aucune image n'est générée par une IA, et les personnages sont propres à l'AF.
+
+| Élément | Règle |
+|---|---|
+| Encre | Nuit `#0B1830`, trait légèrement irrégulier, comme à la plume |
+| Lavis | Marine vif `#1F4488` (vestes), marine vif éclairci `#6D8FCA` (jupe, porte-documents), glacier soutenu `#C3D8F3` (pantalons, écrans). L'aplat déborde un peu du trait, avec un grain de papier |
+| Fond | Ivoire `#F6F3EC`, comme du papier |
+| Personnages | Costumes et tailleurs d'aujourd'hui, silhouettes élancées, visages de profil, sobres |
+
+| Scène | Contenu |
+|---|---|
+| `entretien` | Une analyste à la tablette et un banquier au porte-documents en discussion |
+| `lecture` | Un lecteur derrière le journal financier (titres, colonnes, courbe), un banquier qui passe |
+| `equipe` | Les trois personnages : bureau, équipe, recrutement |
+| `banquier`, `analyste`, `lecteur` | Un personnage seul |
+
+Dans la commande : `"illustration": { "scene": "entretien", "graine": 3 }`. `position` place le groupe (`droite` par défaut en largeur, pour laisser la place au cartouche ; `centre` en hauteur ; `gauche`).
+
 ## Illustrations au trait
 
-Pour les rubriques, les pages du site et les visuels sans photo, le Studio dessine des illustrations au trait : tours de bureaux faites de tirets, arbres en festons, personnages dessinés d'un trait continu, petits points d'accent. Le dessin est vectoriel et fait par le code (`illustrations.js`) : aucune image n'est générée par une IA, et les couleurs sont toujours celles de la charte.
+Second style, à demander avec `"style": "trait"` (ou en nommant une scène au trait) : des illustrations au trait : tours de bureaux faites de tirets, arbres en festons, personnages dessinés d'un trait continu, petits points d'accent. Le dessin est vectoriel et fait par le code (`illustrations.js`) : aucune image n'est générée par une IA, et les couleurs sont toujours celles de la charte.
 
 | Élément | Règle |
 |---|---|
@@ -119,7 +139,7 @@ Pour les rubriques, les pages du site et les visuels sans photo, le Studio dessi
 | `nantes` | Quais de Loire : cathédrale à deux tours, grue de quai, tour, immeubles à mansardes, vaguelettes |
 | `amphi` | Conférence : intervenant au pupitre, écran avec graphique, public vu de dos |
 
-Le dessin au trait est un genre libre, mais une identité ne se copie pas : ne pas reprendre la mise en page, le cartouche ni les illustrations d'un autre acteur (fonds, banque, école). Les scènes `nantes` et `amphi` et le cartouche aux codes de l'AF sont là pour que les visuels restent propres à l'association.
+Un style de dessin (trait, encre et lavis) est libre, mais une œuvre ou une identité ne se copient pas : ne pas reprendre la mise en page, le cartouche ni les illustrations d'un autre acteur (fonds, banque, école). Les scènes `nantes` et `amphi` et le cartouche aux codes de l'AF sont là pour que les visuels restent propres à l'association.
 
 Options : `graine` (un nombre : la même graine redonne exactement le même dessin, une autre graine donne une autre ville), `personnes` (`droite` par défaut, `gauche`, `centre`, `aucune`), `nombre` (de personnages), `variante`.
 
@@ -127,6 +147,7 @@ Pour choisir, générer une série de graines et garder celle qui convient au su
 
 ```bash
 node studio/illustrer.js --scene ville --serie 8 --format paysage
+node studio/illustrer.js --style encre --scene equipe --format post
 ```
 
 La commande écrit chaque illustration seule (sans texte) en PNG et en SVG, et une planche de choix. Les SVG se redimensionnent sans perte (site, impression). Pour une taille libre : `--taille 2400x900`.

@@ -55,7 +55,13 @@
     return fermee ? d + "Z" : d;
   }
 
+  // Style « encre » : personnages corporate à l'encre et au lavis (encre.js).
+  const encre = () => (typeof module !== "undefined" && module.exports) ? require("./encre.js") : racine.AFEncre;
+
   function dessiner(o) {
+    // Par défaut : encre et lavis, sauf si la scène demandée est une scène au trait.
+    const style = o.style || (o.scene && SCENES[o.scene] ? "trait" : "encre");
+    if (style === "encre") return encre().dessiner(o);
     const L = o.largeur || 1920, H = o.hauteur || 1080;
     const scene = o.scene || "ville";
     if (!SCENES[scene]) throw new Error(`Scène inconnue : ${scene}. Scènes : ${Object.keys(SCENES).join(", ")}`);
@@ -625,7 +631,8 @@
       `</g></svg>`;
   }
 
-  const api = { SCENES, VARIANTES, dessiner };
+  const STYLES = { trait: "Illustration au trait : villes, Nantes, amphi", encre: "Encre et lavis : personnages corporate" };
+  const api = { SCENES, VARIANTES, STYLES, scenes: (style) => style === "encre" ? encre().SCENES : SCENES, dessiner };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else racine.AFIllustrations = api;
 })(typeof window !== "undefined" ? window : globalThis);

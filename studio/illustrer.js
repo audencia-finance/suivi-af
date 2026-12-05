@@ -6,14 +6,17 @@
      node studio/illustrer.js --scene bourse --taille 2400x900 --personnes aucune
      node studio/illustrer.js --scene campus --serie 8          (8 graines côte à côte, pour choisir)
 
-   Options : --scene (ville, campus, bourse, reunion), --graine (nombre), --format (post, story, paysage…)
+     node studio/illustrer.js --style encre --scene entretien --format post
+
+   Options : --style (trait ou encre), --scene (trait : ville, campus, bourse, reunion, nantes, amphi ;
+   encre : entretien, lecture, equipe, banquier, analyste, lecteur), --position (gauche, centre, droite), --graine (nombre), --format (post, story, paysage…)
    ou --taille LxH, --variante (clair, ivoire, sombre), --personnes (droite, gauche, centre, aucune),
    --nombre (personnages), --sortie (dossier, par défaut sorties/illustrations). */
 "use strict";
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
-const { SCENES, VARIANTES, dessiner } = require("./illustrations.js");
+const { VARIANTES, STYLES, scenes, dessiner } = require("./illustrations.js");
 const { FORMATS } = require("./modeles.js");
 
 function options() {
@@ -25,15 +28,19 @@ function options() {
 async function main() {
   const o = options();
   if (o.aide || o.help) {
-    console.log("Scènes :"); for (const [k, v] of Object.entries(SCENES)) console.log(`  ${k.padEnd(9)} ${v}`);
+    for (const [st, desc] of Object.entries(STYLES)) {
+      console.log(`Style ${st} (${desc}) :`);
+      for (const [k, v] of Object.entries(scenes(st))) console.log(`  ${k.padEnd(10)} ${v}`);
+    }
     console.log(`Variantes : ${Object.keys(VARIANTES).join(", ")}`);
     return;
   }
   let L = 1920, H = 1080;
   if (o.taille) [L, H] = String(o.taille).split("x").map(Number);
   else if (o.format) { const f = FORMATS[o.format]; if (!f) throw new Error(`Format inconnu : ${o.format}`); L = f.l; H = f.h; }
-  const scene = o.scene || "ville";
-  const base = { scene, variante: o.variante || "clair", personnes: o.personnes, nombre: o.nombre ? +o.nombre : undefined, largeur: L, hauteur: H };
+  const style = o.style || (o.scene && scenes("trait")[o.scene] ? "trait" : "encre");
+  const scene = o.scene || (style === "encre" ? "entretien" : "ville");
+  const base = { style, position: o.position, scene, variante: o.variante || "clair", personnes: o.personnes, nombre: o.nombre ? +o.nombre : undefined, largeur: L, hauteur: H };
   const sortie = path.resolve(o.sortie || "sorties/illustrations");
   fs.mkdirSync(sortie, { recursive: true });
 

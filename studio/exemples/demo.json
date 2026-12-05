@@ -204,6 +204,20 @@
       "collection": "Guide 2026-2027"
     },
     {
+      "fichier": "rubrique-encre",
+      "modele": "rubrique",
+      "formats": [
+        "paysage",
+        "post"
+      ],
+      "etiquette": "Corporate",
+      "titre": "Fusions & acquisitions",
+      "illustration": {
+        "scene": "entretien",
+        "graine": 3
+      }
+    },
+    {
       "fichier": "rubrique-nantes",
       "modele": "rubrique",
       "formats": [
@@ -214,7 +228,8 @@
       "illustration": {
         "scene": "nantes",
         "graine": 2,
-        "personnes": "aucune"
+        "personnes": "aucune",
+        "style": "trait"
       },
       "etiquette": "Vie de l'association"
     },
@@ -230,7 +245,8 @@
       "illustration": {
         "scene": "bourse",
         "graine": 7,
-        "personnes": "aucune"
+        "personnes": "aucune",
+        "style": "trait"
       }
     },
     {
@@ -243,7 +259,8 @@
       "etiquette": "Conférences",
       "illustration": {
         "scene": "amphi",
-        "graine": 4
+        "graine": 4,
+        "style": "trait"
       }
     },
     {
@@ -256,7 +273,20 @@
       "illustration": {
         "scene": "reunion",
         "graine": 11,
-        "variante": "sombre"
+        "variante": "sombre",
+        "style": "trait"
+      }
+    },
+    {
+      "fichier": "rubrique-equipe",
+      "modele": "rubrique",
+      "formats": [
+        "x"
+      ],
+      "titre": "Le bureau 2026-2027",
+      "illustration": {
+        "scene": "equipe",
+        "graine": 8
       }
     }
   ]
