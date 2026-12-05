@@ -22,14 +22,14 @@
     video:     { formats: ["paysage", "post", "carre", "story", "x"], photo: true,  role: "Miniature ou couverture d'une vidéo" },
     chiffre:   { formats: ["post", "carre", "story", "paysage", "x"], photo: false, role: "Un chiffre clé de marché ou de l'association" },
     citation:  { formats: ["post", "carre", "story", "paysage", "x"], photo: false, role: "Citation sans photo" },
-    annonce:   { formats: ["post", "carre", "story", "paysage", "x"], photo: true,  role: "Nomination, bienvenue, recrutement : portrait en arche, fond clair" },
+    annonce:   { formats: ["post", "carre", "story", "paysage", "x"], photo: true,  role: "Nomination, bienvenue, recrutement : portrait à liseré menthe, fond clair" },
     liste:     { formats: ["post", "carre"],                         photo: false, role: "Page intérieure de carrousel : points numérotés" },
     fin:       { formats: ["post", "carre", "story", "paysage", "x"], photo: false, role: "Dernière page de carrousel ou écran de fin de vidéo" },
     bandeau:   { formats: ["paysage", "story"],                      photo: false, role: "Bandeau nom et fonction, fond transparent, à poser sur une vidéo" },
     banniere:  { formats: ["banniere"],                              photo: true,  role: "Bannière LinkedIn" },
   };
 
-  const MOIS = ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  const MOIS_LONGS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
 
   function esc(v) {
@@ -58,35 +58,51 @@
     const logoBlanc = `${base}logos/af-blanc.png`, logoMarine = `${base}logos/af-marine.png`;
 
     const photo = (src, position) => src
-      ? `<div class="photo" style="--teinte:${v.teinte != null ? v.teinte : 0.14}"><img src="${esc(src)}" style="object-position:${esc(position || "50% 35%")}"></div>`
+      ? `<div class="photo" style="--teinte:${v.teinte != null ? v.teinte : 0.16}"><img src="${esc(src)}" style="object-position:${esc(position || "50% 35%")}"></div>`
       : "";
     const cartouche = (sombre = !clair) =>
-      `<div class="cartouche"><img src="${sombre ? logoBlanc : logoMarine}" alt=""><span class="mot">Audencia<br>Finance</span></div>` +
+      `<div class="cartouche"><img src="${sombre ? logoBlanc : logoMarine}" alt=""><span class="mot">Audencia Finance</span></div>` +
       (v.rubrique_haut ? `<div class="cartouche-droite">${t("rubrique_haut")}</div>` : "");
     const pied = (gauche, droite) => (gauche || droite)
       ? `<div class="pied"><span>${esc(typo(gauche || ""))}</span><span>${esc(typo(droite || ""))}</span></div>` : "";
-    const etiquette = (txt, extra = "") => txt ? `<div class="etiquette">${esc(typo(txt))}${extra}</div>` : "";
-    const surtitre = (txt) => txt ? `<div class="surtitre">${esc(typo(txt))}</div>` : "";
+    // Métadonnées : CATÉGORIE | précision
+    const meta = (cat, info) => {
+      const parts = [];
+      if (cat) parts.push(`<span class="cat">${esc(typo(cat))}</span>`);
+      if (info) parts.push(`<span>${esc(typo(info))}</span>`);
+      return parts.length ? `<div class="meta">${parts.join('<span class="sep"></span>')}</div>` : "";
+    };
+    const fleche = `<svg class="fleche" viewBox="0 0 34 14" aria-hidden="true"><path d="M0 7H32M26 1l6 6-6 6"/></svg>`;
+    const lien = (txt) => txt ? `<div class="lien">${esc(typo(txt))}${fleche}</div>` : "";
+    const bouton = (txt) => txt ? `<div class="bouton">${esc(typo(txt))}${fleche}</div>` : "";
+    const etiquettes = (liste) => (liste && liste.length) ? `<div class="etiquettes">${liste.map((x) => `<span>${esc(typo(x))}</span>`).join("")}</div>` : "";
+    const filigrane = (mot) => mot ? `<div class="filigrane-mot">${esc(mot)}</div>` : "";
+    const trait = `<div class="trait"></div>`;
     const lignes = (n) => v.lignes_titre || n;
     const piedDefaut = () => pied(v.pied_gauche != null ? v.pied_gauche : "Audencia Finance", v.pied_droite || "");
+    const cat = v.etiquette || v.surtitre;
+    const titreCls = v.capitales ? "titre capitales" : "titre";
 
     let corps = "";
     switch (modele) {
       case "article":
         corps = photo(v.photo, v.photo_position) + `<div class="voile"></div>` + cartouche() + `
           <div class="bloc">
-            ${etiquette(v.etiquette)}${!v.etiquette ? surtitre(v.surtitre) : ""}
-            <h1 class="titre" data-fit data-lignes="${lignes(format === "carre" ? 3 : 4)}">${t("titre")}</h1>
+            ${meta(cat, v.info)}
+            <h1 class="${titreCls}" data-fit data-lignes="${lignes(format === "carre" ? 3 : 4)}">${t("titre")}</h1>
+            ${trait}
             ${v.chapo ? `<p class="chapo" data-fit data-lignes="${format === "carre" ? 2 : 3}">${t("chapo")}</p>` : ""}
-            ${piedDefaut()}
+            ${lien(v.appel)}${etiquettes(v.etiquettes)}
+            ${v.pied_gauche || v.pied_droite ? piedDefaut() : ""}
           </div>`;
         break;
 
       case "interview":
         corps = photo(v.photo, v.photo_position) + `<div class="voile"></div>` + cartouche() + `
           <div class="bloc">
-            ${etiquette(v.etiquette || "Interview")}
+            ${meta(cat || "Interview", v.info)}
             <h1 class="titre" data-fit data-lignes="${lignes(format === "carre" ? 3 : 4)}"><span class="guillemet">«&#8239;</span>${t("citation")}<span class="guillemet">&#8239;»</span></h1>
+            ${trait}
             <div class="signature"><span class="nom">${t("nom")}</span><span class="fonction" data-fit data-lignes="2">${t("fonction")}</span></div>
             ${v.pied_droite || v.pied_gauche ? piedDefaut() : ""}
           </div>`;
@@ -95,53 +111,58 @@
       case "video":
         corps = photo(v.photo, v.photo_position) + `<div class="voile"></div>` + cartouche() + `<div class="lecture"></div>
           <div class="bloc">
-            ${etiquette(v.etiquette || "Vidéo", v.duree ? `<span class="duree">· ${esc(v.duree)}</span>` : "")}
-            <h1 class="titre" data-fit data-lignes="${lignes(3)}">${t("titre")}</h1>
+            ${meta(cat || "Vidéo", v.duree || v.info)}
+            <h1 class="${titreCls}" data-fit data-lignes="${lignes(3)}">${t("titre")}</h1>
+            ${trait}
             ${v.chapo ? `<p class="chapo" data-fit data-lignes="2">${t("chapo")}</p>` : ""}
+            ${lien(v.appel)}
           </div>`;
         break;
 
       case "evenement": {
         const d = v.date ? new Date(v.date + "T12:00:00") : null;
         const jour = d ? String(d.getDate()) : esc(v.jour || "");
-        const mois = d ? MOIS[d.getMonth()] : esc(v.mois || "");
+        const mois = d ? `${MOIS_LONGS[d.getMonth()]} ${d.getFullYear()}` : esc(v.mois || "");
         const sous = [d ? JOURS[d.getDay()] : "", v.heure || ""].filter(Boolean).join(" · ");
         const infos = [v.lieu, v.intervenants].filter(Boolean).map((x) => `<div>${esc(typo(x))}</div>`).join("");
         corps = photo(v.photo, v.photo_position) + `<div class="photo-fondu"></div><div class="voile"></div>` + cartouche(true) + `
           <div class="bloc">
-            <div class="date-bloc"><div class="jour">${jour}</div><div class="mois"><b>${mois}</b><span>${esc(sous)}</span></div></div>
-            ${surtitre(v.surtitre || v.etiquette)}
-            <h1 class="titre" data-fit data-lignes="${lignes(format === "carre" ? 2 : 3)}">${t("titre")}</h1>
+            <div class="date-bloc"><div class="jour">${jour}</div><div class="barre"></div><div class="mois"><b>${esc(mois)}</b><span>${esc(typo(sous))}</span></div></div>
+            ${meta(cat, v.info)}
+            <h1 class="${titreCls}" data-fit data-lignes="${lignes(format === "carre" ? 2 : 3)}">${t("titre")}</h1>
             ${infos ? `<div class="infos">${infos}</div>` : ""}
-            ${v.appel ? `<div class="appel">${t("appel")}</div>` : ""}
+            ${bouton(v.appel)}
           </div>`;
         break;
       }
 
       case "chiffre":
-        corps = `<img class="filigrane" src="${logoBlanc}" alt="">` + cartouche(true) + `
+        corps = filigrane(v.filigrane) + cartouche(true) + `
           <div class="bloc">
-            ${surtitre(v.surtitre)}
+            ${meta(cat, v.info)}
             <div class="chiffre" data-fit-largeur>${t("chiffre")}</div>
+            ${trait}
             <p class="libelle" data-fit data-lignes="3">${t("libelle")}</p>
             ${v.chapo ? `<p class="chapo" data-fit data-lignes="3">${t("chapo")}</p>` : ""}
           </div>${piedDefaut()}`;
         break;
 
       case "citation":
-        corps = `<div class="grand-guillemet">«</div>` + cartouche(true) + `
+        corps = cartouche(true) + `
           <div class="bloc">
-            <h1 class="titre" data-fit data-lignes="${lignes(format === "carre" ? 5 : 6)}">${t("citation")}</h1>
+            ${trait}
+            <h1 class="titre" data-fit data-lignes="${lignes(format === "carre" ? 5 : 6)}"><span class="guillemet">«&#8239;</span>${t("citation")}<span class="guillemet">&#8239;»</span></h1>
             <div class="signature"><span class="nom">${t("nom")}</span><span class="fonction">${t("fonction")}</span></div>
           </div>${piedDefaut()}`;
         break;
 
       case "annonce":
         corps = cartouche(false) + `
-          <div class="arche"><div class="cadre">${v.photo ? `<img src="${esc(v.photo)}" style="object-position:${esc(v.photo_position || "50% 25%")}">` : ""}</div></div>
+          <div class="portrait">${v.photo ? `<img src="${esc(v.photo)}" style="object-position:${esc(v.photo_position || "50% 25%")}">` : ""}</div>
           <div class="bloc">
-            ${surtitre(v.surtitre || "Nomination")}
+            ${meta(cat || "Nomination", v.info)}
             <h1 class="titre" data-fit data-lignes="2">${t("nom")}</h1>
+            ${trait}
             ${v.fonction ? `<p class="chapo" data-fit data-lignes="2">${t("fonction")}</p>` : ""}
             ${v.pole ? `<div class="pole">${t("pole")}</div>` : ""}
           </div>`;
@@ -151,8 +172,9 @@
         const points = (v.points || []).map((p) => `<li><span>${riche(typo(p))}</span></li>`).join("");
         corps = cartouche(false) + (v.page ? `<div class="cartouche-droite pagination">${esc(v.page)}</div>` : "") + `
           <div class="bloc">
-            ${surtitre(v.surtitre)}
+            ${meta(cat, v.info)}
             <h1 class="titre" data-fit data-lignes="2">${t("titre")}</h1>
+            ${trait}
             <ol class="points">${points}</ol>
             ${piedDefaut()}
           </div>`;
@@ -162,8 +184,9 @@
       case "fin":
         corps = `<img class="logo-central" src="${base}logos/af-complet-blanc.png" alt="Audencia Finance">
           <div class="bloc">
-            <h1 class="titre" data-fit data-lignes="2">${t("titre") || "Suivez Audencia Finance"}</h1>
+            <h1 class="titre capitales" data-fit data-lignes="2">${t("titre") || "Suivez Audencia Finance"}</h1>
             ${v.chapo ? `<p class="chapo">${t("chapo")}</p>` : ""}
+            ${etiquettes(v.etiquettes)}
           </div>`;
         break;
 
@@ -174,8 +197,8 @@
         break;
 
       case "banniere":
-        corps = photo(v.photo, v.photo_position) + `<div class="voile"></div><img class="filigrane" src="${logoBlanc}" alt="">
-          <div class="bloc">${surtitre(v.surtitre || "Audencia Finance")}<h1 class="titre" data-fit data-lignes="2">${t("titre")}</h1></div>`;
+        corps = photo(v.photo, v.photo_position) + `<div class="voile"></div>
+          <div class="bloc">${meta(cat || "Audencia Finance", v.info)}<h1 class="titre capitales" data-fit data-lignes="2">${t("titre")}</h1>${trait}</div>`;
         break;
     }
 
