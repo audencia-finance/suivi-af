@@ -22,7 +22,7 @@
     video:     { formats: ["paysage", "post", "carre", "story", "x"], photo: true,  role: "Miniature ou couverture d'une vidéo" },
     chiffre:   { formats: ["post", "carre", "story", "paysage", "x"], photo: false, role: "Un chiffre clé de marché ou de l'association" },
     citation:  { formats: ["post", "carre", "story", "paysage", "x"], photo: false, role: "Citation sans photo" },
-    annonce:   { formats: ["post", "carre", "story", "paysage", "x"], photo: true,  role: "Nomination, bienvenue, recrutement : portrait à liseré menthe, fond clair" },
+    annonce:   { formats: ["post", "carre", "story", "paysage", "x"], photo: true,  role: "Nomination, bienvenue, recrutement : portrait à liseré marine vif, fond clair" },
     liste:     { formats: ["post", "carre"],                         photo: false, role: "Page intérieure de carrousel : points numérotés" },
     fin:       { formats: ["post", "carre", "story", "paysage", "x"], photo: false, role: "Dernière page de carrousel ou écran de fin de vidéo" },
     bandeau:   { formats: ["paysage", "story"],                      photo: false, role: "Bandeau nom et fonction, fond transparent, à poser sur une vidéo" },

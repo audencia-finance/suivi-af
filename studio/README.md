@@ -14,18 +14,18 @@ Le style s'inspire de la sobriété des fonds d'investissement (Ardian en tête)
 |---|---|
 | Couleur principale | Marine `#152F5A` (le bleu du logo) |
 | Fond profond | Nuit `#0B1830` : voiles sur les photos, fonds sombres |
-| Accent | Menthe `#7FE3B4`, **une seule couleur d'accent** : trait sous le titre, catégorie, liens et flèches, bouton lecture, chiffre clé |
+| Accent | Glacier `#D6EBFE`, un bleu très pâle, **une seule couleur d'accent** : trait sous le titre, catégorie, liens et flèches, bouton lecture, chiffre clé. Sur fond clair, il est remplacé par le marine vif `#1F4488` |
 | Fond clair | Ivoire `#F6F3EC` : nominations, pages de carrousel |
 | Texte secondaire | Brume `#C5D0E6` sur fond sombre, `#4A5878` sur fond clair |
 | Police | **Jost**, et elle seule. Gratuite (Google Fonts), dessinée d'après Futura |
 | Titres | Jost Light (300), 76 à 96 px sur un post, interligne 1,1. Phrases courtes d'affiche (bannière, page de fin) en capitales espacées de 0,07 em |
-| Trait d'accent | 150 × 7 px en menthe, 34 px sous le titre : la signature de chaque visuel |
-| Métadonnées | Au-dessus du titre, en capitales Jost Medium espacées de 0,14 em : `CATÉGORIE │ PRÉCISION`, la catégorie en menthe |
-| Liens et boutons | « LIRE L'ANALYSE → » en capitales menthe ; bouton blanc rectangulaire à liseré menthe à gauche, avec flèche |
+| Trait d'accent | 150 × 7 px en glacier, 34 px sous le titre : la signature de chaque visuel |
+| Métadonnées | Au-dessus du titre, en capitales Jost Medium espacées de 0,14 em : `CATÉGORIE │ PRÉCISION`, la catégorie en glacier |
+| Liens et boutons | « LIRE L'ANALYSE → » en capitales glacier ; bouton blanc rectangulaire à liseré marine vif à gauche, avec flèche |
 | Étiquettes | Mots-clés encadrés d'un filet blanc fin (`#Corporate`, `#Market`) |
 | Filigrane | Un grand mot en capitales, presque transparent, derrière un chiffre clé |
 | Logo | Emblème AF en haut à gauche, suivi de « AUDENCIA FINANCE » en capitales très espacées (0,32 em). Blanc sur photo ou fond sombre, marine sur fond clair. Jamais déformé, jamais recoloré autrement |
-| Photos | Plein cadre, légèrement teintées de marine, avec un voile nuit en bas pour lire le texte. Portraits de nomination en rectangle, liseré menthe en haut |
+| Photos | Plein cadre, légèrement teintées de marine, avec un voile nuit en bas pour lire le texte. Portraits de nomination en rectangle, liseré marine vif en haut |
 | Marges | 80 px sur un post 1080 px. En story, rien d'important dans les 210 px du haut et les 290 px du bas (zones couvertes par Instagram) |
 | Typographie française | Espace fine avant `: ; ! ? %`, guillemets « », majuscules accentuées (É, À). Le générateur pose les espaces fines tout seul |
 
@@ -39,7 +39,7 @@ Le style s'inspire de la sobriété des fonds d'investissement (Ardian en tête)
 | `video` | Miniature ou couverture de vidéo, bouton lecture | paysage, post, carre, story, x |
 | `chiffre` | Un chiffre clé, sans photo | post, carre, story, paysage, x |
 | `citation` | Citation sans photo | post, carre, story, paysage, x |
-| `annonce` | Nomination, bienvenue, recrutement : portrait à liseré menthe, fond ivoire | post, carre, story, paysage, x |
+| `annonce` | Nomination, bienvenue, recrutement : portrait à liseré marine vif, fond ivoire | post, carre, story, paysage, x |
 | `liste` | Page intérieure de carrousel, points numérotés | post, carre |
 | `fin` | Dernière page de carrousel, écran de fin de vidéo | post, carre, story, paysage, x |
 | `bandeau` | Nom et fonction sur fond transparent, à poser sur une vidéo | paysage, story |
@@ -58,7 +58,7 @@ Un carrousel LinkedIn ou Instagram s'enchaîne ainsi : page 1 en `article` (avec
 
 ### Champs
 
-Communs : `fichier` (nom du fichier produit), `modele`, `format` ou `formats` (liste, pour décliner le même visuel), `photo` (chemin relatif au JSON), `photo_position` (cadrage, par ex. `"50% 20%"` pour remonter un visage), `photos_format` (cadrage différent par format, par ex. `{"story": "30% 50%"}`), `teinte` (0 à 0,4, teinte marine de la photo, 0,16 par défaut), `etiquette` (catégorie, en menthe) et `info` (précision après le « | »), `capitales` (`true` : titre en capitales espacées), `pied_gauche`, `pied_droite`, `rubrique_haut` (mot en haut à droite), `theme` (`clair` ou `sombre`), `lignes_titre`.
+Communs : `fichier` (nom du fichier produit), `modele`, `format` ou `formats` (liste, pour décliner le même visuel), `photo` (chemin relatif au JSON), `photo_position` (cadrage, par ex. `"50% 20%"` pour remonter un visage), `photos_format` (cadrage différent par format, par ex. `{"story": "30% 50%"}`), `teinte` (0 à 0,4, teinte marine de la photo, 0,16 par défaut), `etiquette` (catégorie, en glacier) et `info` (précision après le « | »), `capitales` (`true` : titre en capitales espacées), `pied_gauche`, `pied_droite`, `rubrique_haut` (mot en haut à droite), `theme` (`clair` ou `sombre`), `lignes_titre`.
 
 | Modèle | Champs propres |
 |---|---|

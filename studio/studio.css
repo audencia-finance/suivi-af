@@ -2,7 +2,7 @@
    Style : sobriété d'un fonds d'investissement. Une seule famille géométrique (Jost) en graisse fine,
    titres aérés, trait d'accent court sous le titre, métadonnées en petites capitales séparées par « | »,
    liens « LIRE → », boutons rectangulaires à liseré, étiquettes encadrées d'un filet.
-   Couleurs : celles de l'association (marine, nuit, menthe, ivoire).
+   Couleurs : celles de l'association (marine, nuit, glacier, ivoire).
    Toutes les tailles sont en pixels réels du fichier exporté (1080 de large pour un post). */
 @import url("polices.css");
 
@@ -10,7 +10,7 @@
   --nuit: #0b1830;        /* fond profond, voiles sur les photos */
   --marine: #152f5a;      /* bleu du logo, couleur principale */
   --marine-2: #1f4488;
-  --menthe: #7fe3b4;      /* accent unique : trait, catégorie, flèches, lecture */
+  --glacier: #d6ebfe;     /* accent unique : trait, catégorie, flèches, lecture */
   --ivoire: #f6f3ec;      /* fond clair */
   --brume: #c5d0e6;       /* texte secondaire sur fond sombre */
   --encre: #14264a;       /* texte sur fond clair */
@@ -63,7 +63,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; 
 
 /* Métadonnées : CATÉGORIE | précision, en petites capitales */
 .meta { display: flex; flex-wrap: wrap; align-items: center; font-weight: 500; font-size: 22px; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 26px; color: #fff; }
-.meta .cat { color: var(--menthe); }
+.meta .cat { color: var(--glacier); }
 .meta .sep { width: 1.5px; height: 22px; background: currentColor; opacity: 0.55; margin: 0 18px; }
 .theme-clair .meta { color: var(--encre-2); }
 .theme-clair .meta .cat { color: var(--marine-2); }
@@ -78,21 +78,21 @@ body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; 
 .capitales .titre, .titre.capitales { text-transform: uppercase; letter-spacing: 0.07em; line-height: 1.14; }
 
 /* Le trait d'accent sous le titre : la signature */
-.trait { width: 150px; height: 7px; background: var(--menthe); margin-top: 34px; flex: none; }
+.trait { width: 150px; height: 7px; background: var(--glacier); margin-top: 34px; flex: none; }
 .theme-clair .trait { background: var(--marine-2); }
 
 .chapo { font-weight: 400; font-size: 31px; line-height: 1.45; letter-spacing: 0.015em; color: var(--brume); margin-top: 30px; max-width: 880px; }
 .theme-clair .chapo { color: var(--encre-2); }
 
 /* Lien « LIRE L'ARTICLE → » */
-.lien { display: flex; align-items: center; gap: 14px; margin-top: 34px; font-weight: 500; font-size: 22px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--menthe); }
+.lien { display: flex; align-items: center; gap: 14px; margin-top: 34px; font-weight: 500; font-size: 22px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--glacier); }
 .fleche { width: 34px; height: 14px; flex: none; }
 .fleche path { fill: none; stroke: currentColor; stroke-width: 2; }
 .theme-clair .lien { color: var(--marine-2); }
 
 /* Bouton : rectangle clair à liseré gauche, flèche */
 .bouton { align-self: flex-start; display: flex; align-items: center; gap: 22px; margin-top: 40px; background: #fff; color: var(--nuit);
-  border-left: 6px solid var(--menthe); padding: 20px 30px 19px 28px; font-weight: 500; font-size: 22px; letter-spacing: 0.16em; text-transform: uppercase; }
+  border-left: 6px solid var(--marine-2); padding: 20px 30px 19px 28px; font-weight: 500; font-size: 22px; letter-spacing: 0.16em; text-transform: uppercase; }
 .bouton .fleche { color: var(--marine-2); }
 
 /* Étiquettes encadrées d'un filet */
@@ -112,7 +112,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; 
 .m-interview .titre { font-size: 80px; line-height: 1.14; }
 .m-interview.f-carre .titre { font-size: 68px; }
 .m-interview.f-story .titre { font-size: 88px; }
-.guillemet { color: var(--menthe); }
+.guillemet { color: var(--glacier); }
 .signature { margin-top: 30px; display: flex; flex-direction: column; gap: 8px; }
 .signature .nom { font-weight: 500; font-size: 26px; letter-spacing: 0.16em; text-transform: uppercase; }
 .signature .fonction { font-size: 28px; color: var(--brume); letter-spacing: 0.01em; }
@@ -120,8 +120,8 @@ body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; 
 
 /* ---------- vidéo ---------- */
 .lecture { position: absolute; z-index: 3; left: 50%; top: 40%; transform: translate(-50%, -50%); width: 150px; height: 150px; border-radius: 50%;
-  border: 3px solid var(--menthe); display: grid; place-items: center; }
-.lecture::after { content: ""; margin-left: 10px; border-style: solid; border-width: 28px 0 28px 46px; border-color: transparent transparent transparent var(--menthe); }
+  border: 3px solid var(--glacier); display: grid; place-items: center; }
+.lecture::after { content: ""; margin-left: 10px; border-style: solid; border-width: 28px 0 28px 46px; border-color: transparent transparent transparent var(--glacier); }
 .f-paysage .lecture, .f-x .lecture { left: 74%; top: 50%; }
 .f-story .lecture { top: 38%; }
 
@@ -136,7 +136,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; 
 .m-evenement.f-paysage .bloc, .m-evenement.f-x .bloc { width: 760px; }
 .date-bloc { display: flex; align-items: center; gap: 28px; margin-bottom: 34px; }
 .date-bloc .jour { font-weight: 300; font-size: 128px; line-height: 0.8; letter-spacing: -0.01em; }
-.date-bloc .barre { width: 3px; align-self: stretch; background: var(--menthe); }
+.date-bloc .barre { width: 3px; align-self: stretch; background: var(--glacier); }
 .date-bloc .mois { display: flex; flex-direction: column; gap: 8px; }
 .date-bloc .mois b { font-weight: 500; font-size: 28px; letter-spacing: 0.18em; text-transform: uppercase; }
 .date-bloc .mois span { font-size: 24px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brume); }
@@ -148,7 +148,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; 
 /* ---------- chiffre clé ---------- */
 .m-chiffre .filigrane-mot { top: calc(var(--marge-haut) + 130px); font-size: 190px; }
 .f-carre.m-chiffre .filigrane-mot { top: calc(var(--marge-haut) + 90px); font-size: 170px; }
-.chiffre { font-weight: 200; font-size: 300px; line-height: 0.9; color: var(--menthe); letter-spacing: -0.02em; white-space: nowrap; }
+.chiffre { font-weight: 200; font-size: 300px; line-height: 0.9; color: var(--glacier); letter-spacing: -0.02em; white-space: nowrap; }
 .f-carre .chiffre { font-size: 250px; }
 .libelle { font-weight: 300; font-size: 54px; line-height: 1.18; margin-top: 30px; text-wrap: balance; }
 .m-chiffre .bloc { bottom: auto; top: 50%; transform: translateY(-44%); }
@@ -156,7 +156,8 @@ body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; 
 
 /* ---------- annonce (nomination, bienvenue, recrutement) ---------- */
 .m-annonce { text-align: center; }
-.portrait { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); top: 200px; width: 540px; height: 680px; background: #dfe4ee; border-top: 8px solid var(--menthe); overflow: hidden; }
+.portrait { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); top: 200px; width: 540px; height: 680px; background: #dfe4ee; border-top: 8px solid var(--glacier); overflow: hidden; }
+.theme-clair .portrait { border-top-color: var(--marine-2); }
 .portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .f-carre .portrait { top: 170px; width: 400px; height: 470px; }
 .f-story .portrait { top: 320px; width: 620px; height: 780px; }
@@ -203,11 +204,11 @@ body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; 
 .m-bandeau { background: transparent; }
 .tiers { position: absolute; left: 110px; bottom: 120px; display: flex; align-items: stretch; gap: 26px; z-index: 3; }
 .f-story .tiers { left: 70px; bottom: 420px; }
-.tiers .barre { width: 5px; background: var(--menthe); }
+.tiers .barre { width: 5px; background: var(--glacier); }
 .tiers .contenu { display: flex; flex-direction: column; gap: 6px; padding: 4px 0; text-shadow: 0 2px 18px rgba(11,24,48,0.55); }
 .tiers .nom { font-weight: 400; font-size: 52px; line-height: 1.1; letter-spacing: 0.02em; }
 .tiers .fonction { font-size: 28px; color: #e4eaf6; }
-.tiers .marque { font-weight: 500; font-size: 17px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--menthe); margin-top: 8px; }
+.tiers .marque { font-weight: 500; font-size: 17px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--glacier); margin-top: 8px; }
 
 /* ---------- bannière LinkedIn (1584 × 396) ---------- */
 .m-banniere .photo { left: 50%; }
