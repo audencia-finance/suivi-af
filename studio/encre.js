@@ -129,9 +129,10 @@
       { f: "veste", p: [[0.03, 0.19], [0.053, 0.2], [0.058, 0.29], [0.085, 0.318], [0.08, 0.345], [0.045, 0.325]] },
       { f: "papier", p: [[0.08, 0.316], [0.1, 0.318], [0.104, 0.338], [0.082, 0.345]] },
     ],
+    // montrer : coude plié, main à hauteur de poitrine, index tendu vers l'objet (jamais le bras levé)
     montre: [
-      { f: "veste", p: [[0.03, 0.2], [0.056, 0.205], [0.098, 0.158], [0.13, 0.118], [0.142, 0.132], [0.108, 0.184], [0.062, 0.24], [0.042, 0.255]] },
-      { f: "papier", p: [[0.128, 0.114], [0.142, 0.1], [0.168, 0.088], [0.17, 0.095], [0.152, 0.108], [0.15, 0.124], [0.138, 0.136]] },
+      { f: "veste", p: [[0.03, 0.2], [0.056, 0.205], [0.07, 0.32], [0.116, 0.296], [0.124, 0.318], [0.066, 0.352], [0.044, 0.3]] },
+      { f: "papier", p: [[0.114, 0.293], [0.132, 0.288], [0.162, 0.284], [0.163, 0.292], [0.14, 0.298], [0.138, 0.312], [0.12, 0.318]] },
     ],
     telephone: [
       { f: "veste", p: [[0.026, 0.195], [0.054, 0.203], [0.09, 0.27], [0.078, 0.298], [0.044, 0.235]] },
@@ -222,7 +223,7 @@
         [{ g: "h", cheveux: "raie", veste: "moyen", couleur_bas: "fonce", avant: "montre", cravate: false }, 0.2, true]],
       devant: ["bureau_ecrans", -0.46, 0.46] },
     conference: { titre: "Conférence : un intervenant présente au chevalet", largeur: 0.8,
-      gens: [[{ g: "h", cheveux: "degarni", barbe: true, veste: "fonce", couleur_bas: "clair", avant: "montre" }, 0.18, true]],
+      gens: [[{ g: "h", cheveux: "degarni", barbe: true, veste: "fonce", couleur_bas: "clair", avant: "montre" }, 0.12, true]],
       decor: ["chevalet", -0.2, "suspension", 0.3] },
     afterwork: { titre: "Afterwork : café autour d'une table haute", largeur: 1.0,
       gens: [[{ g: "f", bas: "jupe", cheveux: "longs", veste: "moyen", couleur_bas: "fonce", avant: "cafe" }, -0.24, false],

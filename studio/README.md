@@ -109,8 +109,9 @@ Pour les rubriques, les pages du site et les visuels sans photo, le style par d�
 | Lavis | Marine vif `#1F4488`, marine vif éclairci `#6D8FCA`, glacier soutenu `#C3D8F3` (vestes, pantalons, jupes, écrans, décors). L'aplat déborde un peu du trait, avec un grain de papier |
 | Fond | Ivoire `#F6F3EC`, comme du papier |
 | Personnages | Costumes et tailleurs d'aujourd'hui, silhouettes élancées, visages de profil, sobres |
+| Gestes | Jamais de bras levé ni tendu vers le haut, qui pourrait évoquer un salut politique : pour montrer, le coude est plié, la main à hauteur de poitrine, l'index vers l'objet |
 
-Chaque personnage se compose : homme (cravate ou col ouvert, barbe), femme en jupe ou en pantalon ; coiffure (hommes : court, raie, gris, boucles, dégarni ; femmes : carré, queue de cheval, chignon, cheveux longs, gris) ; couleur de veste et de bas ; geste (main tendue, poignée de main, tablette, téléphone, café, ordinateur, dossier, montrer du doigt, main dans la poche) ; porte-documents ou non.
+Chaque personnage se compose : homme (cravate ou col ouvert, barbe), femme en jupe ou en pantalon ; coiffure (hommes : court, raie, gris, boucles, dégarni ; femmes : carré, queue de cheval, chignon, cheveux longs, gris) ; couleur de veste et de bas ; geste (main tendue, poignée de main, tablette, téléphone, café, ordinateur, dossier, montrer, main dans la poche) ; porte-documents ou non.
 
 | Plan | Cadre | Personnages |
 |---|---|---|
