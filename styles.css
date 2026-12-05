@@ -510,8 +510,8 @@ tr.inactif { opacity: 0.55; }
 .pub-long .pub-titre { font-size: 7cqw; }
 .pub-tres-long .pub-titre { font-size: 5.6cqw; }
 .pub-trait { width: 13cqw; height: 0.7cqw; background: var(--glacier); margin-top: 4.5cqw; }
-/* La photo vient des illustrations de l'association (choisie dans app.js) ; fond marine en attendant */
-.pub-photo { position: absolute; z-index: 2; background: var(--marine) center / cover no-repeat; }
+.pub-photo { position: absolute; z-index: 2; background: url("cours-couverture.jpg") center / cover no-repeat, var(--marine); }
+.couv-market .pub-photo { background-image: url("cours-couverture-market.jpg"); background-position: 50% 30%; }
 .pub-photo::after { content: ""; position: absolute; inset: 0; background: var(--marine); mix-blend-mode: multiply; opacity: 0.16; }
 
 /* bande : fond marine, filet glacier en haut, photo sur la moitié basse */

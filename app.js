@@ -715,19 +715,6 @@
   // Couverture de publication, à la manière des rapports des fonds d'investissement :
   // trois styles qui alternent (bande, encart, photo), titre exact du cours en Jost fin, accent glacier.
   const STYLES_COUV = ['bande', 'encart', 'photo'];
-  // Photos d'illustration de l'association (dossier Drive « Photos illustrations », copiées dans illustrations/).
-  // Chaque cours reçoit la suivante dans l'ordre de dépôt : un cours garde sa photo quand d'autres sont ajoutés.
-  // Pour en ajouter : déposer le fichier dans illustrations/ et l'ajouter à cette liste, avec son cadrage.
-  const ILLUSTRATIONS = [
-    ['escalier.jpg', '50% 50%'], ['bureau.jpg', '35% 50%'], ['immeubles.jpg', '50% 35%'],
-    ['conference.jpg', '45% 50%'], ['poignee-de-main.jpg', '55% 50%'], ['avion.jpg', '62% 50%'],
-  ];
-  function illustrationCours(c) {
-    const ordre = [...etatApp.cours].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-    const i = Math.max(0, ordre.findIndex((x) => x.id === c.id));
-    const [fichier, cadrage] = ILLUSTRATIONS[i % ILLUSTRATIONS.length];
-    return `background-image:url('illustrations/${fichier}?v=29');background-position:${cadrage}`;
-  }
   function couverturePublication(c) {
     const style = STYLES_COUV[(Math.max(1, c.numero) - 1) % 3];
     // Le titre exact du cours, en entier : jamais coupé ni mis en capitales, la taille baisse pour les titres longs
@@ -738,7 +725,7 @@
     const clair = style === 'encart';
     const marque = `<span class="pub-marque"><img src="${clair ? 'logo-af.png?v=29' : 'logo-af-blanc.png?v=29'}" alt="">Audencia Finance</span>`;   // emblème affiché seulement en bas (style photo)
     const collection = `<span class="pub-coll">${FILIERES[c.filiere]} · ${pad(c.numero)}</span>`;
-    const photo = `<span class="pub-photo" style="${illustrationCours(c)}"></span>`;
+    const photo = `<span class="pub-photo"></span>`;
     if (style === 'photo') {
       return `<span class="pub-couv pub-photo-pleine couv-${c.filiere}${longueur}" aria-hidden="true">${photo}<span class="pub-voile"></span>
         <span class="pub-centre"><span class="pub-titre">${titre}</span>${collection}</span>
