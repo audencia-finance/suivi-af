@@ -45,7 +45,7 @@ Le style s'inspire de la sobriété des fonds d'investissement (Ardian en tête)
 | `bandeau` | Nom et fonction sur fond transparent, à poser sur une vidéo | paysage, story |
 | `banniere` | Bannière LinkedIn | banniere |
 | `couverture` | Couverture de publication : rapport, brochure, guide, support de cours. Quatre styles : `bande` (fond marine, filet glacier en haut, photo sur la moitié basse), `uni` (fond marine, marque en bas), `encart` (fond ivoire, photo en encart, liseré marine vif à droite), `photo` (plein cadre, titre en capitales) | a4, post |
-| `rubrique` | Illustration au trait plein cadre et titre en capitales dans un cartouche nuit posé en bas à gauche : en-tête de rubrique, thème, page du site, bannière | paysage, x, banniere, post, carre, story, a4 |
+| `rubrique` | Illustration au trait plein cadre et cartouche marine en bas à gauche (emblème AF, catégorie, titre, trait glacier) : en-tête de rubrique, thème, page du site, bannière | paysage, x, banniere, post, carre, story, a4 |
 
 | Format | Taille (px) | Où |
 |---|---|---|
@@ -76,7 +76,7 @@ Communs : `fichier` (nom du fichier produit), `modele`, `format` ou `formats` (l
 | `fin` | `titre`, `chapo`, `etiquettes` |
 | `bandeau` | `nom`, `fonction` |
 | `banniere` | `titre`, `photo` |
-| `rubrique` | `titre` (court : un mot ou deux, en capitales), `etiquette` et `info` (facultatifs, au-dessus du titre), `illustration` : `{ "scene": "ville", "graine": 3 }`, plus au besoin `variante`, `personnes`, `nombre` (voir « Illustrations au trait ») |
+| `rubrique` | `titre` (court : quelques mots), `etiquette` et `info` (facultatifs, au-dessus du titre), `illustration` : `{ "scene": "ville", "graine": 3 }`, plus au besoin `variante`, `personnes`, `nombre` (voir « Illustrations au trait ») |
 | `couverture` | `style` (`bande`, `uni`, `encart`, `photo`), `titre`, `sous_titre` (en italique), `collection` (en haut à droite, par ex. « Rapport annuel 2026 », « Cours Corporate · 03 »), `date` (texte libre, par ex. « Juin 2026 »), `photo` |
 
 Longueurs conseillées : titre de 40 à 70 caractères, chapô de 80 à 130, citation de 60 à 110. Au-delà, le générateur réduit la taille du texte, puis signale le visuel s'il ne tient toujours pas.
@@ -108,7 +108,7 @@ Pour les rubriques, les pages du site et les visuels sans photo, le Studio dessi
 | Traits | Marine vif `#1F4488` (trait principal) et ardoise `#9BA9C7` (trait secondaire), bouts arrondis, légèrement tremblés comme à la main |
 | Points d'accent | Marine `#152F5A`, dans les rangées de fenêtres, les feuillages et les vêtements |
 | Fond | Blanc, ivoire (`variante: "ivoire"`) ou nuit (`variante: "sombre"` : traits glacier, points blancs, cartouche ivoire) |
-| Cartouche | Fond nuit, titre Jost Light en capitales espacées de 0,14 em, collé au bas du visuel, sa largeur suit le titre |
+| Cartouche | Bloc marine détaché des bords (marge blanche autour), emblème et « AUDENCIA FINANCE » en tête, catégorie, titre en Jost Light, trait glacier : les codes des autres visuels de l'AF. Sa largeur suit le titre |
 
 | Scène | Contenu |
 |---|---|
@@ -116,6 +116,10 @@ Pour les rubriques, les pages du site et les visuels sans photo, le Studio dessi
 | `campus` | École : grand bâtiment à baies et entrée en arc, arbres, étudiants |
 | `bourse` | Tours et courbe de cours qui monte (souvent sans personnages : `"personnes": "aucune"`) |
 | `reunion` | Groupe de personnages au premier plan devant les tours |
+| `nantes` | Quais de Loire : cathédrale à deux tours, grue de quai, tour, immeubles à mansardes, vaguelettes |
+| `amphi` | Conférence : intervenant au pupitre, écran avec graphique, public vu de dos |
+
+Le dessin au trait est un genre libre, mais une identité ne se copie pas : ne pas reprendre la mise en page, le cartouche ni les illustrations d'un autre acteur (fonds, banque, école). Les scènes `nantes` et `amphi` et le cartouche aux codes de l'AF sont là pour que les visuels restent propres à l'association.
 
 Options : `graine` (un nombre : la même graine redonne exactement le même dessin, une autre graine donne une autre ville), `personnes` (`droite` par défaut, `gauche`, `centre`, `aucune`), `nombre` (de personnages), `variante`.
 

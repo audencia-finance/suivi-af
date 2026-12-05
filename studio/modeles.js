@@ -216,8 +216,11 @@
         const zone = { post: 0.8, carre: 0.76, story: 0.8, a4: 0.78 }[format] || 1;
         const hi = Math.round(f.h * zone);
         const svg = illustrations().dessiner(Object.assign({ ciel: 0.1 }, o, { largeur: f.l, hauteur: hi }));
+        // Cartouche aux codes de l'AF : emblème et nom, catégorie, titre en Jost Light, trait glacier.
+        const sombre = o.variante === "sombre";
         corps = `<div class="illustration" style="height:${hi}px">${svg}</div>
-          <div class="cartouche-titre">${meta(cat, v.info)}<h1 class="titre capitales" data-fit data-lignes="${lignes(2)}">${t("titre")}</h1></div>`;
+          <div class="cartouche-titre"><div class="marque-rubrique"><img src="${sombre ? logoMarine : logoBlanc}" alt=""><span>Audencia Finance</span></div>
+          ${meta(cat, v.info)}<h1 class="titre" data-fit data-lignes="${lignes(2)}">${t("titre")}</h1>${trait}</div>`;
         break;
       }
 
@@ -271,7 +274,7 @@
     racineEl.querySelectorAll(".cartouche-titre").forEach((boite) => {
       const style = getComputedStyle(boite);
       let droite = 0;
-      boite.querySelectorAll(".titre, .meta").forEach((el) => {
+      boite.querySelectorAll(".titre, .meta, .marque-rubrique").forEach((el) => {
         const plage = document.createRange(); plage.selectNodeContents(el);
         for (const rect of plage.getClientRects()) droite = Math.max(droite, rect.right);
       });

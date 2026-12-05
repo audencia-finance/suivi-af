@@ -204,17 +204,19 @@
       "collection": "Guide 2026-2027"
     },
     {
-      "fichier": "rubrique-marches",
+      "fichier": "rubrique-nantes",
       "modele": "rubrique",
       "formats": [
         "paysage",
         "post"
       ],
-      "titre": "Marchés & entreprises",
+      "titre": "Rencontres à Nantes",
       "illustration": {
-        "scene": "ville",
-        "graine": 3
-      }
+        "scene": "nantes",
+        "graine": 2,
+        "personnes": "aucune"
+      },
+      "etiquette": "Vie de l'association"
     },
     {
       "fichier": "rubrique-analyse",
@@ -232,10 +234,23 @@
       }
     },
     {
-      "fichier": "rubrique-carrieres",
+      "fichier": "rubrique-conferences",
       "modele": "rubrique",
       "formats": [
         "banniere"
+      ],
+      "titre": "Les rendez-vous de l'AF",
+      "etiquette": "Conférences",
+      "illustration": {
+        "scene": "amphi",
+        "graine": 4
+      }
+    },
+    {
+      "fichier": "rubrique-carrieres",
+      "modele": "rubrique",
+      "formats": [
+        "paysage"
       ],
       "titre": "Carrières",
       "illustration": {
