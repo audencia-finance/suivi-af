@@ -26,6 +26,7 @@ Le Desk est l'application web d'Audencia Finance pour le suivi des missions et p
 | `supabase/cours.sql` | Ajout des cours Corporate et Market à une base déjà installée (inclus dans `schema.sql`) |
 | `supabase/data-room.sql` | Ajout de la Data Room à une base déjà installée (inclus dans `schema.sql`) |
 | `modele-membres.csv` | Modèle pour importer la liste des membres |
+| `illustrations/` | Photos d'illustration de l'association (copiées du Google Drive), utilisées sur les couvertures des cours |
 | `studio/` | Identité visuelle des réseaux sociaux : modèles de visuels (article, interview, événement, vidéo, story…) et générateur d'images. Mode d'emploi dans `studio/README.md` |
 
 ## Mise en ligne
@@ -140,7 +141,7 @@ Menu **Cours** (sous Data Room) : deux filières distinctes, **Cours Corporate**
 
 - Tous les membres consultent et ouvrent les cours.
 - Les responsables et les administrateurs ajoutent, modifient, remplacent le PDF et retirent les cours.
-- Chaque carte affiche la photo de couverture de sa filière, avec le numéro du cours et la filière : `cours-couverture.jpg` pour Corporate (bureaux de nuit), `cours-couverture-market.jpg` pour Market (salle des marchés). Pour en changer, remplacez le fichier en gardant le même nom.
+- Chaque cours s'affiche comme une publication : une couverture portrait avec le titre exact du cours, la filière et le numéro, dans l'un des trois styles de la charte (bande, encart, photo). La photo vient des illustrations de l'association, dossier `illustrations/`, copiées depuis le Google Drive (« Photos illustrations ») : chaque cours prend la suivante dans l'ordre de dépôt et la garde. Pour ajouter une photo, déposez-la dans `illustrations/` et ajoutez-la à la liste `ILLUSTRATIONS` de `app.js`.
 
 Base : `supabase/cours.sql` (inclus dans `schema.sql`). Les fichiers sont rangés dans le stockage de la Data Room, sous `cours/`.
 
